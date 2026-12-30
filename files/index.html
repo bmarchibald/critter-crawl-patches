@@ -2526,7 +2526,7 @@ function jstep(dt){const J=JJ();
  if(J.an){J.an.t+=dt;if(J.an.t>1.4)J.an=null}
  for(const u of[...B.p,...B.e]){if(u.alive||u._jd)continue;u._jd=1;J.poofs.push({x:u.x,y:u.y-u.s*.2,s:u.s,t:0});if(B.time>150)continue;hsKo(u);
   if(u.side==='e'){J.ek.push(B.time);const n=J.ek.filter(x=>B.time-x<1.5).length;if(n>=2)hype(n===2?'Double KO!':n===3?'Triple KO!':'Wipeout!','#ffd23f');else if(u.boss)hype('Ace down!','#ffd23f')}
-  else if(B.p.length>1&&B.p.filter(x=>x.alive).length===1&&B.e.some(x=>x.alive))hype('Last one standing!','#ff9f43')}
+  else if(B.p.length>1&&B.p.filter(x=>x.alive).length===1&&B.e.some(x=>x.alive)){hype('Last one standing!','#ff9f43');sfx('last')}}
  if(B.res==='win'&&!J.w){J.w=1;if(!B.clutch&&B.p.length>1&&B.p.every(x=>x.alive)&&(B.node.t==='gym'||B.node.t==='elite'))hype('Flawless!','#7dff9a')}
 }
 function jcam(){return null;/*NOCAM1 Brady 12/22: no camera zoom or pan at all (fight-start pan, crit zoom, clutch zoom removed)*/let z=1,x=W/2,y=H/2;const rt=B.rt||0,gy=GROUND-70;
@@ -2690,7 +2690,7 @@ const RST=()=>run.st||(run.st={big:{v:0},close:null,fw:0,br:0,join:0,sh:0});
 function shinyGot(c){c.shiny=1;c.rad=1;const k=MKEY(c.key);META.shiny=META.shiny||{};const first=!META.shiny[k];META.shiny[k]=(META.shiny[k]||0)+1;saveMeta();if(run)RST().sh++;SHQ.push({k:artKey(c),r:c.rad?1:0,n:NM(c),first});if(SHQ.length===1)shinyNext()}
 function shinyNext(){const it=SHQ[0];if(!it)return;let el=$('#shx');if(!el){el=document.createElement('div');el.id='shx';document.body.appendChild(el);el.addEventListener('click',()=>{el.classList.remove('on');SHQ.shift();setTimeout(shinyNext,250)})}
  el.innerHTML=`<div class="shcard"><div class="shsp">${Array.from({length:16},(_,i)=>`<i style="left:${(i*37)%92+2}%;top:${(i*53)%88+3}%;animation-delay:${(i%7)*.2}s"></i>`).join('')}</div><canvas class="pt" data-k="${it.k}" data-r="${it.r}" data-s="1"></canvas><h2>✨ ${it.n}!</h2><p>${it.mash===2?"It kept its parent's rare colors.":it.mash?'The fusion came out Radiant: rare colors and +15% health and attack. About 1 in 25 does.':'Rare colors and +15% health and attack. About 1 in 25 critters is Radiant.'}${it.first?' Your first '+it.n+'!':''} Logged in your Collection.</p><button class="go">Sweet!</button></div>`;
- el.classList.add('on');sfx('lvl');requestAnimationFrame(()=>portraits())}
+ el.classList.add('on');sfx('radiant');requestAnimationFrame(()=>portraits())}
 const has=(u,id)=>u.aug.includes(id)||u.items.includes(id)||!!(u.sa&&u.sa.includes(id));
 
 /* ---------- drawing ---------- */
@@ -3723,11 +3723,11 @@ function vsShow(o,go){
  const old=document.getElementById('vs');if(old)old.remove();
  const d=document.createElement('div');d.id='vs';d.className=(innerWidth<innerHeight*1.05?'tall ':'')+(o.foes.length?'':'solo ')+(o.cls||'');d.setAttribute('role','dialog');d.setAttribute('aria-label','Your team versus '+o.name);
  d.innerHTML=`<div class="vsh me"><i></i><div class="vsg">${vsTeam(run.team.map(c=>({k:artKey(c),h:HATA(c),r:c.rad,s:c.shiny})),1)}</div></div><div class="vsh en"><i></i><div class="vsp">${o.port||''}</div><div class="vsg">${vsTeam(o.foes,0)}</div></div><div class="vsc"></div><div class="vsn me"><b>Your team</b></div><div class="vsn en"><div><b>${o.name}</b><small>${o.sub}</small></div>${o.q?`<p>${o.q}</p>`:''}</div><div class="vsx">VS</div>`;
- document.body.appendChild(d);portraits();sfx('vs');sfx('boom');
+ document.body.appendChild(d);portraits();sfx('vs');sfx('boom');if(o.mus&&SONGS[o.mus]&&AU.mode>1){playSong(o.mus);mxDuck(0,0,.1,1)}
  let done=0;const key=e=>{if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopPropagation();end()},end=()=>{if(done)return;done=1;removeEventListener('keydown',key,true);d.classList.add('out');setTimeout(()=>{d.remove();go()},120)};
  d.addEventListener('click',end);addEventListener('keydown',key,true);setTimeout(end,o.t||VSHOLD);
 }
-function vsSplash(n,go){const g=n.g||'jeremy',L=LEADERS[g];vsShow({name:L.name,sub:L.title,port:LIMG(g,'taunt'),q:GTAUNT[g]||'',foes:gymTeam(n).map(t=>({k:gymArt(t),r:t.rad}))},go)}
+function vsSplash(n,go){const g=n.g||'jeremy',L=LEADERS[g];vsShow({name:L.name,mus:'mot_'+leadArea(g),sub:L.title,port:LIMG(g,'taunt'),q:GTAUNT[g]||'',foes:gymTeam(n).map(t=>({k:gymArt(t),r:t.rad}))},go)}
 /*ACEOUT (Brady 12/22): the ace fights from the first second (B.aceU = ace on the field, not yet powered up). Phase 2 = it powers up (ACEK health + attack) when the rest of the gym team is at half total health, or after 30s. B.ace (ace held off the field) is no longer set.*/
 const ACEK=[1.3,1.75,1.75];
 function aceHold(){const u=B.e.find(u=>u.boss);if(u&&B.e.length>1){B.aceU=u;B.aceG=(B.node&&B.node.g)||'jeremy'}}
@@ -3738,13 +3738,13 @@ function aceIn(){
   B.aceU=null;const K=ACEK[((run&&run.act)||1)-1]||1,m=Math.round(a.max*K);a.atk*=K;a.hp+=m-a.max;a.max=m;a.tr=a.hp;a.hop=.45;B.ph2=1;
   B.banner={txt:DEFS[a.key].name+' powers up!',t:-.4,col:'#ff5d5d'};B.shake=Math.max(B.shake,.45);
   B.txt.push({x:a.x-40,y:a.y-a.s*1.6-24,txt:GACE[B.aceG]||'Go, my ace!',col:'#fff3c4',t:0,big:1});
-  ring(a.x,a.y,'#ff5d5d',140,8);sparks(a.x,a.y-a.s,'#ff5d5d',22,170);sfx('boom');cry(a.key,a.c);playSong(arSong('ace','ace'));return}
+  ring(a.x,a.y,'#ff5d5d',140,8);sparks(a.x,a.y-a.s,'#ff5d5d',22,170);sfx('boom');cry(a.key,a.c);playSong(aceSong(B.aceG));return}
  const a=B.ace,o=B.e,hp=o.reduce((s,x)=>s+(x.alive?Math.max(0,x.hp):0),0),mx=o.reduce((s,x)=>s+x.max,0);
  if(hp>mx*.5&&B.time<30)return;
  B.ace=null;a.sd=B.time;const K=ACEK[((run&&run.act)||1)-1]||1;a.atk*=K;a.max=Math.round(a.max*K);a.hp=a.tr=a.max;B.e.push(a);B.ph2=1;
  B.banner={txt:'Ace: '+DEFS[a.key].name+'!',t:-.4,col:'#ff5d5d'};B.shake=Math.max(B.shake,.45);
  B.txt.push({x:a.x-40,y:a.y-a.s*1.6-24,txt:GACE[B.aceG]||'Go, my ace!',col:'#fff3c4',t:0,big:1});
- ring(a.x,a.y,'#ff5d5d',140,8);sfx('boom');playSong(arSong('ace','ace'));
+ ring(a.x,a.y,'#ff5d5d',140,8);sfx('boom');playSong(aceSong(B.aceG));
 }
 
 const WX={rain:{name:'Rain',desc:'Water attacks +25%, Fire attacks -20%.'},heat:{name:'Heatwave',desc:'Fire attacks +25%, Grass and Ice attacks -20%.'},fog:{name:'Fog',desc:'Every attack has a 15% chance to miss.'},wind:{name:'Wind',desc:'Everyone attacks 20% faster.'}};
@@ -3762,7 +3762,7 @@ try{const v=JSON.parse(localStorage.getItem('cr_vol')||'null');if(v){AU.vm=+v.m;
 AU.mgv=()=>.24*AU.vm;
 /*MIX1 (12/30): the mix. music bus > duck > master, effects bus and voice bus > master, master > soft limiter > speakers.
   Every effect (MXFX), critter voice (MXVO) and song (MXS) has a measured trim in dB, so loudness is set in one place. Source, meter and targets: Game Creation/sound-mix-1230/.*/
-const MXFX={'aFire':22.5,'aRock':0.5,'aBug':17,'crit':5.5,'burn':35,'poison':2.5,'combine':5.5,'go':5.5,'boom':7,'zap':12.5,'lvl':5,'relic':3,'warn':16,'evo':3.5,'aWater':2,'aElectric':10.5,'aNormal':15.5,'block':4,'chill':9,'dodge':36.5,'tick':19.5,'back':7,'heal':3.5,'faint':9,'catch':8,'lose':6,'wake':6,'party':4,'aGrass':10.5,'aIce':9,'aSky':12,'shield':2.5,'shock':12.5,'ready':8.5,'blip':15.5,'hit':17,'pop':9,'corner':8,'coin':3,'beat':4,'vs':6.5,'wipe':7.5},MXVO={cindermole:[7.5,8,7,5],pebblit:[5,9.5,6,6.5],grubbloom:[6,4,2,4.5],quillip:[9,7.5,5,5],pearlotter:[3.5,2.5,1.5,2.5],mossloth:[9,7.5,4.5,7.5],voltoad:[14.5,10,11,9],frostkit:[5.5,3.5,1.5,4.5],glimmoth:[14.5,7.5,7,6.5],shellsnap:[5,8,4.5,6],cragram:[4,9.5,5,7.5],bouldillo:[6,9.5,6,8.5],glaciraffe:[5.5,3.5,2,4],buzzillion:[13,7.5,8,4.5],cradlewyrm:[11,9,7.5,5.5],prima:[7.5,7,6,5],broodegg:[7.5,8,7,5],gryphoon:[6,4,2.5,4.5],baeza:[9,7.5,5,6.5],dunkaroo:[8.5,8,7,5],hearthfox:[12.5,10.5,10.5,8.5],pengallant:[5,4,4,3.5],zapmew:[11.5,7.5,8.5,5],blubber:[5.5,6,6.5,6.5],lavalamb:[4,5,5,3.5],wickling:[11.5,7,7.5,5],dullstone:[6,10,6.5,8.5],clutterclaw:[7,4.5,0,5.5],zapybara:[9,8.5,6.5,7],frizzball:[15,8,7.5,7.5],tuxedon:[3,6,3,6],slushling:[7.5,9,8.5,5.5],dungle:[10.5,8.5,7,5.5],prayantis:[5.5,2.5,0.5,3],puffloat:[4.5,3.5,3,3.5],gulptrap:[7,10.5,6.5,9.5],honkster:[3,4,3.5,-1],snackgull:[6,4,2,4.5],wingit:[6,4,2,5],toucannon:[6.5,4.5,2,5],hoardling:[8,8.5,7,6],bark:10},DBG=d=>Math.pow(10,d/20);
+const MXFX={'aFire':22.5,'aRock':0.5,'aBug':17,'crit':5.5,'burn':35,'poison':2.5,'combine':5.5,'go':5.5,'boom':7,'zap':12.5,'lvl':5,'relic':3,'warn':16,'evo':3.5,'aWater':2,'aElectric':10.5,'aNormal':15.5,'block':4,'chill':9,'dodge':36.5,'tick':19.5,'back':7,'heal':3.5,'faint':9,'catch':8,'lose':6,'wake':6,'party':4,'aGrass':10.5,'aIce':9,'aSky':12,'shield':2.5,'shock':12.5,'ready':8.5,'blip':15.5,'hit':17,'pop':9,'corner':8,'coin':3,'beat':4,'vs':6.5,'wipe':7.5,'streak':-1,'last':0,'radiant':-0.5,'newmash':1},MXVO={cindermole:[7.5,8,7,5],pebblit:[5,9.5,6,6.5],grubbloom:[6,4,2,4.5],quillip:[9,7.5,5,5],pearlotter:[3.5,2.5,1.5,2.5],mossloth:[9,7.5,4.5,7.5],voltoad:[14.5,10,11,9],frostkit:[5.5,3.5,1.5,4.5],glimmoth:[14.5,7.5,7,6.5],shellsnap:[5,8,4.5,6],cragram:[4,9.5,5,7.5],bouldillo:[6,9.5,6,8.5],glaciraffe:[5.5,3.5,2,4],buzzillion:[13,7.5,8,4.5],cradlewyrm:[11,9,7.5,5.5],prima:[7.5,7,6,5],broodegg:[7.5,8,7,5],gryphoon:[6,4,2.5,4.5],baeza:[9,7.5,5,6.5],dunkaroo:[8.5,8,7,5],hearthfox:[12.5,10.5,10.5,8.5],pengallant:[5,4,4,3.5],zapmew:[11.5,7.5,8.5,5],blubber:[5.5,6,6.5,6.5],lavalamb:[4,5,5,3.5],wickling:[11.5,7,7.5,5],dullstone:[6,10,6.5,8.5],clutterclaw:[7,4.5,0,5.5],zapybara:[9,8.5,6.5,7],frizzball:[15,8,7.5,7.5],tuxedon:[3,6,3,6],slushling:[7.5,9,8.5,5.5],dungle:[10.5,8.5,7,5.5],prayantis:[5.5,2.5,0.5,3],puffloat:[4.5,3.5,3,3.5],gulptrap:[7,10.5,6.5,9.5],honkster:[3,4,3.5,-1],snackgull:[6,4,2,4.5],wingit:[6,4,2,5],toucannon:[6.5,4.5,2,5],hoardling:[8,8.5,7,6],bark:10},DBG=d=>Math.pow(10,d/20);
 function setVol(){if(AU.mg)AU.mg.gain.value=AU.mgv();if(AU.sg){AU.sg.gain.value=.55*AU.vs;AU.sg.ed.gain.value=AU.vs;AU.vg.gain.value=.55*AU.vv;AU.vg.ed.gain.value=AU.vv}try{localStorage.setItem('cr_vol',JSON.stringify({m:AU.vm,s:AU.vs,v:AU.vv}))}catch(e){}}
 /* a bus with a level; .ed is its echo send, so echoes follow the same level and slider */
 function mxBus(v,to,e){const c=AU.ctx,g=c.createGain();g.gain.value=v;g.connect(to);g.ed=c.createGain();g.ed.gain.value=e;g.ed.connect(to.ed||AU.ed);return g}
@@ -3772,7 +3772,7 @@ function mxPlay(n,fn){const o=AU.dst;AU.dst=mxTrim(n);try{return fn()}finally{AU
 /* music steps back by db for h seconds, then returns over r; f=1 replaces a longer duck */
 function mxDuck(db,h,r,f){const c=AU.ctx;if(!c||!AU.dk)return;const t=c.currentTime,g=AU.dk.gain,v=DBG(-db),on=!f&&t<(AU.dkT||0);if(on&&AU.dkV<=v&&AU.dkT>=t+h)return;
  AU.dkV=on?Math.min(v,AU.dkV):v;AU.dkT=on?Math.max(AU.dkT,t+h):t+h;g.cancelScheduledValues(t);g.setTargetAtTime(AU.dkV,t,.03);g.setTargetAtTime(1,AU.dkT,r/3)}
-const MXDK={vs:[7,1,.9],corner:[5,.6,.8],lvl:[5,.6,.7],catch:[6,1.2,.8],relic:[4,.5,.7],wake:[4,.3,.6],faint:[3,.35,.5],boom:[2.5,.25,.5],warn:[3,.4,.5],combine:[3,.4,.5]};
+const MXDK={vs:[7,1,.9],corner:[5,.6,.8],lvl:[5,.6,.7],catch:[6,1.2,.8],relic:[4,.5,.7],wake:[4,.3,.6],faint:[3,.35,.5],boom:[2.5,.25,.5],warn:[3,.4,.5],combine:[3,.4,.5],streak:[4,.4,.5],last:[8,1.1,.9],radiant:[6,1.1,.9],newmash:[10,2,.9]};
 /* no sound while the game is in the background; it picks up where it was */
 document.addEventListener('visibilitychange',()=>{const c=AU.ctx;if(!c)return;try{(document.hidden?c.suspend():c.resume()).catch(()=>{})}catch(e){}});
 function ac(){
@@ -4237,6 +4237,68 @@ for(const a of Object.keys(AREAN))for(const p of['map','bat','el','gym','shop','
 for(const a of Object.keys(AREAN)){const G=SONGS['gym_'+a];if(G)SONGS['ace_'+a]={...G,name:G.name+', ace',bpm:Math.round(G.bpm*1.07),tr:1,f:G.f.split(' ').slice(-2).concat(G.f.split(' ').slice(1)).join(' ')}}
 /*<BAND1*/
 /*MIX1 song trims in dB*/{const T={title:5.5,boss_brood2:4.5,map_meadow:3.5,shop_meadow:4.5,el_rock:6.5,map_fire:7,shop_fire:4,el_storm:7,map_ice:2,shop_ice:4.5,el_tide:6,map_bug:5,shop_bug:4.5,el_court:6.5,map_sky:3.5,shop_sky:4.5,ace_fire:6,ace_bug:6.5,victory:5.5,boss_prima:7,bat_meadow:6.5,ev_meadow:4.5,gym_rock:7,bat_fire:5,ev_fire:4.5,gym_storm:6,bat_ice:5.5,ev_ice:4.5,gym_tide:6,bat_bug:6,ev_bug:6,gym_court:6.5,bat_sky:6.5,ev_sky:4,ace_storm:7,ace_court:6.5,boss:7.5,defeat:6.5,boss2:6.5,boss_prima2:5.5,el_meadow:6,map_rock:3,shop_rock:4,el_fire:7.5,map_storm:6,shop_storm:4.5,el_ice:6.5,map_tide:4.5,shop_tide:5,el_bug:5.5,map_court:5,shop_court:4.5,el_sky:6.5,ace_meadow:8,ace_ice:6.5,ace_sky:6,champion:6,boss_brood:6,endless:7.5,gym_meadow:7,bat_rock:7,ev_rock:5,gym_fire:5.5,bat_storm:6.5,ev_storm:5,gym_ice:7,bat_tide:7,ev_tide:5,gym_bug:7,bat_court:7,ev_court:5.5,gym_sky:6.5,ace_rock:6.5,ace_tide:6};for(const k in T)if(SONGS[k])SONGS[k].g=(SONGS[k].g||1)*DBG(T[k])}
+/*JING1>*/
+/*JING1 (12/30): area win and loss jingles (win_<area>, lose_<area>), gym leader motifs (mot_<area>, also section M of ace_<area>), third music stage for the final bosses, and stings for flawless streaks, the last critter standing, Radiants and first-time Mashups. Uses the BAND1 instruments and the MIX1 trims. Source, checks, rules: Game Creation/jingles-1230/.*/
+{const X=48,J={
+win_meadow:{name:'Fight won: Sunny Meadow',bpm:150,k:'D',s:'maj',rv:.2,ch:{A:'D G+A D'},m:{A:"3-5(56)5-'1- '16'1-7-'2- '3-'1-----"},t:{V:{i:'fid',m:1,v:.55},H:{i:'fid',m:1,hm:1,v:.32,pn:-.3},j:{i:'banjo',p:'02310231023102310231023102310231024.x-------....',v:.4,pn:.35},s:{i:'gtr',p:'x...x...x...x...x...x...x...x...x...x-------....',v:.32,sm:.008},b:{i:'ub',b:'R---F---R---F---R---F---R---F---R...R-------....',v:.8},d:{d:{k:'x...x...x...x...x...x...x...x...x...x...........',cl:'....x.......x.......x.......x...x...x...........'},v:.7,cr:0}},f:'A:VHjsbd'},
+win_rock:{name:'Fight won: Crystal Caves',bpm:138,k:'C',s:'maj',rv:.45,ch:{A:'C Ab+Bb C'},m:{A:"1-135-35 b6-'1-b7-'2- '1-------"},t:{M:{i:'mari',m:1,v:.6,pn:.2},B:{i:'brs',m:1,o:-1,v:.5},H:{i:'brs',m:1,o:-1,hm:1,v:.34,pn:-.3},m:{i:'mari',p:'0203040302030403020304030203040302345678........',o:3,v:.45,pn:-.35},b:{i:'tuba',b:'R--R--R-R--R--R-R---R---R---R---R-------........',v:.65},d:{d:{tko:'x..x..x.x..x..x.x...x...x...x.xxx...............',tk:'..x..x....x..x.x..x...x...x...x.................'},v:.8,cr:0}},f:'A:MBHmbd'},
+win_fire:{name:'Fight won: Ember Volcano',bpm:158,k:'E',s:'phd',rv:.25,ch:{A:'Am+G F E'},m:{A:"4-6'17-5- 6-(65)4-2-- 3-3'1----"},t:{S:{i:'sitar',m:1,v:.4,pn:.1},G:{i:'gtr',m:1,v:.62,pn:-.1},L:{i:'lgtr',m:1,o:-1,v:.36},r:{i:'gtr',p:'x..xx.x.x..xx.x.x..xx.x.x..xx.xxx.x.x-------....',o:3,v:.46,pn:-.35,sm:.01},c:{i:'dist',p:'................................0.0.0-------....',o:2,v:.45,pn:.3},b:{i:'fb',b:'R.....R.R.....R.R.....R.R.....R.R.R.R-------....',v:.6},d:{d:{cl:'x..x..x...x.x...x..x..x...x.x...x.x.x...........',k:'x.......x.......x.......x.......x.x.x...........',rm:'..xx..xx..xx..xx..xx..xx..xx..xx................'},v:.75,cr:0}},f:'A:SGLrcbd'},
+win_storm:{name:'Fight won: Thunder Mesa',bpm:172,k:'E',s:'maj',tr:-2,rv:.25,dl:3,ch:{A:'E C+D E'},m:{A:"135'1-5'1- '1-b6-'2-b7- '1-------"},t:{L:{i:'saw',m:1,v:.4},Q:{i:'pul',m:1,v:.36,pn:.2,dl:.4},H:{i:'saw',m:1,hm:1,v:.26,pn:-.3},a:{i:'plk',p:'012301230123012301230123012301230123456787654321',v:.3,pn:.35,dl:.4},b:{i:'sb',b:'R.RRR.RRR.RRR.RRR.RRR.RRR.RRR.RRR-----------....',v:.6},d:{d:{kd:'x...x...x...x...x...x...x...x...x...............',bs:'....x.......x.......x.......x.xxx...............',oh:'..x...x...x...x...x...x...x...x.................'},v:.75,cr:0}},f:'A:LQHabd'},
+win_ice:{name:'Fight won: Frostpeak',bpm:138,bar:12,k:'G',s:'maj',tr:-2,rv:.55,ch:{A:'G Eb+F G'},m:{A:",5135'1- '1-b6b7-4 5-'1---"},t:{C:{i:'cel',m:1,v:.62,pn:.15},V:{i:'str',m:1,o:-1,v:.42},F:{i:'fid',m:1,v:.24,pn:-.2},h:{i:'harp',p:'0.1.2.3.4.3.0.1.2.0.1.2.012345678...',v:.32,pn:-.35},p:{i:'choir',p:'x-----------x-----x-----x-----------',o:3,v:.2},b:{i:'fb',b:'R.....F.....R.....R.....R-----------',v:.5},d:{d:{sl:'x.x.x.x.x.x.x.x.x.x.x.x.x...........',tko:'x...........x.....x.....x...........'},v:.6,cr:0}},f:'A:CVFhpbd'},
+win_tide:{name:'Fight won: Tidal Cove',bpm:158,k:'G',s:'maj',tr:-2,rv:.35,ch:{A:'G C+D G'},m:{A:"5-35'1-53 4-6-5-7- '1--5'1---"},t:{S:{i:'steel',m:1,v:.66,pn:.1},U:{i:'surf',m:1,o:-1,v:.5,pn:-.2},A:{i:'acc',m:1,hm:1,v:.26,pn:.3},r:{i:'steel',p:'0.2.3.2.4.2.3.2.0.2.3.2.4.2.3.2.x-....x.x-------',v:.26,pn:.4},s:{i:'gtr',p:'x..x..x.x..x..x.x..x..x.x..x..x.x.....x.x-------',v:.3,pn:-.4,sm:.008},b:{i:'fb',b:'R--R--F-R--R--F-R--R--F-R--R--F-R.....F.R-------',v:.62},d:{d:{k:'x..x..x.x..x..x.x..x..x.x..x..x.x.....x.x.......',s:'....x.......x.......x.......x.xxx.....x.x.......',cb:'x.x.xx.xx.x.xx.xx.x.xx.xx.x.xx.x................'},v:.7,cr:0}},f:'A:SUArsbd'},
+win_bug:{name:'Fight won: Honey Hollow',bpm:154,bar:12,k:'A',s:'maj',tr:-3,rv:.2,ch:{A:'A D+E A'},m:{A:"1-3565 6-45-7 '1-5'1--"},t:{P:{i:'pizz',m:1,v:.7,pn:.15},C:{i:'clar',m:1,v:.5,pn:-.1},H:{i:'clar',m:1,hm:1,v:.34,pn:-.35},R:{i:'acc',m:1,o:-1,v:.22,pn:.3},p:{i:'pizz',p:'0...x.x.0...x.x.0.x.0.x.0...x.x.....',o:3,v:.45,pn:.35},b:{i:'ub',b:'R.....F.....R.....R.....R...F.R.....',v:.8},d:{d:{wb:'x..x..x..x..x..x..x..x..x...x.x.....',sh:'x.x.x.x.x.x.x.x.x.x.x.x.x...x.x.....',k:'x.....x.....x.....x.....x.....x.....'},v:.65,cr:0}},f:'A:PCHRpbd'},
+win_court:{name:'Fight won: Skyline Court',bpm:122,k:'E',s:'mix',rv:.2,ch:{A:'E7 A+B E'},m:{A:"5-5.75'1- '1.6-5-#7- '1.'1-----"},t:{O:{i:'org',m:1,v:.46},B:{i:'brs',m:1,o:-1,v:.42,pn:.2},s:{i:'stab',p:'....x.......x.......x.......x...x...x...........',v:.3,pn:.3},b:{i:'slap',b:'R..R..O.R..R..O.R..R..R.R..R..R.R...R-------....',v:.78},d:{d:{kd:'x..x..x.x..x..x.x..x..x.x..x..x.x...x...........',bs:'....x.......x.......x.......x.xxx...x...........',h:'x.xxx.xxx.xxx.xxx.xxx.xxx.xxx.xx................',cl:'....x.......x.......x.......x...x...x...........'},v:.75,cr:0}},f:'A:OBsbd'},
+win_sky:{name:'Fight won: Cloudtop Roost',bpm:150,bar:12,k:'Bb',s:'maj',tr:-1,rv:.4,ch:{A:'Bb Eb+F Bb'},m:{A:"1-3-5- 6-'1'2-7 '1-----"},t:{B:{i:'brs',m:1,o:-1,v:.52},V:{i:'str',m:1,o:-1,v:.36,pn:-.2},H:{i:'brs',m:1,o:-1,hm:1,v:.34,pn:.3},P:{i:'pan',m:1,v:.4,pn:.2},h:{i:'harp',p:'012343210123012301230123012345678987',v:.34,pn:-.35},c:{i:'choir',p:'x-----------x-----x-----x-----------',o:3,v:.18},b:{i:'fb',b:'R.....F.....R.....R.....R-----------',v:.6},d:{d:{k:'x.....x.....x.....x.....x...........',s:'......x.....x.x.x.xxxxxxx...........',tko:'x...........x.....x.....x...........'},v:.65,cr:0}},f:'A:BVHPhcbd'},
+lose_meadow:{name:'Run lost: Sunny Meadow',bpm:122,k:'D',s:'min',rv:.35,ch:{A:'Dm Gm+A Dm'},m:{A:"5-4-3-1- 4-3-2-,#7- 1-------"},t:{V:{i:'fid',m:1,v:.5,pn:.1},G:{i:'gtr',m:1,o:-1,v:.45,pn:-.2},s:{i:'gtr',p:'0.2.3.2.4.2.3.2.0.2.3.2.0.2.3.2.x---------------',o:3,v:.32,pn:-.3,sm:.03},b:{i:'ub',b:'R---------------R-------R-------R---------------',v:.75}},f:'A:VGsb'},
+lose_rock:{name:'Run lost: Crystal Caves',bpm:112,k:'C',s:'min',rv:.7,ch:{A:'Cm Ab+G Cm'},m:{A:"1-1-3-1- ,6---,5--- 1-------"},t:{B:{i:'brs',m:1,o:-1,v:.42},V:{i:'vibe',m:1,v:.5,pn:.2},c:{i:'choir',p:'x---------------x-------x-------x---------------',o:3,v:.22},m:{i:'mari',p:'0...........0...0.......0.......4.3.2.1.0.......',o:3,v:.45,pn:-.3},b:{i:'tuba',b:'R---------------R-------R-------R---------------',v:.6},d:{d:{tko:'x...............x.......x.......x...............',dp:'..........x...........x...........x.......x.....'},v:.7,cr:0}},f:'A:BVcmbd'},
+lose_fire:{name:'Run lost: Ember Volcano',bpm:126,k:'E',s:'phd',rv:.4,ch:{A:'Am+G F E'},m:{A:"'1-7-7-5- 6-5-4-2- 1-------"},t:{G:{i:'gtr',m:1,v:.6},S:{i:'sitar',m:1,o:-1,v:.36,pn:.15},r:{i:'gtr',p:'x.......x.......x.......0.1.2.1.x---------------',o:3,v:.42,pn:-.3,sm:.03},c:{i:'dist',p:'................................0---------------',o:2,v:.3,pn:.2},b:{i:'ub',b:'R-------R-------R---------------R---------------',v:.75},d:{d:{bd:'x.......x.......x...............x...............'},v:.6,cr:0}},f:'A:GSrcbd'},
+lose_storm:{name:'Run lost: Thunder Mesa',bpm:134,k:'E',s:'min',rv:.4,dl:3,ch:{A:'Em C+B Em'},m:{A:"'1-7-5-3- 3-1-2-,#7- 1-------"},t:{L:{i:'saw',m:1,v:.36},Q:{i:'pul',m:1,v:.26,pn:.2,dl:.5},p:{i:'spad',p:'x---------------x-------x-------x---------------',v:.26},a:{i:'plk',p:'4.3.2.1.4.3.2.1.4..3..2.4...3...2.....1.......0.',v:.22,pn:-.35,dl:.5},b:{i:'sb',b:'R---------------R-------R-------R---------------',v:.6},d:{d:{kd:'x...............x.......x.......x...............',bs:'........x...................x...................'},v:.6,cr:0}},f:'A:LQpabd'},
+lose_ice:{name:'Run lost: Frostpeak',bpm:112,bar:12,k:'G',s:'min',rv:.75,ch:{A:'Gm Eb+D Gm'},m:{A:"5-3-1- 3-1,#7-2 1-----"},t:{C:{i:'cel',m:1,v:.6,pn:.1},V:{i:'str',m:1,o:-1,v:.3,pn:-.2},k:{i:'cel',p:'0.2.3.4.3.2.0..2..3..2..0...2.....3.',v:.26,pn:.35},p:{i:'choir',p:'x-----------x-----x-----x-----------',o:3,v:.24},b:{i:'ub',b:'R-----------R-----R-----R-----------',v:.6}},f:'A:CVkpb'},
+lose_tide:{name:'Run lost: Tidal Cove',bpm:126,k:'E',s:'min',rv:.45,ch:{A:'Em Am+B Em'},m:{A:"1-35-3-1 4-1-2-,#7- 1-------"},t:{A:{i:'acc',m:1,v:.42,pn:-.1},S:{i:'steel',m:1,v:.5,pn:.2},s:{i:'acc',p:'x-----x-x-----x-x-------x-------x---------------',o:3,v:.17,pn:.3},b:{i:'ub',b:'R-------F-------R-------R-------R---------------',v:.75},d:{d:{bd:'x.......x.......x.......x.......x...............',sh:'....o.......o.......o.......o.......o.....o.....'},v:.55,cr:0}},f:'A:ASsbd'},
+lose_bug:{name:'Run lost: Honey Hollow',bpm:112,bar:12,k:'A',s:'min',rv:.3,ch:{A:'Am Dm+E Am'},m:{A:"3-2-1- 4-12-,#7 1-----"},t:{C:{i:'clar',m:1,v:.55},P:{i:'pizz',m:1,o:-1,v:.55,pn:.2},H:{i:'clar',m:1,o:-1,hm:1,v:.3,pn:-.3},p:{i:'pizz',p:'....x...x.......x.....x.........0...',o:3,v:.42,pn:.35},b:{i:'tuba',b:'R...........R.....R.....R...........',v:.55},d:{d:{wb:'x...........x.....x.....x.......x...'},v:.45,cr:0}},f:'A:CPHpbd'},
+lose_court:{name:'Run lost: Skyline Court',bpm:116,sw:.15,k:'E',s:'min',rv:.3,ch:{A:'Em7 C+B7 Em7'},m:{A:"5-75-3-1 3-1-2-,#7- 1-------"},t:{C:{i:'clar',m:1,v:.42,pn:.1},O:{i:'org',m:1,o:-1,v:.3,pn:-.15},r:{i:'rho',p:'x-----x-x-------x-------x-------x---------------',o:4,v:.3,pn:.25},b:{i:'ub',b:'R-----F-R-------R-------R-------R---------------',v:.8},d:{d:{br:'x...x.x.x...x.x.x...x...x...x...x...............',k:'x.......x.......x.......x.......x...............'},v:.5,cr:0}},f:'A:COrbd'},
+lose_sky:{name:'Run lost: Cloudtop Roost',bpm:112,bar:12,k:'Bb',s:'min',rv:.6,ch:{A:'Bbm Gb+F Bbm'},m:{A:"5-3-1- 3--2-- 1-----"},t:{P:{i:'pan',m:1,v:.5,pn:.1},V:{i:'str',m:1,o:-1,v:.36,pn:-.2},h:{i:'harp',p:'8.7.6.5.4.3.6.5.4.6.5.4.8.6.4.2.0...',v:.32,pn:.35},p:{i:'choir',p:'x-----------x-----x-----x-----------',o:3,v:.2},b:{i:'fb',b:'R-----------R-----R-----R-----------',v:.5}},f:'A:PVhpb'}};
+for(const k in J)SONGS[k]={...J[k],g:1,loop:false,z:true};
+/* leader motifs, in the key of that leader's gym song: bar 1 is the hook on the VS screen, both bars open the ace's power-up song. [bpm on the VS screen, chords, notes, extra tracks] */
+const MOT={
+rock:[156,'Fm Db+C',"11.135-- 6.6.5-#7-"],
+storm:[156,'F#m D+C#',"1'15'13'1-- 6'16'15#7--"],
+ice:[152,'C#m A+G#',"'153'1-- '16-5#7-"],
+tide:[150,'D G+A',"(55)5'1-'3--- '1-6-7-'2-"],
+bug:[160,'Dm Bb+A',"5-35-1-- 6-16-5#7-"],
+fire:[172,'Am F+E',"(12)(34)5-'1--- 6-'1-#7-5-"],
+court:[150,'C F+G',"1.13.5-- 6.64.5-2"],
+meadow:[160,'A D+E',"(13)(56)5-'1--- 6'16-7'27-"],
+sky:[150,'G C+D',"1-5-'1--- '1-6-'2---"]};
+for(const a in MOT){const G=SONGS['gym_'+a],A=SONGS['ace_'+a],[bpm,ch,m]=MOT[a];if(!G)continue;
+ const f=G.f.split(' '),all=f[f.length-1].split(':')[1],c={...G.ch,M:ch},mm={...G.m,M:m};
+ SONGS['mot_'+a]={...G,name:G.name+', leader motif',ch:c,m:mm,cc:null,bpm,loop:false,f:'M1:'+all};
+ if(A){const o=A.f.split(' ');A.ch=c;A.m=mm;A.cc=null;A.f=['M:'+all,'M:'+all+'!',...o.slice(0,4),'M:'+all,...o.slice(4)].join(' ')}}
+/* final bosses, last stage: faster and higher again */
+SONGS.boss3={...SONGS.boss,name:'The Collector: unstable',bpm:188,tr:3,cc:null,f:'T:OBHCscabd B:CBHscabd A:OBHscabd T:BHCscabd A+2:OBHscabd B+2:CBHscabd'};
+SONGS.boss_brood3={...SONGS.boss_brood,name:'Granny Nest: last stand',bpm:190,tr:3,cc:null,f:'T:XVAHzfe B:VAHzfcbe A:VAHzfcbe T:VAHzfce A+2:VAHzfcbe B+2:VAHzfcbe'};
+SONGS.boss_prima3={...SONGS.boss_prima,name:'Prima: last stand',bpm:168,tr:4,cc:null,f:'T:QBLHsrbde B:QBHsrbde A:QLHsrbd T:QBLHsrbde A+2:QBLHsrbde B-3:QBLHsrbde'};
+/*JING1 trims in dB*/const T={win_fire:8,win_bug:8.5,lose_rock:9,lose_tide:11.5,mot_rock:-1,mot_bug:-0.5,mot_sky:-1.5,win_storm:5.5,win_court:5.5,lose_fire:11,lose_bug:11,mot_storm:0,mot_fire:0.5,boss3:-1,win_meadow:6.5,win_ice:7.5,win_sky:6.5,lose_storm:8.5,lose_court:11,mot_ice:-0.5,mot_court:0,boss_brood3:-2,win_rock:7.5,win_tide:7,lose_meadow:12,lose_ice:8.5,lose_sky:10.5,mot_tide:-1,mot_meadow:-0.5,boss_prima3:-3};for(const k in T)if(SONGS[k])SONGS[k].g=(SONGS[k].g||1)*DBG(T[k])}
+const leadArea=g=>{const L=LEADERS[g];return(L&&AREAT[String(L.title||'').split(' ')[0]])||areaOf()};
+const aceSong=g=>{const k='ace_'+leadArea(g);return SONGS[k]?k:arSong('ace','ace')};
+/* build the notes of a song's first bars ahead of time, a little per tick, so it starts on the beat on slow phones */
+const WARMQ=[];function songWarm(k,n){const S=SONGS[k];if(!S||!S.z||AU.mode<2||!AU.ctx)return;const C=S.cc||(S.cc=zcomp(S));for(const w of ZB.need(C,0))if(w[0]<(n||48))WARMQ.push(w[1]);
+ if(!WARMQ.on){WARMQ.on=setInterval(()=>{if(!AU.ctx||!WARMQ.length){clearInterval(WARMQ.on);WARMQ.on=0;return}const q=performance.now();do ZB.make(WARMQ.shift());while(WARMQ.length&&performance.now()-q<2)},60)}}
+/* final boss music follows the fight: 1 start, 2 second form, 3 last stand (Collector: unstable; the other two: under 35% and 25% health). Looks at the fight only, changes nothing in it */
+function finMus(){const n=B.node,b=n.fb&&SONGS['boss_'+n.fb]?'boss_'+n.fb:'boss',u=B.wy||B.pr;let s=B.cph>=3?3:B.cph>=2?2:1;if(s===2&&u&&u.alive&&u.hp<=u.max*(B.wy?.35:.25))s=3;
+ if(s<=(B.fmS||0))return;const first=!B.fmS;B.fmS=s;const k=b+(s>1?s:'');if(SONGS[k]&&!(first&&s===1))playSong(k);if(s<3)songWarm(b+(s+1),32)}
+/* fights in a row won with nobody fainting; the sting climbs one step each time. Counted for the sound and its label only */
+function streakChk(){try{if(B.res!=='win'||B.node.spar){if(B.res==='lose')run.fls=0;return}if(!B.p.length||!B.p.every(x=>x.alive)){run.fls=0;return}run.fls=(run.fls||0)+1;if(run.fls<2)return;AU.stk=run.fls;JJ().w=1;hype('Flawless x'+run.fls+'!','#7dff9a');sfx('streak')}catch(e){}}
+/* note on a BAND1 instrument through the current effect trim. m = midi, a = delay, d = length, e = echo */
+function znote(i,m,a,d,v,e){const c=AU.ctx,o=AU.dst||AU.sg,t=c.currentTime+.02+a;try{ZB.note(i,m,t,d,v,o);if(e&&o.ed){const g=c.createGain();g.gain.value=e;g.connect(o.ed);ZB.note(i,m,t,d,v,g)}}catch(x){}}
+const JSFX={
+ /*one step up the area's own scale per flawless win, up to an octave*/
+ streak(){const S=SONGS['win_'+areaOf()]||SONGS.win_meadow,b=MI(S.k+'3')+(S.tr||0),q=[0,2,4,7,9,12,14,16,19],n=Math.min(6,Math.max(0,(AU.stk||2)-2));[0,1,2].forEach(i=>{const m=b+12+q[n+i];znote('mari',m,i*.085,.2,.8,.2);znote('brs',m-12,i*.085,i===2?.42:.07,.34)});znote('vibe',b+24+q[n]-12,.17,.5,.4,.3)},
+ last(){const t=AU.ctx.currentTime+.02;[[52,0],[53,.02],[58,.04]].forEach(([m,a])=>{znote('stac',m,a,.2,.9);znote('str',m,.1+a,1,.5,.2)});znote('brs',40,0,.5,.6);[0,.42,.84].forEach((a,i)=>{tone(74,t+a,.16,{w:'sine',v:.6-.08*i,to:46});tone(400,t+a,.07,{w:'tri',v:.2,to:250})})},
+ radiant(){[60,64,67,71,74,79].forEach((m,i)=>{znote('cel',m,i*.07,.5,.55,.35);znote('harp',m-12,i*.07,.5,.45)});[72,76,79].forEach(m=>znote('bell',m-12,.46,1.1,.34,.4));znote('choir',60,.36,.9,.4);znote('choir',67,.36,.9,.34)},
+ /*two lines, one from below and one from above, meet, then the first notes of the main tune*/
+ newmash(){[48,52,55,60].forEach((m,i)=>znote('brs',m,i*.09,.1,.5));[79,76,72,67].forEach((m,i)=>znote('steel',m,i*.09,.2,.55));const T=[[60,.4],[64,.52],[67,.64],[64,.82],[67,.94],[72,1.06]];T.forEach(([m,a],i)=>{const d=i===5?.9:.13;znote('brs',m,a,d,.55,.15);znote('steel',m,a,.3,.5,.2);znote('brs',m-(i===5?8:5),a,d,.28)});[48,55,60,64].forEach(m=>znote('str',m,1.06,.95,.36));[72,76,79,84].forEach((m,i)=>znote('cel',m-(m>80?12:0),1.12+i*.07,.4,.4,.3));noise(AU.ctx.currentTime+1.06,.7,{f:4200,v:.2})}};
+/*<JING1*/
 const mapSong=()=>arSong('map','map1');
 /* SFX: type attack sounds (sfx('aFire') etc.), hits by role, status */
 const ATK={
@@ -4268,7 +4330,7 @@ const SFX={
  'Item combine':t=>{tone(400,t,.2,{duty:.25,to:1600,v:.15});noise(t+.2,.2,{hp:1,f:5000,v:.2});['E6','B6'].forEach((n,i)=>tone(NF(n),t+.2+i*.06,.15,{w:'tri',v:.18,echo:.3}))},
  'Menu tap':t=>{tone(1320,t,.045,{duty:.5,v:.18});tone(1760,t+.04,.05,{duty:.5,v:.15})}
 };
-const SNDKEY={crit:1,faint:1,boom:1,warn:1,vs:1,corner:1,wake:1,relic:1,lvl:1,catch:1,blip:1,go:1,tick:1,back:1,coin:1,combine:1,beat:1,lose:1},SNDHI={chill:1,heal:1,block:1,shield:1,dodge:1,shock:1,zap:1,pop:1,burn:1,poison:1};
+const SNDKEY={crit:1,faint:1,boom:1,warn:1,vs:1,corner:1,wake:1,relic:1,lvl:1,catch:1,blip:1,go:1,tick:1,back:1,coin:1,combine:1,beat:1,lose:1,streak:1,last:1,radiant:1,newmash:1},SNDHI={chill:1,heal:1,block:1,shield:1,dodge:1,shock:1,zap:1,pop:1,burn:1,poison:1};
 const SFXK={crit:'Big hit (crit)',block:'Tank blocks',shield:'Shield up',burn:'Burn tick',chill:'Chill / freeze',shock:'Shock / stun',poison:'Poison',dodge:'Dodge',ready:'Ability ready',combine:'Item combine'};
 function sfx(name){try{return sfxGo(name)}finally{AU.dst=null}}
 function sfxGo(name){
@@ -4276,6 +4338,7 @@ function sfxGo(name){
  /*SNDCALM1*/const lim={hit:110,heal:1300,zap:500,pop:400,boom:240,beat:900,crit:150,block:650,shield:900,burn:800,chill:1300,poison:800,dodge:600,shock:600};const lk=name[0]==='a'&&ATK[name.slice(1)]?'atk':name,lm=lk==='atk'?130:lim[name];if(lm&&now-(AU.last[lk]||0)<lm)return;if(typeof B!=='undefined'&&B&&B.p&&!B.res&&!SNDKEY[lk]){if(SNDHI[lk]){if(now-(AU.last.hi||0)<450)return;AU.last.hi=now}else{if(now-(AU.last.all||0)<170)return;AU.last.all=now}}if(lm)AU.last[lk]=now;AU.dst=mxTrim(name);if(MXDK[name])mxDuck(...MXDK[name]);
  if(lk==='atk')return ATK[name.slice(1)](t);
  if(SFXK[name])return SFX[SFXK[name]](t);
+ if(JSFX[name])return JSFX[name]();
  switch(name){
   /*GFEEL1 menu sounds: short woody taps, about an octave lower than the old beeps*/
   case'tick':noise(t,.014,{off:.1,bp:1,f:1500,q:1,v:.2*.6});tone(494,t,.03,{w:'tri',v:.26*.6});break;
@@ -4794,7 +4857,7 @@ function startBattle(node){run.team.forEach(c=>{delete c.evNew});fclSet();setAre
  WXNOW=null;GYMNOW=false;if(B.rule==='frost')B.p.forEach(u=>u.spd*=.85);if(B.rule==='grove')B.e.forEach(u=>u.regen2=(u.regen2||0)+.02);
  if(B.wx)B.banner={txt:WX[B.wx].name,t:0,col:'#bfe6ff'};
  if(node.legend){const a=(run.act||1)-1;B.e.forEach(u=>{u.max=Math.round(u.max*LEGHP[a]);u.hp=u.tr=u.max;u.atk*=LEGATK[a];u.s*=1.3});B.banner={txt:'Legendary!',t:0,col:'#ffd23f'}}
- else{const shs=B.e.filter(u=>u.shiny);if(shs.length){B.banner={txt:'✨ Radiant '+DEFS[shs[0].key].name+'!',t:0,col:'#bff4ff'};META.shseen=(META.shseen||0)+1;saveMeta()}}
+ else{const shs=B.e.filter(u=>u.shiny);if(shs.length){B.banner={txt:'✨ Radiant '+DEFS[shs[0].key].name+'!',t:0,col:'#bff4ff'};META.shseen=(META.shseen||0)+1;saveMeta();if(shs.some(u=>!u.c.r8)&&!(node.t==='elite'&&RK(6)))sfx('radiant')}}
  if(node.endl)endlScale(B,node);
  if(RK(9)&&!run.o27&&node.t!=='catch')B.e.forEach(u=>{u.shield=(u.shield||0)+u.max*SHW});/*RANK10 shield wall*/
  [...B.p,...B.e].forEach(u=>u.y=GROUND-u.s*.85+u.dy*.5);
@@ -4803,7 +4866,7 @@ function startBattle(node){run.team.forEach(c=>{delete c.evNew});fclSet();setAre
   if(has(u,'hands')){const o=(u.side==='p'?B.p:B.e).filter(x=>x!==u).sort((a,b)=>a.max-b.max)[0];u.link=o||null}
   if(has(u,'dvd'))B.dvd.push({x:UX(u),y:UY(u)-40,vx:175*u.face,vy:-115,src:u,cd:new Map(),tr:[]});if(MS(u,'dvd')||SB(u,'dvd'))B.dvd.push({x:UX(u),y:UY(u)-60,vx:150*u.face,vy:125,src:u,cd:new Map(),tr:[]});if(MS(u,'dvd')&&SB(u,'dvd'))B.dvd.push({x:UX(u)+30*u.face,y:UY(u)-20,vx:205*u.face,vy:-90,src:u,cd:new Map(),tr:[]});
  }
- if(L)aceHold();trkStart(node);if(node.rival)B.banner={txt:'Tanner is LIVE!',t:0,col:'#ffd23f'};else if(!B.banner)B.banner={txt:'Ready...',t:0,col:'#ffffff'};run.buff=run.buff>1?run.buff-1:0;run.scr='battle';playSong(node.endl&&SONGS.endless?'endless':node.fin&&SONGS.boss?(SONGS['boss_'+node.fb]?'boss_'+node.fb:'boss'):node.t==='gym'?arSong('gym','gym'):node.t==='elite'?arSong('el','elite'):batSong());
+ if(L){aceHold();setTimeout(()=>songWarm(aceSong(node.g)),2500)}trkStart(node);if(node.rival)B.banner={txt:'Tanner is LIVE!',t:0,col:'#ffd23f'};else if(!B.banner)B.banner={txt:'Ready...',t:0,col:'#ffffff'};run.buff=run.buff>1?run.buff-1:0;run.scr='battle';playSong(node.endl&&SONGS.endless?'endless':node.fin&&SONGS.boss?(SONGS['boss_'+node.fb]?'boss_'+node.fb:'boss'):node.t==='gym'?arSong('gym','gym'):node.t==='elite'?arSong('el','elite'):batSong());
  view(`<div class="bcols"><div class="arena"><div id="mom"><div class="mrow"><b class="ml">YOU <i>100%</i></b><div class="mt"><i></i><u></u></div><b class="mr"><i>100%</i> FOE</b></div><div id="fzc"></div></div><div id="kof"></div><canvas id="cv"></canvas></div><div class="bside"><div class="bctl"><p>${L?`${L.name}'s gym. ${L.ruleTxt}`:B.wx?`${WX[B.wx].name}: ${WX[B.wx].desc}`:B.tk&&TRKS[B.tk.k]?`<b>${TRKS[B.tk.k].ic} ${TRKS[B.tk.k].n}:</b> ${TRKS[B.tk.k].d} The ${NM(B.tk.cap.c)} with the flag and the ring at its feet is the captain.`:'Auto-battle. Tap any critter, or its name below, to pause and inspect it.'}${B.buff?' Red berry: +30% attack this fight.':''}</p><button data-a="pause">Pause</button><button data-a="speed">Speed ${B.speed}x</button></div><div id="bstrip"></div>
  <div class="meter"><div class="mtabs">${MT.map(([k,l])=>`<button class="mini ${(run.mtab||'dd')===k?'on':''}" data-a="mtab" data-m="${k}" aria-label="${l}" title="${l}">${MIC[k]}</button>`).join('')}</div><div id="mrows"></div></div></div></div>`);
  const cv=$('#cv');stripUpd();
@@ -5254,7 +5317,7 @@ function step(dt){
  B.proj=B.proj.filter(p=>p.t<1);
  for(const r of B.rings){r.t+=dt;r.r+=(r.max-r.r)*Math.min(1,dt*9)}B.rings=B.rings.filter(r=>r.t<.45);
  B.shake=Math.max(0,B.shake-dt);if(B.banner){B.banner.t+=dt/(B.vk||1);if(B.banner.t>1.1)B.banner=null}
- if(!B.res&&(B.ace||B.aceU))aceIn();if(!B.res&&B.node&&B.node.fin)collectorStep(dt);if(!B.res&&B.node&&B.node.rival)rexTalk();if(!B.res){if(!B.e.some(x=>x.alive))B.res='win';else if(!B.p.some(x=>x.alive))B.res='lose';if(B.res){B.slow=.9;clutchChk()}}
+ if(!B.res&&(B.ace||B.aceU))aceIn();if(!B.res&&B.node&&B.node.fin){collectorStep(dt);finMus()}if(!B.res&&B.node&&B.node.rival)rexTalk();if(!B.res){if(!B.e.some(x=>x.alive))B.res='win';else if(!B.p.some(x=>x.alive))B.res='lose';if(B.res){B.slow=.9;clutchChk();streakChk();songWarm(arSong(B.res==='win'?'win':'lose','victory'))}}
  else B.end+=dt;
 }
 /*PERF1: the arena backdrop is painted into its own layer about 30x a second (10x when the device is struggling to hold 50 fps) and stamped each frame (it used to be fully repainted every frame). While the camera is zoomed it paints directly so it stays sharp. Battle canvas resolution is capped at 2x. Evolution auras are pre-rendered once per colour.*/
@@ -5301,7 +5364,7 @@ function draw(){
   g.fillStyle='#1c1424';g.fillRect(bx-2,by-2,bw+4,BH+4);taArrow(g,u,bx,by,BH);
   /*SHBAR1*/const shv=Math.max(0,u.shield||0),htot=Math.max(u.max,u.hp+shv),hw=bw*Math.max(0,u.hp)/htot;
   g.fillStyle='#fff3c4';g.fillRect(bx,by,bw*Math.min(1,u.tr/htot),BH);
-  g.fillStyle=CBV?(u.side==='p'?(u.hp/u.max<.25?'#ffe45c':'#3d9bff'):'#ff9a2e'):u.side==='p'?(u.hp/u.max<.25?'#ff9f43':'#3ec1b0'):'#ff5d5d';g.fillRect(bx,by,hw,BH);if(CBV){if(u.side==='e')a11Bar(g,bx,by,hw,BH);else if(u.hp/u.max<.25){g.fillStyle='#ffe45c';g.font='700 15px Fredoka, sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#1c1424';g.strokeText('!',bx-8,by+BH+1);g.fillText('!',bx-8,by+BH+1)}}g.fillStyle='rgba(255,255,255,.28)';g.fillRect(bx,by,hw,3);{let L=frStat(u);if(FCL&&L.length>3){const n=L.length-2;L=L.slice(0,2);L.push('+'+n)}if(L.length){const z=(B.ts||1)*(FCL?.8:1),w=14*z,x0=u.x-(L.length-1)*w/2,yy=by+BH+3+12*z;g.font=Math.round(12*z)+'px sans-serif';g.textAlign='center';g.fillStyle='rgba(28,20,36,.72)';g.fillRect(x0-w/2-2,yy-12*z,L.length*w+4,15*z);g.fillStyle='#fff';L.forEach((q,i)=>g.fillText(q,x0+i*w,yy))}}
+  g.fillStyle=CBV?(u.side==='p'?(u.hp/u.max<.25?'#ffe45c':'#3d9bff'):'#ff9a2e'):u.side==='p'?(u.hp/u.max<.25?'#ff9f43':'#3ec1b0'):'#ff5d5d';g.fillRect(bx,by,hw,BH);if(CBV){if(u.side==='e')a11Bar(g,bx,by,hw,BH);else if(u.hp/u.max<.25){g.fillStyle='#ffe45c';g.font='700 15px Fredoka, sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#1c1424';g.strokeText('!',bx-8,by+BH+1);g.fillText('!',bx-8,by+BH+1)}}g.fillStyle='rgba(255,255,255,.28)';g.fillRect(bx,by,hw,3);{const L0=frStat(u);if(L0.length){const z=(B.ts||1)*(FCL?.8:1),w=14*z,F1=Math.round(12*z)+'px sans-serif',F2='700 '+Math.round(12*z)+'px Fredoka, sans-serif',per=L0.length>4?Math.min(4,Math.ceil(L0.length/2)):4;for(let k=0,yy=by+BH+3+12*z;k<L0.length;k+=per,yy+=15*z){const L=L0.slice(k,k+per);g.font=F2;const cw=L.map(q=>q[1]>1?g.measureText('x'+q[1]).width+2:0),tw=L.length*w+cw.reduce((a,b)=>a+b,0);let x=Math.max(4,Math.min(W-4-tw,u.x-tw/2));g.fillStyle='rgba(28,20,36,.72)';g.fillRect(x-2,yy-12*z,tw+4,15*z);g.fillStyle='#fff';L.forEach((q,i)=>{g.font=F1;g.textAlign='center';g.fillText(q[0],x+w/2,yy);x+=w;if(cw[i]){g.font=F2;g.textAlign='left';g.fillText('x'+q[1],x,yy);x+=cw[i]}})}g.textAlign='center'}}
   if(shv>0){const sw=Math.min(bw,Math.max(2,bw*shv/htot)),sx=Math.min(bx+hw,bx+bw-sw);g.fillStyle='#ffffff';g.fillRect(sx,by,sw,BH);g.fillStyle='#a9d4f2';g.fillRect(sx,by+BH-2,sw,2);if(sx>bx+1){g.fillStyle='#2a1b35';g.fillRect(sx-.5,by,1,BH)}}
   if(u.items.length){g.imageSmoothingEnabled=false;const n=u.items.length,iy=u.y+u.s*.85+9;u.items.forEach((it,j)=>g.drawImage(ICV(it),u.x-n*7.5+j*15,iy,14,14))}
   if(u.wind>0){const pl=RMV?1:.5+.5*Math.sin(TIME*25);g.strokeStyle=`rgba(255,93,93,${.5+pl*.5})`;g.lineWidth=3;g.beginPath();g.ellipse(u.x+lx,u.y+A.dy,u.s*1.2,u.s*1.1,0,0,Math.PI*2);g.stroke();g.fillStyle='#ff5d5d';g.font='700 16px Fredoka,sans-serif';g.textAlign='center';g.fillText('!',u.x,by-16)}
@@ -5485,9 +5548,10 @@ function flyPost(){for(const u of[...B.p,...B.e])if(u.fhA){u.y+=u.fhA;u.fhA=0;u.
 const flySm=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
 /*swoop: wind up, dive at the target, glide back. Returns true when it replaces the normal lunge*/
 function flySw(u,A){const t=u.ltg;if(!MOT||!(u.fhA>0)||flyK(u)!==1||!t||t===u||u.swT==null)return false;
- if(u.swT!==u.swS){const iv=u.swT-(u.swS==null?-9:u.swS);u.swD=Math.max(.24,Math.min(.46,iv*.85));u.swR=Math.max(.4,Math.min(1,(iv-.25)/.75));u.swS=u.swT;u.swX=t.x-u.x;u.swY=(t.y+(t.fhA||0))-u.y-t.s*.15}
- const q=(B.time-u.swT)/u.swD;if(!(q>=0&&q<1))return false;
- const dx=u.swX,ad=Math.abs(dx),reach=Math.min(ad*.62,Math.max(0,ad-(t.s+u.s)*.7),150)*u.swR,f=ad>1?reach/ad:0,sg=dx<0?-1:1;
+ const now=B.rt||0;if(!(u.swL<=now))u.swL=-9;
+ if(u.swT!==u.swS){u.swS=u.swT;/*CALMAT1*/if(now-u.swL>=1.1&&!(u.side==='p'?B.p:B.e).some(x=>x!==u&&x.alive&&now-x.swL<.4)){u.swL=now;u.swD=.48;u.swR=1;u.swX=t.x-u.x;u.swY=(t.y+(t.fhA||0))-u.y-t.s*.15}}
+ const q=(now-u.swL)/u.swD;if(!(q>=0&&q<1))return false;
+ const dx=u.swX,ad=Math.abs(dx),reach=Math.min(ad*.3,Math.max(0,ad-(t.s+u.s)*.7),52)*u.swR,f=ad>1?reach/ad:0,sg=dx<0?-1:1;
  let v,r;if(q<.12){const a=q/.12;v=0;A.dx-=7*a*sg;A.dy-=5*a;r=-.12*a}
  else if(q<.45){const a=(q-.12)/.33;v=a*a;A.dx-=7*(1-a)*sg;A.dy-=5*(1-a);r=-.12+.5*Math.sin(a*Math.PI*.8);A.sx=1+.1*a;A.sy=1-.06*a}
  else{const b=(q-.45)/.55;v=1-flySm(b);r=.26*(1-b)*(1-b)-.1*Math.sin(b*Math.PI)}
@@ -5504,12 +5568,24 @@ function flyWg(u,A){if(!MOT||!u.alive)return false;const tw=u.tw,k=u.key==='wing
  const rem=SKY.crT(w)-k.ct;if(rem<PRE&&!u.asleep&&!(u.stun>0)&&EST(u)>1.2){const a=1-Math.max(0,rem)/PRE,h=a*(2-a);A.dx+=rx()*flySm(a);A.dy-=HH*h;A.rot=Math.sin(B.time*38)*.09;return true}
  return false}
 /*Beakzooka big shot: the cannon kicks it back*/
-function flyRc(u,A){if(u.rc==null||!MOT)return;const t=(B.time-u.rc)/.38;if(t>=0&&t<1){const k=(1-t)*(1-t);A.dx-=16*k*u.face;A.rot-=.24*k*u.face;A.dy-=4*k}}
+function flyRc(u,A){if(u.rc==null||!MOT)return;const t=(B.time-u.rc)/.38;if(t>=0&&t<1){const k=(1-t)*(1-t);A.dx-=9*k*u.face;A.rot-=.18*k*u.face;A.dy-=3*k}}
+/*CALMAT1 (Brady 12/30: "the movement forward for attack may be 2 much and causes lots of chaos", but "still show critters uniqueness"). DRAW ONLY, no dice. Attack moves stay near the critter's own spot (12px or less, was 34) and run on real time (B.rt), so 2x/3x does not make them flicker. One full move per critter every .8 s and two at a time per side; other hits are a small nudge. ATS = each critter's own way to attack: jab, slam (rear up and stomp), hop, bite (tip forward), cast (swell in place). New critter: add its base key, or it jabs.*/
+const ATS={cragram:'slam',glaciraffe:'slam',pebblit:'slam',dullstone:'slam',shellsnap:'slam',pengallant:'slam',bouldillo:'slam',blubber:'slam',duckblob:'slam',sumoduck:'slam',gigachad:'slam',dungle:'slam',baeza:'slam',cradlewyrm:'slam',voltoad:'hop',frizzball:'hop',frostkit:'hop',dunkaroo:'hop',wingit:'hop',gulptrap:'bite',honkster:'bite',snackgull:'bite',toucannon:'bite',tuxedon:'bite',hoardling:'bite',hearthfox:'bite',pearlotter:'cast',mossloth:'cast',grubbloom:'cast',lavalamb:'cast',zapybara:'cast',puffloat:'cast',glimmoth:'cast',twigducky:'cast',prima:'cast'};
+function atkMv(u,A){const now=B.rt||0,D=.3;if(!(u.amT<=now))u.amT=u.amL=-9;
+ if(u.lt>(u.ltP||0)&&now-u.amT>=D){const f=now-u.amL>=.8&&(u.side==='p'?B.p:B.e).filter(x=>x!==u&&x.alive&&x.amF===1&&now-x.amT<D*.8).length<2;u.amT=now;u.amF=f?1:.35;if(f)u.amL=now}
+ u.ltP=u.lt;const q=(now-u.amT)/D;if(!u.alive||!(q<1))return;
+ const m=u.amF,f=u.face*m,v=q<.2?0:Math.sin((q-.2)/.8*Math.PI),w=q<.2?q/.2:Math.max(0,1-(q-.2)/.2);
+ switch(ATS[u.key]){
+  case'slam':{const h=q<.45?Math.sin(q/.45*Math.PI/2):Math.max(0,1-(q-.45)/.15),l=q>.6?1-(q-.6)/.4:0;A.dy-=9*h*m;A.dx+=5*v*f;A.rot=-.1*h*f;A.sx=1+.13*l*m;A.sy=1-.13*l*m;break}
+  case'hop':A.dx+=9*v*f;A.dy-=12*v*m;A.sx=1+(.08*w-.05*v)*m;A.sy=1-(.1*w-.07*v)*m;break;
+  case'bite':A.dx+=(9*v-3*w)*f;A.rot=(.2*v-.08*w)*f;break;
+  case'cast':A.dx+=2*v*f;A.sx=1+(.1*v-.05*w)*m;A.sy=1+(.1*v-.05*w)*m;A.dy-=u.s*.08*v*m;break;
+  default:{const j=q<.2?0:q<.4?(q-.2)/.2:1-(q-.4)/.6;A.dx+=(12*j-4*w)*f;A.sx=1+.09*j*m;A.sy=1-.06*j*m}}}
 function anim(u){
  const A={dx:0,dy:0,sx:1,sy:1,rot:0,a:1},st=EST(u);
  if(st<.8)entA(u,A,st);
- if(flySw(u,A)){}else if(u.lt>0){const p=1-u.lt/.26;if(p<.3){const q=p/.3;A.dx=-7*q*u.face;A.sx=1.07;A.sy=.93}else{const q=(p-.3)/.7,v=Math.sin(q*Math.PI);A.dx=34*v*u.face;A.sx=1+.12*v;A.sy=1-.09*v;A.rot=.09*v*u.face}}
- if(u.kb>0){const k=u.kb/.16;A.dx-=8*k*u.face;A.rot-=.14*k*u.face;A.sx*=1-.06*k}
+ if(flySw(u,A))u.ltP=u.lt;else atkMv(u,A);
+ if(u.kb>0){const k=Math.min(1.5,u.kb/.16);A.dx-=4*k*u.face;A.rot-=.06*k*u.face;A.sx*=1-.06*k}
  if(KY(u,'cindermole')&&u.alive){const r=u.heat/heatMax(u);if(r>.55){A.dx+=(Math.random()-.5)*4*r;A.dy+=(Math.random()-.5)*2*r}}
  if(flyWg(u,A)){}else if(u.hop>0){A.dy-=Math.sin(u.hop/.5*Math.PI)*28;}flyRc(u,A);if(u.fhA>0&&u.alive&&MOT)A.dy+=Math.sin(TIME*2.4+u.ph*1.7)*u.s*.07;
  if(!u.alive){const d=Math.min(1,(u.dieT||0)/.6);A.rot=-1.5*d*u.face;A.a=1-d;A.dy+=8*d;A.sx*=1-.2*d;if(MOT){A.dx-=24*d*(2-d)*u.face;A.dy-=Math.sin(d*Math.PI)*14}}
@@ -5575,7 +5651,10 @@ function frNum(t,amt,kind,te){const bl=kind==='blast',c0=te>0?(CBV?(t.side==='e'
  t._na=(t._na||0)+amt;if(t._nt==null)t._nt=B.time}
 function frHl(u,h){if(SET.calm===0||h>=u.max*.05){pop(u,'+'+Math.round(h),'#7dff9a');return}u._ha=(u._ha||0)+h;if(u._ht==null)u._ht=B.time}
 function frFlush(all){for(const u of all){if(u._nt!=null&&B.time-u._nt>=.55){if(u.alive&&u._na>=1)pop(u,Math.round(u._na),'#e4dcea');u._na=0;u._nt=null}if(u._ht!=null&&B.time-u._ht>=.7){if(u.alive&&u._ha>=1)pop(u,'+'+Math.round(u._ha),'#7dff9a');u._ha=0;u._ht=null}}}
-function frStat(u){const L=[];if(u.dzy>0)L.push('😵');if(B.twN>0&&u.side==='e')L.push('💨');if(u.air>0)L.push('☁️');if(B.gsN>0&&u.side==='e')L.push('🌱');if(B.sc>0)L.push('💥');if(u.hot>0)L.push('⏩');if(B.tide&&B.tide===u.side)L.push('🌊');if(u.stun>0)L.push('💫');if(u.sl>0)L.push('❄️');if(u.dots.some(d=>d.col==='#ff7a2a'))L.push('🔥');if(u.dots.some(d=>d.col==='#c48bff'))L.push('☠️');if(u.dots.some(d=>d.b))L.push('🩸');if(u.blT>0)L.push('🙈');if(u.gw>0)L.push('💔');if(u.shield>0)L.push('🛡️');return L}
+/*STACKX1 (Brady 12/30: "show how many dots are on via a x2 or x3"): each entry is [icon, stacks]; stacks of 2 or more are drawn as x2, x3... Things on this critter come first, whole-team weather last.*/
+function frStat(u){const L=[],p=(k,n)=>L.push([k,n||1]);let bu=0,po=0,bl=0;for(const d of u.dots){if(d.b)bl++;else if(d.col==='#ff7a2a')bu++;else if(d.col==='#c48bff')po++}
+ if(bu)p('🔥',bu);if(po)p('☠️',po);if(bl)p('🩸',bl);if(u.stun>0)p('💫');if(u.sl>0)p('❄️');if(u.dzy>0)p('😵');if(u.blT>0)p('🙈');if(u.gw>0)p('💔');if(u.shield>0)p('🛡️');if(u.air>0)p('☁️');if(u.hot>0)p('⏩');
+ if(FCL)return L;/*the field rule box at the bottom already shows these*/if(B.twN>0&&u.side==='e')p('💨',B.twN);if(B.gsN>0&&u.side==='e')p('🌱',B.gsN);if(B.sc>0)p('💥');if(B.tide&&B.tide===u.side)p('🌊');return L}
 function frLines(g){for(const u of[...B.p,...B.e]){const t=u.ltg;if(!u.alive||!(u.lt>0)||!t||!t.alive||t===u)continue;const a=Math.min(1,u.lt/.2),c=CBV?(u.side==='p'?'120,190,255':'255,165,70'):u.side==='p'?'94,224,207':'255,120,120',y1=u.y-u.s*.2,y2=t.y-t.s*.2,mx=(u.x+t.x)/2,my=Math.min(y1,y2)-26;g.lineCap='round';g.strokeStyle=`rgba(28,20,36,${a*.5})`;g.lineWidth=6.5;g.beginPath();g.moveTo(u.x,y1);g.quadraticCurveTo(mx,my,t.x,y2);g.stroke();g.strokeStyle=`rgba(${c},${a*.9})`;g.lineWidth=3;if(CBV&&u.side==='e')g.setLineDash([9,8]);g.stroke();g.setLineDash([]);g.fillStyle=`rgba(${c},${a})`;ell(g,t.x,y2,6,6);g.lineCap='butt'}}
 function frKof(u,s){const k=$('#kof');if(!k)return;const d=document.createElement('div');d.className=u.side==='p'?'bad':'good';d.textContent=(s?frN(s)+' ▸ ':'')+'✕ '+frN(u);k.appendChild(d);while(k.children.length>3)k.firstChild.remove();setTimeout(()=>d.remove(),7000)}
 function frSides(){return[frF(B.p),frF(B.ace?[...B.e,B.ace]:B.e)]}
@@ -5706,8 +5785,8 @@ function finish(){
  metaFight(b,b.node,b.res!=='lose');rcFight(b);
  if(b.res==='lose'&&b.node.spar){mvSparLost(b);return}
  if(b.res==='lose'&&b.node.endl){endlOver(b);return}
- if(b.res==='lose'){lostInfo(b);if(run.lost){run.lost.st=frStory(b);run.lost.rc=rcShare(RCX.get(run.lost.st))}if(b.node.rival&&!b.node.warm){REXM().l++;saveMeta()}stopSong();playSong('defeat');gameOver();return}
- stopSong();playSong('victory');lfSave(b);if(run.lf)run.lf.st=frStory(b);
+ if(b.res==='lose'){lostInfo(b);if(run.lost){run.lost.st=frStory(b);run.lost.rc=rcShare(RCX.get(run.lost.st))}if(b.node.rival&&!b.node.warm){REXM().l++;saveMeta()}stopSong();playSong(arSong('lose','defeat'));gameOver();return}
+ stopSong();playSong(arSong('win','victory'));lfSave(b);if(run.lf)run.lf.st=frStory(b);
  run.team.forEach(c=>c.hpf=Math.min(1,c.hpf+(RK(4)?0.04:.25)));
   const n=b.node,xg=run.prac?PRQ.xp[run.row]:(5+5*(run.act||1))*(n.t==='gym'?3:n.t==='elite'?2:1),ups=gainXp(xg),lv=0;const br=Math.round((n.t==='gym'?[15,20,20][(run.act||1)-1]:([6,9,10][(run.act||1)-1]+run.row)*(n.t==='elite'?2:1))*(rel('charm')?1.5:1)*(twIs('berry')&&n.t==='fight'&&!n.prize&&!n.rival?TWSK.berry:1))+(b.coin===2?WK.cb:0);
  {const rq=rcrOpts(b,n);if(rq)run.rcr={br,lv:n.lv,o:rq};else{run.rcr=null;run.berries+=br;RST().br+=br}}
@@ -6137,7 +6216,7 @@ function evoNextShow(){
  <button class="go" id="evgo">Continue</button><div class="evskip">Tap to skip</div></div>`;
  el.classList.remove('done');el.classList.add('on');
  if(it.kind==='mash'&&it.b2k)try{portraits()}catch(x){}
- EVA={mash:it.kind==='mash',b2k:it.b2k,b2r:it.b2r,c,b,nk:artKey(c),nr:c.rad?1:0,col,t0:performance.now(),rev:0,skip:0,nn:NM(c)};
+ EVA={mash:it.kind==='mash',nw:it.nw,b2k:it.b2k,b2r:it.b2r,c,b,nk:artKey(c),nr:c.rad?1:0,col,t0:performance.now(),rev:0,skip:0,nn:NM(c)};
  animWarm([artKey(c)]);if(!RMV)evoSound('charge');evoAnim();
 }
 function evoPic(k,r,S,sil,tint,sh,mv){
@@ -6162,7 +6241,7 @@ function evoAnim(){
   put(evoPic(flip?A.nk:A.b.k,flip?A.nr:A.b.r,S,sil,'#fff'),1+(RMV?0:.05*Math.sin(t/45))+(flip?.06:0));g.shadowBlur=0;
  }else{
   const u=t-P;
-  if(!A.rev){A.rev=1;$('#evh').innerHTML=(A.b.n===A.nn&&!A.mash/*SAMENAME: a Mashup keeps its name at its Lv 8 specialization*/?`${A.nn} learned <i>${(evoOf(A.c)&&evoOf(A.c).s&&evoOf(A.c).s.name)||'a new trick'}</i>!`:`${A.b.n} ${A.mash?'fused into':'evolved into'} <i>${A.nn}</i>!`);$('#evx').classList.add('done');evoSound('fanfare');buzz([20,60,20,60,90])}
+  if(!A.rev){A.rev=1;$('#evh').innerHTML=(A.b.n===A.nn&&!A.mash/*SAMENAME: a Mashup keeps its name at its Lv 8 specialization*/?`${A.nn} learned <i>${(evoOf(A.c)&&evoOf(A.c).s&&evoOf(A.c).s.name)||'a new trick'}</i>!`:`${A.b.n} ${A.mash?'fused into':'evolved into'} <i>${A.nn}</i>!`);$('#evx').classList.add('done');evoSound(A.nw?'newmash':'fanfare');buzz([20,60,20,60,90])}
   glow(S*.55,.55,A.col);
   const bob=RMV?0:Math.sin(u/420)*S*.012;
   if(!A.sp){A.sp=[...Array(22)].map((_,i)=>({a:i/22*6.283+Math.random()*.3,v:.3+Math.random()*.18,z:.8+Math.random()*1.2}))}
@@ -6177,6 +6256,7 @@ function evoAnim(){
 function evoSound(ph){
  if(AU.mode<1||!ac())return;const c=AU.ctx,t=c.currentTime;
  if(ph==='cut'){if(AU.evg){AU.evg.gain.setTargetAtTime(0,t,.02);AU.evg=null}return}
+ if(ph==='newmash'){if(AU.evg){AU.evg.gain.setTargetAtTime(0,t,.02);AU.evg=null}sfx('newmash');const k=EVA&&EVA.c.key;if(k)setTimeout(()=>{try{cry(k,EVA.c)}catch(x){}},2150);return}
  return mxPlay('evo',()=>{
  if(ph==='charge'){
   const gn=c.createGain();gn.gain.value=1;gn.connect(AU.dst);AU.evg=gn;
@@ -6219,10 +6299,10 @@ function fuse(o){const A=o.p,Bc=o.q,m=o.m;const snap=evoSnap(A),bn=NM(Bc);
  A.fu={m:m.id,b:Bc.key,bf:bf.id,bs:keep?Bc.spec:null,r2:(bsp&&bsp.path)||bf.path,sa:(bsp&&bsp.aug)||[],id:m.n[o.role].toLowerCase(),nm:m.n[o.role],role:o.role};if(X)A.fu.xr=X;
  if(Bc.lv>A.lv){A.bonus=(A.bonus||0)+(Bc.lv-A.lv);A.lv=Bc.lv;A.xp=Bc.xp||0}
  const it=[...(A.items||[]),...(Bc.items||[])];A.items=it.slice(0,3);it.slice(3).forEach(x=>run.inv.push(x));
- A.fu.pk=artKey(Bc);A.fu.po=feqRo(Bc);/*FEQ2: absorbed parent's look + role, for the fusion row*/A.hpf=Math.max(A.hpf??1,Bc.hpf??1);if(Bc.rad)A.rad=1;if(Bc.shiny)A.shiny=1;/*MASHSHINY*/const msn=mashGot(A);
+ A.fu.pk=artKey(Bc);A.fu.po=feqRo(Bc);/*FEQ2: absorbed parent's look + role, for the fusion row*/A.hpf=Math.max(A.hpf??1,Bc.hpf??1);if(Bc.rad)A.rad=1;if(Bc.shiny)A.shiny=1;/*MASHSHINY*/const msn=mashGot(A),nwm=FSEEN()[A.fu.id]===1;
  {/*FUSEPOS*/const T=run.team,ib=T.indexOf(Bc),ia=T.indexOf(A);T.splice(ib,1);if(o.role==='Tank'){T.splice(T.indexOf(A),1);T.unshift(A)}else if(o.role==='Healer'&&ib>ia){T.splice(T.indexOf(A),1);T.splice(ib-1,0,A)}}run.altar=ALTA();run.sel=null;run.fre=1;/*FUSEREFUND*/{/*FUSEINH*/const io=fiaOpts(A,Bc,A.fu.r2,A.fu.sa,o.role);run.fia=io.length?{i:run.team.indexOf(A),o:io,m:(Bc.mas||[]).filter(a=>io.includes(a)),n:bn}:null}
  if(evoNext(A))LQ.push(A);
- evoShow([{c:A,b:snap,kind:'mash',b2:bn,b2k:artKey(Bc),b2r:Bc.rad?1:0,b2s:Bc.shiny?1:0,b2o:feqRo(Bc)}],msn);metaTeam();
+ evoShow([{c:A,b:snap,kind:'mash',nw:nwm?1:0,b2:bn,b2k:artKey(Bc),b2r:Bc.rad?1:0,b2s:Bc.shiny?1:0,b2o:feqRo(Bc)}],msn);metaTeam();
  return`${feqOf(A,'resq')}${snap.n} and ${bn} fused into ${A.fu.nm}! It keeps the higher level, both critters' items (up to 3, the rest go to your bag) and uses both of their abilities${FPK[fpOf(A)]?', plus the '+FPK[fpOf(A)].n+' perk from '+bn:''}.${run.fia?' It also keeps one of '+bn+"'s augments, your pick.":''} The glow has drawn wild critters close: next you catch one to fill the free slot.`}
 /*FUSEPERK: every Mashup gets a small perk from the type of the critter it absorbed (c.fu.b)*/
 const FPK={Fire:{n:'Ember',d:'Every 3rd hit burns the target for 3 seconds.'},Water:{n:'Tide',d:'Heals itself for 8% of the damage its hits deal.'},Ice:{n:'Frostbite',d:'Its hits slow the target by 12% for 1.5 seconds.'},Rock:{n:'Bedrock',d:'+4 armor.'},Grass:{n:'Rooted',d:'Regenerates 1% of its health every second.'},Electric:{n:'Static',d:'Every 4th hit arcs to another enemy for half damage.'},Bug:{n:'Swarm',d:'+10% attack speed.'},Normal:{n:'Hearty',d:'+10% health.'},Sky:{n:'Dive',d:'Its first hit each fight strikes twice.'}};
@@ -6551,7 +6631,7 @@ function evFightPrev(){const n=curNode(),p=n&&n.pf;if(!p)return;const fn=p.fn,ri
  /*RINGPV1 (Brady 12/23): a one-on-one shows only the chosen critter vs its one opponent, no team lineup*/const du=fn.solo&&run.team.find(c=>c.duel);if(du){FPV=null;/*SWEEP2*/if(!fn.rl){fn.rl=fn.ks.map(k=>{const p=IDS[k];return((run.act||1)>1||fn.t==='elite')&&p?rnd(p).id:ER[k]});try{saveRun()}catch(x){}}modal(`<div class="scout"><h2>${fn.ttl||'One-on-one'}</h2><p class="sub"><b>${NM(du)} fights this one alone.</b> If it loses it drops to 5% health, but your run goes on.</p><div class="cpicks duelpv"><div class="ccard${du.rad?' radc':''}"><canvas class="pt" data-k="${artKey(du)}" data-r="${du.rad?1:0}" data-s="${du.shiny?1:0}"></canvas><div><b>${NM(du)}</b> ${TYC(du)} <span class="tag">Lv ${du.lv}</span><p>Yours. ${Math.round(du.hpf*100)}% health.</p></div></div><div class="duelvs">VS</div>${fn.ks.map(card).join('')}</div></div><div class="row"><button data-a="close">Back</button><button class="go" data-a="evfgo">Fight</button></div>`);return}
  modal(`<div class="scout"><h2>${riv?(fn.warm?'Warm-up match: Tanner':'Rival fight: Tanner'):leg?'Legendary fight':fn.ttl?fn.ttl:fn.t==='elite'?'Elite fight':'Fight'}</h2><p class="sub">${fn.msg?`<b>${fn.msg}</b> `:''}${leg?'Twice its normal size, and Radiant.':riv?'Tanner sends these out.':'This is what you will face.'}</p><div class="cpicks">${fn.ks.map(card).join('')}</div><p class="sub">Your team: ${lvSpan(run.team.map(c=>c.lv))}.</p>${fpLine()}</div><div class="row">${fn.nb?'':'<button data-a="close">Back</button>'}<button class="go" data-a="evfgo">Fight</button></div>`)}
 function pickEvent(i){const n=curNode(),o=EVENTS[n.ev].opts(n)[i];if(!o||!o.ok||run.evr)return;if(n.pf&&(n.pf.i===i||n.pf.fn.nb)){evFightPrev();return}const r=o.go();if(r&&r.fight){n.pf={i,fn:r.fight};try{saveRun()}catch(e){}evFightPrev();return}if(r&&r.tutor){tutorPick();return}run.evr=r;chips();eventView();scrollTo(0,0)}
-function gymIntro(n){tip('gym');tipLo('type');const L=LEADERS[n.g||'jeremy'];const GT=gymTeam(n),gl=GT.map(t=>n.lv+t.d),ml=run.team.map(c=>c.lv),ga=gl.reduce((a,b)=>a+b,0)/gl.length,ma=ml.reduce((a,b)=>a+b,0)/ml.length,low=ma<ga-1;
+function gymIntro(n){songWarm('mot_'+leadArea(n.g||'jeremy'),16);tip('gym');tipLo('type');const L=LEADERS[n.g||'jeremy'];const GT=gymTeam(n),gl=GT.map(t=>n.lv+t.d),ml=run.team.map(c=>c.lv),ga=gl.reduce((a,b)=>a+b,0)/gl.length,ma=ml.reduce((a,b)=>a+b,0)/ml.length,low=ma<ga-1;
  modal(`<div class="jer">${LIMG(n.g||'jeremy')}<div><h2>${L.name}, ${L.title}</h2><p class="sub">${L.intro}</p></div></div><p class="sub">${bico(n.g||'jeremy')}Win to earn the <b>${L.badge}</b>.</p>${taGym(n.g||'jeremy')}${L.rule?`<p class="sub"><b>${L.ruleTxt}</b></p>`:''}${gplayPv(n.g||'jeremy')}
  <div class="cpicks">${gymTeam(n).map(t=>{const r=ROLEOF(t.role);return`<div class="ccard ${t.rad?'radc':''}"${kwCtx(gymNm(t),t.k,t.fu&&t.fu.b)}><canvas class="pt" data-k="${gymArt(t)}" data-r="${t.rad?1:0}"></canvas><div><b>${t.rad?'Radiant ':''}${gymNm(t)}</b>${t.fu?` <span class="tag risk">Mashup</span>`:''} ${TYC({key:t.k,fu:t.fu})} <span class="tag">Lv ${n.lv+t.d}</span>${t.ace?' <span class="tag risk">Ace</span>':''}<p>${t.k==='bouldillo'?'Curls up and rolls through your whole line: your front critter takes the most, each one behind takes less. After each roll it is dizzy for a moment and takes 40% more damage. Each roll comes sooner.':t.k==='cragram'?'Horns harden with every hit, so its damage keeps climbing.':t.k==='buzzillion'?'A swarm of bees. Every attack stings your whole team and poisons. The fewer bees left, the weaker the stings. Single hits only swat a few bees (30% less damage). Area attacks, burn, poison and bleed deal 50% more damage to it.':t.k==='gryphoon'?'Takes off every 8 seconds and cannot be hit while it is in the air. Then it dive-bombs your front critter and blows it to the back of your line, so your next critter has to take the hits.':t.k==='baeza'?'Ripens a fruit on its antlers every few seconds (up to 3). Each ripe fruit makes it deal 10% more damage, and it feeds fruit to hurt teammates to heal them. A hard hit on it shakes a fruit loose: your most hurt critter eats it and heals.':t.k==='dunkaroo'?'Every 7 seconds it starts a fast break: its ball bounces between your critters up to 5 times, hitting harder each bounce. It throws more balls the longer the fight goes (up to 3). A shield blocks a ball.':t.k==='hearthfox'?'Every hit burns. Every 6 seconds it heals its whole team for each of your critters that is burning (up to 4). Wash burns off to starve it.':t.k==='pengallant'?'Raises its greatsword every 9 seconds, then cleaves your whole team, and your front critter takes double. Deal enough damage while it winds up to break its guard and stagger it.':t.k==='zapmew'?'Pounces on a different critter each time and leaves Static. Lightning hunts Static critters and chains between them. It has 3 lives, and each life lost sets off a shock and makes it faster.':t.k==='glaciraffe'?'Its long neck bites your back critter. Calls a blizzard every 8 seconds. 3 Frost freezes a critter solid.':r?r.name+': '+XT({wild:1},'p',t.role,r.desc):''}</p>${gymSp(t)}${(t.aug||[]).length?`<small>Augments: ${t.aug.map(a=>AUGN[a].name).join(', ')}</small>`:''}${(t.items||[]).length?`<small>Items: ${t.items.map(iname).join(', ')}</small>`:''}</div></div>`}).join('')}</div>
  <div class="rdy${low?' low':''}"><b>Readiness:</b> their team is ${lvSpan(gl)} with ${GT.length} critters. Yours is ${lvSpan(ml)} with ${ml.length}.${low?' You are under-leveled, so expect a hard fight.':ma>ga+1?' You out-level them.':' About even.'}</div>
@@ -7368,6 +7448,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-30',[
+'Fight music update. Every area has its own victory and defeat jingle, and every gym leader has their own tune on the VS screen and when their ace powers up. Final bosses change their music a third time near the end. New sounds play for flawless win streaks, your last critter standing, Radiants, and the first time you make a Mashup.',
+'Calmer fights. Critters stay near their own spot when they attack instead of charging forward, and each one has its own move: some stomp, some hop, some bite, some jab and some swell up. Birds make shorter dives. Icons over a critter now count their stacks, like 🔥x3 for three burns, and every effect shows instead of a +3.',
 'Balance update. Nine weak Lv 8 picks and six risky trades are stronger, and Blessing and Give it all are a bit weaker. New team bonuses: Focus fire (Damage critters hitting the same enemy hit harder) and Shield wall (2 or more Tanks protect the team). Gyms are closer to each other in strength, wild fights in acts 2 and 3 are a little tougher, and the final boss puts up a bigger fight.',
 'Simple item update. Items still do the same thing on every critter, but each build now has clear picks. Mystic breeze makes abilities deal 3 times the damage and Storm quill has a much bigger bolt. Sting dart makes all burns, poison and bleeds from its holder far stronger, and Nectar fang heals from them. Gale plume, Twin fang and Wound barb are a little weaker, so many more item sets are worth trying.',
 'From December 31, the Daily run has a twist. Everyone gets the same one, and it changes every Monday: flipped type matchups, stormy weather, extra starting relics and more, ten in all. The Daily page shows this week\'s twist and next week\'s, and it is in the result you copy to share.',
@@ -7884,7 +7966,7 @@ function endlWin(n,rc,xg,ups,pz){const E=run.endl;E.d=n.endl;E.n=null;let bz='';
  const M=META.endl||(META.endl={b:0,r:{},v:2}),nb=E.g?E.d>(M.b||0):E.d>(M.o||0),rk=run.rank||0;M.v=2;if(E.g){M.b=Math.max(M.b||0,E.d);M.r=M.r||{};M.r[rk]=Math.max(M.r[rk]||0,E.d)}else M.o=Math.max(M.o||0,E.d);const h=(META.hist||[]).find(x=>x.t===E.ht);if(h)h.e=E.d;saveMeta();
  E.rw={it:fullItem()};run.scr='map';chips();stg();
  modal(`<h2>Endless: fight ${E.d} won${nb?' <span class="tag nw">NEW BEST</span>':''}</h2><p class="sub">+${xg} XP${ups.length?` · Level up: ${ups.join(', ')}`:''} · team recovers ${RK(4)?4:25}% health.</p>${bz||pz?`<p class="sub"><b>${bz}${pz||''}</b></p>`:''}${rc}<div class="row"><button class="go" data-a="endlc">Continue</button></div>`)}
-function endlOver(b){const E=run.endl,d=E.d,best=endlBest(),rk=run.rank||0;if(b){try{lostInfo(b);if(run.lost){run.lost.st=frStory(b);run.lost.rc=rcShare(RCX.get(run.lost.st))}}catch(x){}stopSong();playSong('defeat')}else run.lost=null;
+function endlOver(b){const E=run.endl,d=E.d,best=endlBest(),rk=run.rank||0;if(b){try{lostInfo(b);if(run.lost){run.lost.st=frStory(b);run.lost.rc=rcShare(RCX.get(run.lost.st))}}catch(x){}stopSong();playSong(arSong('lose','defeat'))}else run.lost=null;
  E.on=0;run.ended=1;saveRun();chips();
  modal(`<div class="endhd ${b?'lose':'win'}"><div class="endteam">${run.team.map((c,i)=>`<canvas class="pt" style="--i:${i}" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}"></canvas>`).join('')}</div><h2>Endless over</h2></div>
  <div class="endstats"><div><b>${d}</b><small>fights won</small></div><div><b>${best}</b><small>your best</small></div><div><b>Lv ${Math.max(...run.team.map(c=>c.lv))}</b><small>top level</small></div><div><b>${(run.relics||[]).length}</b><small>relics</small></div></div>
