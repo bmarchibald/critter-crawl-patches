@@ -3751,21 +3751,35 @@ let WXNOW=null;
 const JEREMY=`<img class="jimg" src="${SPR.jeremy}" alt="Jeremy, the rock gym leader">`;
 
 /* ---------- audio: chiptune engine v2 (procedural, no audio files; sound lab: Game Creation/audio/) ---------- */
-const AU={ctx:null,mode:2,cur:null,want:null,timer:null,last:{},vm:1,vs:1,pick:null};
+const AU={ctx:null,mode:2,cur:null,want:null,timer:null,last:{},vm:1,vs:1,vv:1,pick:null};
 try{const m=localStorage.getItem('cr_sound');if(m!==null)AU.mode=+m}catch(e){}
 let MOT=1;try{const m=localStorage.getItem('cr_motion');if(m!==null)MOT=+m;else if(matchMedia('(prefers-reduced-motion: reduce)').matches)MOT=0}catch(e){}/*JUICE1*/let CBV=0,RMV=0;/*A11Y1 colorblind look / reduced motion, set by a11Apply*/let SET={spd:1,big:0,buzz:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('cr_set')||'{}')||{})}catch(e){}const setSave=()=>{try{localStorage.setItem('cr_set',JSON.stringify(SET))}catch(x){}};let BZT=0;const buzz=p=>{try{const t=Date.now();if(!SET.buzz||t-BZT<150||!navigator.vibrate)return;BZT=t;navigator.vibrate(p)}catch(x){}};
 const RIC={Damage:'⚔️',Tank:'🛡️',Healer:'💚'},RI=r=>RIC[r]?`<span class="ri" title="${r}">${RIC[r]}</span>`:'';
 function seeded(str,fn){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}let a=h>>>0;const o=Math.random;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=o}}
 const DAYK=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-try{const v=JSON.parse(localStorage.getItem('cr_vol')||'null');if(v){AU.vm=+v.m;AU.vs=+v.s}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('cr_vol')||'null');if(v){AU.vm=+v.m;AU.vs=+v.s;AU.vv=v.v==null?AU.vs:+v.v}}catch(e){}
 AU.mgv=()=>.24*AU.vm;
-function setVol(){if(AU.mg)AU.mg.gain.value=AU.mgv();if(AU.sg)AU.sg.gain.value=.55*AU.vs;try{localStorage.setItem('cr_vol',JSON.stringify({m:AU.vm,s:AU.vs}))}catch(e){}}
+/*MIX1 (12/30): the mix. music bus > duck > master, effects bus and voice bus > master, master > soft limiter > speakers.
+  Every effect (MXFX), critter voice (MXVO) and song (MXS) has a measured trim in dB, so loudness is set in one place. Source, meter and targets: Game Creation/sound-mix-1230/.*/
+const MXFX={'aFire':22.5,'aRock':0.5,'aBug':17,'crit':5.5,'burn':35,'poison':2.5,'combine':5.5,'go':5.5,'boom':7,'zap':12.5,'lvl':5,'relic':3,'warn':16,'evo':3.5,'aWater':2,'aElectric':10.5,'aNormal':15.5,'block':4,'chill':9,'dodge':36.5,'tick':19.5,'back':7,'heal':3.5,'faint':9,'catch':8,'lose':6,'wake':6,'party':4,'aGrass':10.5,'aIce':9,'aSky':12,'shield':2.5,'shock':12.5,'ready':8.5,'blip':15.5,'hit':17,'pop':9,'corner':8,'coin':3,'beat':4,'vs':6.5,'wipe':7.5},MXVO={cindermole:[7.5,8,7,5],pebblit:[5,9.5,6,6.5],grubbloom:[6,4,2,4.5],quillip:[9,7.5,5,5],pearlotter:[3.5,2.5,1.5,2.5],mossloth:[9,7.5,4.5,7.5],voltoad:[14.5,10,11,9],frostkit:[5.5,3.5,1.5,4.5],glimmoth:[14.5,7.5,7,6.5],shellsnap:[5,8,4.5,6],cragram:[4,9.5,5,7.5],bouldillo:[6,9.5,6,8.5],glaciraffe:[5.5,3.5,2,4],buzzillion:[13,7.5,8,4.5],cradlewyrm:[11,9,7.5,5.5],prima:[7.5,7,6,5],broodegg:[7.5,8,7,5],gryphoon:[6,4,2.5,4.5],baeza:[9,7.5,5,6.5],dunkaroo:[8.5,8,7,5],hearthfox:[12.5,10.5,10.5,8.5],pengallant:[5,4,4,3.5],zapmew:[11.5,7.5,8.5,5],blubber:[5.5,6,6.5,6.5],lavalamb:[4,5,5,3.5],wickling:[11.5,7,7.5,5],dullstone:[6,10,6.5,8.5],clutterclaw:[7,4.5,0,5.5],zapybara:[9,8.5,6.5,7],frizzball:[15,8,7.5,7.5],tuxedon:[3,6,3,6],slushling:[7.5,9,8.5,5.5],dungle:[10.5,8.5,7,5.5],prayantis:[5.5,2.5,0.5,3],puffloat:[4.5,3.5,3,3.5],gulptrap:[7,10.5,6.5,9.5],honkster:[3,4,3.5,-1],snackgull:[6,4,2,4.5],wingit:[6,4,2,5],toucannon:[6.5,4.5,2,5],hoardling:[8,8.5,7,6],bark:10},DBG=d=>Math.pow(10,d/20);
+function setVol(){if(AU.mg)AU.mg.gain.value=AU.mgv();if(AU.sg){AU.sg.gain.value=.55*AU.vs;AU.sg.ed.gain.value=AU.vs;AU.vg.gain.value=.55*AU.vv;AU.vg.ed.gain.value=AU.vv}try{localStorage.setItem('cr_vol',JSON.stringify({m:AU.vm,s:AU.vs,v:AU.vv}))}catch(e){}}
+/* a bus with a level; .ed is its echo send, so echoes follow the same level and slider */
+function mxBus(v,to,e){const c=AU.ctx,g=c.createGain();g.gain.value=v;g.connect(to);g.ed=c.createGain();g.ed.gain.value=e;g.ed.connect(to.ed||AU.ed);return g}
+const mxTrim=n=>{const T=AU.tr||(AU.tr={});return T[n]||(T[n]=mxBus(DBG(MXFX[n]||0),AU.sg,DBG(MXFX[n]||0)))};
+/* play fn with every sound in it going through trim n */
+function mxPlay(n,fn){const o=AU.dst;AU.dst=mxTrim(n);try{return fn()}finally{AU.dst=o}}
+/* music steps back by db for h seconds, then returns over r; f=1 replaces a longer duck */
+function mxDuck(db,h,r,f){const c=AU.ctx;if(!c||!AU.dk)return;const t=c.currentTime,g=AU.dk.gain,v=DBG(-db),on=!f&&t<(AU.dkT||0);if(on&&AU.dkV<=v&&AU.dkT>=t+h)return;
+ AU.dkV=on?Math.min(v,AU.dkV):v;AU.dkT=on?Math.max(AU.dkT,t+h):t+h;g.cancelScheduledValues(t);g.setTargetAtTime(AU.dkV,t,.03);g.setTargetAtTime(1,AU.dkT,r/3)}
+const MXDK={vs:[7,1,.9],corner:[5,.6,.8],lvl:[5,.6,.7],catch:[6,1.2,.8],relic:[4,.5,.7],wake:[4,.3,.6],faint:[3,.35,.5],boom:[2.5,.25,.5],warn:[3,.4,.5],combine:[3,.4,.5]};
+/* no sound while the game is in the background; it picks up where it was */
+document.addEventListener('visibilitychange',()=>{const c=AU.ctx;if(!c)return;try{(document.hidden?c.suspend():c.resume()).catch(()=>{})}catch(e){}});
 function ac(){
  if(!AU.ctx){try{const c=AU.ctx=new(window.AudioContext||window.webkitAudioContext)();
-  AU.m=c.createGain();AU.m.gain.value=.45;AU.m.connect(c.destination);
-  AU.mg=c.createGain();AU.mg.gain.value=AU.mgv();AU.mg.connect(AU.m);AU.sg=c.createGain();AU.sg.gain.value=.55*AU.vs;{const hs=c.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2200;hs.gain.value=-8;AU.sg.connect(hs);hs.connect(AU.m)}
+  AU.m=c.createGain();AU.m.gain.value=.45;AU.lm=c.createDynamicsCompressor();AU.lm.threshold.value=-9;AU.lm.knee.value=6;AU.lm.ratio.value=14;AU.lm.attack.value=.002;AU.lm.release.value=.12;AU.lo=c.createGain();AU.lo.gain.value=0.641;AU.m.connect(AU.lm);AU.lm.connect(AU.lo);AU.lo.connect(c.destination);
+  AU.mg=c.createGain();AU.mg.gain.value=AU.mgv();AU.dk=c.createGain();AU.mg.connect(AU.dk);AU.dk.connect(AU.m);AU.tr=null;{const hs=c.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2200;hs.gain.value=-11;const q=AU.gl=c.createDynamicsCompressor(),k=c.createGain();q.threshold.value=-20;q.knee.value=8;q.ratio.value=3;q.attack.value=.02;q.release.value=.35;k.gain.value=0.67;hs.connect(q);q.connect(k);k.connect(AU.m);AU.gk=k;AU.hs=hs}/*glue: when many effects and voices pile up (2x, 3x, big fights) they press each other down instead of burying the music*/
   AU.ed=c.createDelay(1);AU.ed.delayTime.value=.3;AU.ef=c.createGain();AU.ef.gain.value=.32;AU.ew=c.createGain();AU.ew.gain.value=.5;
-  AU.ed.connect(AU.ef);AU.ef.connect(AU.ed);AU.ed.connect(AU.ew);AU.ew.connect(AU.m);
+  AU.ed.connect(AU.ef);AU.ef.connect(AU.ed);AU.ed.connect(AU.ew);AU.ew.connect(AU.m);AU.sg=mxBus(.55*AU.vs,AU.hs,AU.vs);AU.vg=mxBus(.55*AU.vv,AU.hs,AU.vv);
   AU.pw={};[.125,.25,.5].forEach(d=>{const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*d);AU.pw[d]=c.createPeriodicWave(re,im)});
   AU.nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  }catch(e){AU.ctx=null}}
@@ -3783,10 +3797,10 @@ function tone(f,t,d,o={}){const c=AU.ctx;if(!c)return;const os=c.createOscillato
  os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
  if(o.vib&&d>.18){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*o.vib,t+d*.6);l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+d+.03)}
  const v=o.v??.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.att||.004));g.gain.setValueAtTime(v,t+Math.max(.005,d*(o.sus??.75)));g.gain.linearRampToValueAtTime(0,t+d);
- os.connect(g);g.connect(o.dest||AU.sg);if(o.echo){const s=c.createGain();s.gain.value=o.echo;g.connect(s);s.connect(AU.ed)}
+ const ds=o.dest||AU.dst||AU.sg;os.connect(g);g.connect(ds);if(o.echo){const s=c.createGain();s.gain.value=o.echo;g.connect(s);s.connect(ds.ed||AU.ed)}
  os.start(t);os.stop(t+d+.03)}
 function noise(t,d,o={}){const c=AU.ctx;if(!c)return;const s=c.createBufferSource();s.buffer=AU.nb;const f=c.createBiquadFilter();f.type=o.bp?'bandpass':o.hp?'highpass':'lowpass';f.frequency.setValueAtTime(o.f||4000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);if(o.q)f.Q.value=o.q;
- const g=c.createGain(),v=o.v??.3;g.gain.setValueAtTime(o.att?0:v,t);if(o.att)g.gain.linearRampToValueAtTime(v,t+o.att);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(o.dest||AU.sg);s.start(t,o.off??Math.random()*.5)/*GFEEL1 off: menu sounds do not touch the dice*/;s.stop(t+d+.03)}
+ const g=c.createGain(),v=o.v??.3;g.gain.setValueAtTime(o.att?0:v,t);if(o.att)g.gain.linearRampToValueAtTime(v,t+o.att);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(o.dest||AU.dst||AU.sg);s.start(t,o.off??Math.random()*.5)/*GFEEL1 off: menu sounds do not touch the dice*/;s.stop(t+d+.03)}
 
 const SONGS={
  title:{name:'Title theme',bpm:126,loop:true,crash:8,dr:'k.h.s.h.k.hks.h.',
@@ -4221,13 +4235,14 @@ for(const k of['title','victory','defeat','champion','boss','boss2','boss_brood'
 for(const a of Object.keys(AREAN))for(const p of['map','bat','el','gym','shop','ev']){const S=SONGS[p+'_'+a];if(S)S.loop=S.z=true}
 for(const a of Object.keys(AREAN)){const G=SONGS['gym_'+a];if(G)SONGS['ace_'+a]={...G,name:G.name+', ace',bpm:Math.round(G.bpm*1.07),tr:1,f:G.f.split(' ').slice(-2).concat(G.f.split(' ').slice(1)).join(' ')}}
 /*<BAND1*/
+/*MIX1 song trims in dB*/{const T={title:5.5,boss_brood2:4.5,map_meadow:3.5,shop_meadow:4.5,el_rock:6.5,map_fire:7,shop_fire:4,el_storm:7,map_ice:2,shop_ice:4.5,el_tide:6,map_bug:5,shop_bug:4.5,el_court:6.5,map_sky:3.5,shop_sky:4.5,ace_fire:6,ace_bug:6.5,victory:5.5,boss_prima:7,bat_meadow:6.5,ev_meadow:4.5,gym_rock:7,bat_fire:5,ev_fire:4.5,gym_storm:6,bat_ice:5.5,ev_ice:4.5,gym_tide:6,bat_bug:6,ev_bug:6,gym_court:6.5,bat_sky:6.5,ev_sky:4,ace_storm:7,ace_court:6.5,boss:7.5,defeat:6.5,boss2:6.5,boss_prima2:5.5,el_meadow:6,map_rock:3,shop_rock:4,el_fire:7.5,map_storm:6,shop_storm:4.5,el_ice:6.5,map_tide:4.5,shop_tide:5,el_bug:5.5,map_court:5,shop_court:4.5,el_sky:6.5,ace_meadow:8,ace_ice:6.5,ace_sky:6,champion:6,boss_brood:6,endless:7.5,gym_meadow:7,bat_rock:7,ev_rock:5,gym_fire:5.5,bat_storm:6.5,ev_storm:5,gym_ice:7,bat_tide:7,ev_tide:5,gym_bug:7,bat_court:7,ev_court:5.5,gym_sky:6.5,ace_rock:6.5,ace_tide:6};for(const k in T)if(SONGS[k])SONGS[k].g=(SONGS[k].g||1)*DBG(T[k])}
 const mapSong=()=>arSong('map','map1');
 /* SFX: type attack sounds (sfx('aFire') etc.), hits by role, status */
 const ATK={
  Fire:t=>{noise(t,.22,{bp:1,f:450,to:1700,q:1,v:.42,att:.05});for(let k=0;k<2;k++)noise(t+.06+k*.06,.02,{bp:1,f:1500+Math.random()*1200,q:3,v:.2})},
  Water:t=>{tone(260,t,.1,{w:'sine',to:900,v:.35});tone(420,t+.08,.08,{w:'sine',to:1200,v:.25});noise(t+.05,.15,{bp:1,f:1500,q:2,v:.2})},
  Grass:t=>{noise(t,.14,{bp:1,f:900,to:2400,q:1,v:.3,att:.03});tone(440,t+.06,.07,{w:'tri',to:700,v:.18})},
- Rock:t=>{tone(140,t,.16,{w:'sine',to:45,v:.6});noise(t,.18,{f:500,v:.5});noise(t+.02,.06,{f:2000,v:.2})},
+ Rock:t=>{tone(560,t,.09,{w:'tri',to:260,v:.42});noise(t,.09,{bp:1,f:1100,q:.8,v:1.1});tone(140,t,.16,{w:'sine',to:45,v:.6});noise(t,.18,{f:500,v:.5});noise(t+.02,.06,{f:2000,v:.2})},
  Electric:t=>{for(let k=0;k<4;k++)tone(260+Math.random()*640,t+k*.026,.026,{duty:.25,v:.13});tone(60,t,.16,{duty:.5,v:.14})},
  Ice:t=>{[784,988,1175].forEach((f,i)=>tone(f,t+i*.035,.1,{w:'tri',v:.11}));noise(t,.14,{bp:1,f:2600,q:1,v:.1})},
  Bug:t=>{for(let k=0;k<4;k++)tone(k%2?620:520,t+k*.024,.022,{duty:.25,v:.12});noise(t,.05,{bp:1,f:2200,q:1,v:.1})},
@@ -4254,9 +4269,10 @@ const SFX={
 };
 const SNDKEY={crit:1,faint:1,boom:1,warn:1,vs:1,corner:1,wake:1,relic:1,lvl:1,catch:1,blip:1,go:1,tick:1,back:1,coin:1,combine:1,beat:1,lose:1},SNDHI={chill:1,heal:1,block:1,shield:1,dodge:1,shock:1,zap:1,pop:1,burn:1,poison:1};
 const SFXK={crit:'Big hit (crit)',block:'Tank blocks',shield:'Shield up',burn:'Burn tick',chill:'Chill / freeze',shock:'Shock / stun',poison:'Poison',dodge:'Dodge',ready:'Ability ready',combine:'Item combine'};
-function sfx(name){
+function sfx(name){try{return sfxGo(name)}finally{AU.dst=null}}
+function sfxGo(name){
  if(AU.mode<1||!ac())return;const c=AU.ctx,t=c.currentTime,now=performance.now();
- /*SNDCALM1*/const lim={hit:110,heal:1300,zap:500,pop:400,boom:240,beat:900,crit:150,block:650,shield:900,burn:800,chill:1300,poison:800,dodge:600,shock:600};const lk=name[0]==='a'&&ATK[name.slice(1)]?'atk':name,lm=lk==='atk'?130:lim[name];if(lm&&now-(AU.last[lk]||0)<lm)return;if(typeof B!=='undefined'&&B&&B.p&&!B.res&&!SNDKEY[lk]){if(SNDHI[lk]){if(now-(AU.last.hi||0)<450)return;AU.last.hi=now}else{if(now-(AU.last.all||0)<170)return;AU.last.all=now}}if(lm)AU.last[lk]=now;
+ /*SNDCALM1*/const lim={hit:110,heal:1300,zap:500,pop:400,boom:240,beat:900,crit:150,block:650,shield:900,burn:800,chill:1300,poison:800,dodge:600,shock:600};const lk=name[0]==='a'&&ATK[name.slice(1)]?'atk':name,lm=lk==='atk'?130:lim[name];if(lm&&now-(AU.last[lk]||0)<lm)return;if(typeof B!=='undefined'&&B&&B.p&&!B.res&&!SNDKEY[lk]){if(SNDHI[lk]){if(now-(AU.last.hi||0)<450)return;AU.last.hi=now}else{if(now-(AU.last.all||0)<170)return;AU.last.all=now}}if(lm)AU.last[lk]=now;AU.dst=mxTrim(name);if(MXDK[name])mxDuck(...MXDK[name]);
  if(lk==='atk')return ATK[name.slice(1)](t);
  if(SFXK[name])return SFX[SFXK[name]](t);
  switch(name){
@@ -4277,7 +4293,7 @@ function sfx(name){
   case'coin':tone(NF('B5'),t,.07,{duty:.5,v:.18});tone(NF('E6'),t+.07,.18,{duty:.5,v:.18});break;
   case'relic':['E5','G#5','B5','E6','G#6'].forEach((n,i)=>tone(NF(n),t+i*.06,.14,{w:'tri',v:.25,echo:.3}));break;
   case'lose':['E5','D5','C5','A4'].forEach((n,i)=>tone(NF(n),t+i*.22,.24,{duty:.5,v:.18}));break;
-  case'beat':tone(70,t,.12,{w:'sine',v:.5,to:50});tone(70,t+.18,.12,{w:'sine',v:.4,to:50});break;
+  case'beat':[0,.18].forEach(a=>tone(420,t+a,.08,{w:'tri',to:300,v:.2}));tone(70,t,.12,{w:'sine',v:.5,to:50});tone(70,t+.18,.12,{w:'sine',v:.4,to:50});break;
   case'warn':[880,660,880,660].forEach((f,i)=>tone(f,t+i*.1,.08,{duty:.125,v:.16}));break;
   case'wake':tone(200,t,.25,{duty:.5,to:900,v:.2});break;
   case'vs':noise(t,.5,{hp:1,f:800,to:7000,v:.3,att:.3});tone(110,t+.35,.5,{duty:.5,to:55,v:.35});noise(t+.35,.6,{f:1500,v:.45});[0,.08].forEach(a=>tone(NF('E5'),t+.35+a,.07,{duty:.125,v:.16}));break;
@@ -4344,24 +4360,24 @@ function voc(f,t,d,o={}){const c=AU.ctx;if(!c)return;const os=c.createOscillator
  let out=g;os.connect(g);
  if(o.gate){const tg=c.createGain(),l=c.createOscillator(),lg=c.createGain();tg.gain.value=1-o.gate[1]/2;l.frequency.value=o.gate[0];lg.gain.value=o.gate[1]/2;l.connect(lg);lg.connect(tg.gain);l.start(t);l.stop(t+d+.03);out.connect(tg);out=tg}
  if(o.pk){const p=c.createBiquadFilter();p.type='peaking';p.frequency.value=o.pk[0];p.Q.value=2;p.gain.value=o.pk[1];out.connect(p);out=p}
- out.connect(o.dest||AU.sg);if(o.echo){const s=c.createGain();s.gain.value=o.echo;out.connect(s);s.connect(AU.ed)}
+ const ds=o.dest||AU.dst||AU.sg;out.connect(ds);if(o.echo){const s=c.createGain();s.gain.value=o.echo;out.connect(s);s.connect(ds.ed||AU.ed)}
  os.start(t);os.stop(t+d+.03)}
 /* Mashup voice: starts like parent A, ends like parent B, pitched between them */
 function vmix(a,b){const n=Math.max(1,Math.ceil(a.sy.length/2)),m=Math.max(1,Math.ceil(b.sy.length/2));
- return{f:Math.sqrt(a.f*b.f),w:a.w,pk:b.pk||a.pk,tex:b.tex,a:0,sy:a.sy.slice(0,n).concat(b.sy.slice(-m).map(s=>({...s,w:s.w||b.w})))}}
+ return{mx:a.mx&&b.mx?a.mx.map((x,i)=>(x+b.mx[i])/2):0,f:Math.sqrt(a.f*b.f),w:a.w,pk:b.pk||a.pk,tex:b.tex,a:0,sy:a.sy.slice(0,n).concat(b.sy.slice(-m).map(s=>({...s,w:s.w||b.w})))}}
 function cry(key,c,o={}){
  if(AU.mode<1||!ac()||!DEFS[key])return;const now=performance.now(),lk=(o.part||'cry')+key+(o.faint?'f':'');if(now-(AU.last[lk]||0)<(o.part?250:400))return;if(typeof B!=='undefined'&&B&&B.p&&!o.part){const sp=B.speed||1,q=o.faint?'gcf':'gc';if(now-(AU.last[q]||0)<(o.faint?500+300*sp:2200+900*sp))return;AU.last[q]=now}AU.last[lk]=now;
- const V=k=>{k=MKEY(k);const D=DEFS[k];return VOX[k]||(VOX[k]=voiceOf(k,D.type,D.size))};
+ const V=k=>{k=MKEY(k);const D=DEFS[k],x=VOX[k]||(VOX[k]=voiceOf(k,D.type,D.size));x.mx=MXVO[k];return x};
  let v=V(key),st=0,ro;
  if(DUCKR[key])[ro,st]=DUCKR[key];
  else if(c&&c.fu){if(DEFS[c.fu.b])v=vmix(v,V(c.fu.b));st=2;ro=c.fu.role}
  else if(c){const e=evoOf(c);if(e){st=e.lv;ro=e.f.role}}
  if(key==='cragram'||key==='glaciraffe'||key==='pengallant'){st=2;ro='Tank'}if(key==='zapmew'){st=2;ro='Damage'}if(key==='hearthfox'){st=2;ro='Healer'}if(key==='dunkaroo'){st=2;ro='Damage'}if(key==='baeza'){st=2;ro='Tank'}if(key==='gryphoon'){st=2;ro='Damage'}if(key==='bouldillo'){st=2;ro='Tank'}if(key==='cradlewyrm'||key==='prima'){st=2;ro='Tank'}if(key==='buzzillion'){st=2;ro='Damage'}
- cryV(v,st,ro,o);
+ if(!o.part)typeof B!=='undefined'&&B&&B.p?mxDuck(2.5,.35,.5):mxDuck(5,.6,.7);cryV(v,st,ro,o);
 }
 /* stage 0 = base, 1 = first evo, 2 = final; role Damage|Tank|Healer; o.faint, o.part 'atk'|'hurt' (short bark) */
 function cryV(v,stage=0,role,o={}){
- if(!ac())return;const c=AU.ctx,dest=AU.sg,P=o.part;
+ if(!ac())return;const c=AU.ctx,P=o.part,mx=DBG((v.mx?v.mx[{Damage:1,Tank:2,Healer:3}[role]||0]:0)+(P?MXVO.bark:0)),dest=mxBus(mx,AU.vg,mx);setTimeout(()=>{try{dest.disconnect();dest.ed.disconnect()}catch(e){}},6000);
  let pm=stage===0?1.12:1,dm=stage===0?.9:1,vol=P?.08:.24,sy=v.sy.slice();const INF=typeof B!=='undefined'&&B&&B.p&&!B.res;
  const W=w=>role==='Damage'&&typeof w!=='string'?.125:role==='Tank'&&(w==='sine'||w==='tri')?.5:role==='Healer'?(w==='sine'?'sine':'tri'):w;
  if(role==='Damage')dm*=.85;
@@ -4401,11 +4417,11 @@ function voxp(u,part){if(AU.mode<1||SET.bark===0||!u||!DEFS[u.key])return;const 
 function sndSet(m){AU.mode=m;try{localStorage.setItem('cr_sound',AU.mode)}catch(x){}if(AU.mode<2)stopSong();else{AU.cur=null;playSong(AU.pick||'title')}chips();sfx('blip')}
 function sndModal(f){
  if(!f&&document.querySelector('#ov.on')){if(document.querySelector('#ovb .setg')){closeModal();return}sndSet((AU.mode+2)%3);return}
- const L=['Off','Effects only','Music and effects'],R=(k,v)=>`<input type="range" class="vol" data-v="${k}" min="0" max="1" step=".05" value="${v}" aria-label="${k==='m'?'Music':'Effects'} volume" style="width:100%;accent-color:var(--gold);min-height:36px">`;
- modal(`<h2>Settings</h2><p class="sub" style="margin-bottom:6px">Sound</p><div class="row">${L.map((l,i)=>`<button data-a="sndm" data-m="${i}"${AU.mode===i?' class="go"':''}>${l}</button>`).join('')}</div><p class="sub" style="margin-top:12px">Music volume</p>${R('m',AU.vm)}<p class="sub">Effects volume</p>${R('s',AU.vs)}${a11HTML()}<p class="sub" style="margin:12px 0 6px">Fights</p><div class="setg"><button data-a="setspd">Fight speed: ${SET.spd||1}x</button><button data-a="setshake"${RMV?' disabled':''}>Screen shake: ${MOT?'on':'off'}</button><button data-a="setbig">Arena text: ${SET.big?'large':'normal'}</button><button data-a="sethp">Hit pause: ${SET.hp===1?'on':'off'}</button><button data-a="setbuzz">Vibration: ${SET.buzz?'on':'off'}</button><button data-a="setbark">Attack barks: ${SET.bark===0?'off':'on'}</button><button data-a="sethats">Hats: ${SET.hats===0?'off':'on'}</button><button data-a="setcalm">Calm effects: ${SET.calm===0?'off':'on'}</button><button data-a="setasl">Slow-mo on big moments: ${SET.slo===1?'on':'off'}</button></div><p class="sub" style="margin:12px 0 6px">Progress</p><div class="setg"><button data-a="svc">Save code: move progress to another device</button></div><p class="sub" style="margin:12px 0 6px">Credits</p>${credHTML()}<div class="row" style="margin-top:14px"><button data-a="close">Done</button></div>`);
+ const L=['Off','Effects only','Music and effects'],R=(k,v)=>`<input type="range" class="vol" data-v="${k}" min="0" max="1" step=".05" value="${v}" aria-label="${{m:'Music',s:'Effects',v:'Critter voices'}[k]} volume" style="width:100%;accent-color:var(--gold);min-height:36px">`;
+ modal(`<h2>Settings</h2><p class="sub" style="margin-bottom:6px">Sound</p><div class="row">${L.map((l,i)=>`<button data-a="sndm" data-m="${i}"${AU.mode===i?' class="go"':''}>${l}</button>`).join('')}</div><p class="sub" style="margin-top:12px">Music volume</p>${R('m',AU.vm)}<p class="sub">Effects volume</p>${R('s',AU.vs)}<p class="sub">Critter voices volume</p>${R('v',AU.vv)}${a11HTML()}<p class="sub" style="margin:12px 0 6px">Fights</p><div class="setg"><button data-a="setspd">Fight speed: ${SET.spd||1}x</button><button data-a="setshake"${RMV?' disabled':''}>Screen shake: ${MOT?'on':'off'}</button><button data-a="setbig">Arena text: ${SET.big?'large':'normal'}</button><button data-a="sethp">Hit pause: ${SET.hp===1?'on':'off'}</button><button data-a="setbuzz">Vibration: ${SET.buzz?'on':'off'}</button><button data-a="setbark">Attack barks: ${SET.bark===0?'off':'on'}</button><button data-a="sethats">Hats: ${SET.hats===0?'off':'on'}</button><button data-a="setcalm">Calm effects: ${SET.calm===0?'off':'on'}</button><button data-a="setasl">Slow-mo on big moments: ${SET.slo===1?'on':'off'}</button></div><p class="sub" style="margin:12px 0 6px">Progress</p><div class="setg"><button data-a="svc">Save code: move progress to another device</button></div><p class="sub" style="margin:12px 0 6px">Credits</p>${credHTML()}<div class="row" style="margin-top:14px"><button data-a="close">Done</button></div>`);
 }
-document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('.vol');if(!r)return;AU[r.dataset.v==='m'?'vm':'vs']=+r.value;setVol()});
-document.addEventListener('change',e=>{const r=e.target.closest&&e.target.closest('.vol');if(r&&r.dataset.v==='s')sfx('aFire')});
+document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('.vol');if(!r)return;AU[{m:'vm',s:'vs',v:'vv'}[r.dataset.v]]=+r.value;setVol()});
+document.addEventListener('change',e=>{const r=e.target.closest&&e.target.closest('.vol');if(r&&r.dataset.v==='s')sfx('aFire');if(r&&r.dataset.v==='v')cry('pearlotter')});
 /*CREDITS1 (12/24): Credits box at the bottom of Settings. To credit someone, add the name to a list below, or add a new ['Heading','what they did',['Name',...]] row. Names are shown exactly as typed. Source: Game Creation/credits/.*/
 const CREDITS=[
 ['Made by','',['TheCrazyPete']],
@@ -4427,14 +4443,14 @@ function chips(){
 function modal(h){const o=$('#ov'),m=$('#ovb'),was=o.classList.contains('on'),mk=h.slice(0,48),back=!was&&o.classList.contains('cls'),k2=mk+(run&&run._lv&&h.includes('lvrow')?run._lv.cur:'');/*GFEEL1: a pop-up that follows another one swaps its content in place instead of dropping in again; its cards deal in one after another*/m.classList.remove('sx','sw');m.innerHTML=h;o.classList.remove('cls');o._g=o.classList.contains('gov');if(!was)o.classList.toggle('pop',!back);if(!was||o._k2!==k2){m.classList.add('sw');if(was||back)m.classList.add('sx')}o._k2=k2;o.classList.add('on');if(!was||o._mk!==mk)$('#ovb').scrollTop=0;o._mk=mk;portraits()}
 const RMO=()=>SET.rm===1||SET.rm!==0&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let WIPING=0;
-function wipe(cb){if(WIPING)return;if(RMO()){cb();return}WIPING=1;const d=document.createElement('div');d.className='bwipe';d.innerHTML='<i style="top:-2%"></i><i style="top:24%"></i><i style="top:50%"></i><i style="top:76%"></i>';document.body.appendChild(d);try{if(AU.mode>=1&&ac()){const t=AU.ctx.currentTime;noise(t,.3,{f:900,v:.14});tone(180,t,.28,{to:520,duty:.25,v:.12})}}catch(x){}
+function wipe(cb){if(WIPING)return;if(RMO()){cb();return}WIPING=1;const d=document.createElement('div');d.className='bwipe';d.innerHTML='<i style="top:-2%"></i><i style="top:24%"></i><i style="top:50%"></i><i style="top:76%"></i>';document.body.appendChild(d);try{if(AU.mode>=1&&ac()){const t=AU.ctx.currentTime;mxPlay('wipe',()=>{noise(t,.3,{f:900,v:.14});tone(180,t,.28,{to:520,duty:.25,v:.12})})}}catch(x){}
  setTimeout(()=>{try{cb()}finally{WIPING=0}},195);setTimeout(()=>d.remove(),440)}
 function joinFx(k,rad){try{document.querySelectorAll('.joinfx').forEach(e=>e.remove());const d=document.createElement('div');d.className='joinfx';d.innerHTML=`<canvas class="pt" data-k="${k}" data-r="${rad?1:0}"></canvas><div><b>${rad?'Radiant ':''}${DEFS[k].name} joined!</b><small>Team of ${run.team.length}</small></div>`;document.body.appendChild(d);portraits();setTimeout(()=>{try{cry(k)}catch(x){}},260);setTimeout(()=>d.remove(),1950)}catch(x){}}
 function endHead(won){if(won)setTimeout(confetti,60);const mxl=Math.max(...run.team.map(c=>c.lv)),fl=run.map&&run.map.floors?run.map.floors.length:0;
  return`<div class="endhd ${won?'win':'lose'}"><div class="endteam">${run.team.map((c,i)=>`<canvas class="pt" style="--i:${i}" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}"></canvas>`).join('')}</div><h2>${won?'Champion!':'Run over'}</h2>${bset(run.badges)}</div>
  <div class="endstats"><div><b>${won?3:run.act||1}</b><small>${won?'acts cleared':'act reached'}</small></div>${won?'':`<div><b>${Math.min(run.row+1,fl||run.row+1)}${fl?'/'+fl:''}</b><small>floor</small></div>`}<div><b>${(run.badges||[]).length}/3</b><small>badges</small></div><div><b>Lv ${mxl}</b><small>top level</small></div><div><b>${(run.relics||[]).length}</b><small>relics</small></div></div>`}
 function confetti(){if(RMO())return;const d=document.createElement('div');d.className='confetti';const C=['#ffd23f','#ff7a45','#7dff9a','#4fd3e6','#ff8fb8','#ffffff'];d.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${C[i%C.length]};animation-duration:${(2.2+Math.random()*2.2).toFixed(2)}s;animation-delay:-${(Math.random()*3).toFixed(2)}s"></i>`).join('');$('#ov').appendChild(d);
- try{if(AU.mode>=1&&ac()){const t=AU.ctx.currentTime;['C5','E5','G5','C6','E6','G6','C7'].forEach((n,i)=>tone(NF(n),t+i*.1,i===6?.5:.12,{duty:.5,v:.2}))}}catch(x){}}
+ try{if(AU.mode>=1&&ac()){const t=AU.ctx.currentTime;mxPlay('party',()=>['C5','E5','G5','C6','E6','G6','C7'].forEach((n,i)=>tone(NF(n),t+i*.1,i===6?.5:.12,{duty:.5,v:.2})))}}catch(x){}}
 function closeModal(){document.querySelectorAll('.confetti').forEach(e=>e.remove());const o=$('#ov');if(o.classList.contains('on')&&!o._g&&!RMO()){o.classList.add('cls');clearTimeout(o._ct);o._ct=setTimeout(()=>o.classList.remove('cls'),100)}o.classList.remove('on')}
 const roleName=c=>{const e=evoOf(c);if(e)return(e.s?e.s.name:e.f.name)+' · '+e.f.role;const r=c.role&&ROLEOF(c.role);return r?r.name+' · '+r.role:'No role yet'};
 let KEEP=0;
@@ -6155,9 +6171,10 @@ function evoAnim(){
 function evoSound(ph){
  if(AU.mode<1||!ac())return;const c=AU.ctx,t=c.currentTime;
  if(ph==='cut'){if(AU.evg){AU.evg.gain.setTargetAtTime(0,t,.02);AU.evg=null}return}
+ return mxPlay('evo',()=>{
  if(ph==='charge'){
-  const gn=c.createGain();gn.gain.value=1;gn.connect(AU.sg);AU.evg=gn;
-  if(AU.mg)AU.mg.gain.setTargetAtTime(.05,t,.1);
+  const gn=c.createGain();gn.gain.value=1;gn.connect(AU.dst);AU.evg=gn;
+  mxDuck(14,3,1,1);
   const sc=['C4','E4','G4','C5','D4','F4','A4','D5','E4','G4','B4','E5','F4','A4','C5','F5','G4','B4','D5','G5'];
   let at=0;sc.forEach((n,i)=>{const d=Math.max(.045,.11-i*.0035);tone(NF(n),t+at,d,{duty:.25,v:.14+i*.004,dest:gn});at+=d*.82});
   tone(110,t,1.45,{w:'tri',to:440,v:.18,dest:gn});
@@ -6168,9 +6185,9 @@ function evoSound(ph){
   [['C5',0,.1],['E5',.1,.1],['G5',.2,.1],['C6',.3,.16],['G5',.48,.1],['C6',.6,.55]].forEach(([n,a,d])=>tone(NF(n),t+a,d,{duty:.5,v:.2}));
   [['E5',.6],['G5',.6],['C4',.6],['C3',.6]].forEach(([n,a])=>tone(NF(n),t+a,.55,{w:'tri',v:.16}));
   [['C4',0],['G3',.3]].forEach(([n,a])=>tone(NF(n),t+a,.25,{w:'tri',v:.2}));
-  if(AU.mg)AU.mg.gain.setTargetAtTime(AU.mgv(),t+1.4,.3);
+  mxDuck(10,1.4,.9,1);
   const k=EVA&&EVA.c.key;if(k)setTimeout(()=>{try{cry(k,EVA.c)}catch(x){}},1250);
- }
+ }})
 }
 function evolveDuck(c,k){const _b=evoSnap(c);c.key=k;evoShow([{c,b:_b,kind:'duck'}]);metaTeam();return`Blubber Ducky evolved into ${DEFS[k].name}! He keeps his level, path, augments and items.`}
 /*ALTAR*/
@@ -7343,6 +7360,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-30',[
+'Full sound mix. Every attack, critter voice and song now sits at an even volume, so nothing blasts and nothing gets lost. Fire attacks, burns and dodges can finally be heard, and the music dips for big moments. Settings has a new slider for critter voices, and the game goes quiet when it is in the background.',
 'Elites and gym teams learned new tricks. Each elite pack now has a captain that runs one of six tricks, like Crosshairs, Pickpocket or Ambush, until you beat it. Each gym leader has a new team play too. You can read them in the fight preview and change your lineup to answer them. On Normal they start in act 2. A run already in progress stays as it is.',
 'The whole game is quicker to respond. Screens and pop-ups open faster, the Mashups tab in the Collection no longer freezes, fights start sooner, and you can tap the arena while critters walk in to skip straight to the fight. The Game over page also finds out why you lost in much less time.',
 ]],
