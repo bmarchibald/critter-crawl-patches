@@ -6774,7 +6774,7 @@ let KWT=0;
 /*FINCHIP (Brady 12/24): during the final battle the top chip names the boss arena, not the act's area*/function finPlace(){try{if(!run||!(run.fight&&run.fight.fin))return'';const F=FINB[finBoss()];return F?F.place:"The Collector's vault"}catch(e){return''}}
 function kwScan(){KWT=0;try{document.querySelectorAll(SKW).forEach(el=>{const h=el.innerHTML;if(el.__kw===h)return;kwWrap(el);el.__kw=el.innerHTML})}catch(e){}}
 function kwTip(el){const g=GL[el.dataset.kw];if(!g)return;let t=document.getElementById('kwt');if(!t){t=document.createElement('div');t.id='kwt';t.setAttribute('role','status');document.body.appendChild(t)}
- t.innerHTML=`<b>${g[0]}</b> ${kwTxt(el.dataset.kw,el)}`;t.className='on';const r=el.getBoundingClientRect(),w=Math.min(280,innerWidth-16);t.style.width=w+'px';t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ t.innerHTML=`<b>${g[0]}</b> ${kwTxt(el.dataset.kw,el)}`;lnNow(t);t.className='on';const r=el.getBoundingClientRect(),w=Math.min(280,innerWidth-16);t.style.width=w+'px';t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
  const h=t.offsetHeight;t.style.top=(r.top-h-8>4?r.top-h-8:r.bottom+8)+'px';clearTimeout(kwTip.t);kwTip.t=setTimeout(kwHide,6000)}
 function kwHide(){const t=document.getElementById('kwt');if(t)t.className=''}
 /*KWLP1*/const KWLP={t:0,h:0,x:0,y:0},kwCard=k=>!!k.parentElement&&!!k.parentElement.closest('button,[data-a],[role=button],.pick,.ccard');
@@ -7360,6 +7360,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-30',[
+'You can now play in Spanish. Pick Español at the top of Settings and every menu, critter, item, event and fight switches over right away. Critter names and these patch notes stay in English. ¡A jugar!',
 'Full sound mix. Every attack, critter voice and song now sits at an even volume, so nothing blasts and nothing gets lost. Fire attacks, burns and dodges can finally be heard, and the music dips for big moments. Settings has a new slider for critter voices, and the game goes quiet when it is in the background.',
 'Elites and gym teams learned new tricks. Each elite pack now has a captain that runs one of six tricks, like Crosshairs, Pickpocket or Ambush, until you beat it. Each gym leader has a new team play too. You can read them in the fight preview and change your lineup to answer them. On Normal they start in act 2. A run already in progress stays as it is.',
 'The whole game is quicker to respond. Screens and pop-ups open faster, the Mashups tab in the Collection no longer freezes, fights start sooner, and you can tap the arena while critters walk in to skip straight to the fight. The Game over page also finds out why you lost in much less time.',
@@ -9180,7 +9181,7 @@ const drag=()=>DRG.on||LDR.on||TDR.on;
 const hide=()=>{clearInterval(iv);if(cur){cur=null;kwHide()}};
 const show=(h,stay)=>{const id=idOf(h),d=id&&D(id);if(!d||drag())return;hide();kwHide();for(const x of[h,...h.querySelectorAll('[title]')])if(x.title){if(!x.getAttribute('aria-label'))x.setAttribute('aria-label',x.title);x.removeAttribute('title')}
  let t=document.getElementById('kwt');if(!t){t=document.createElement('div');t.id='kwt';t.setAttribute('role','status');document.body.appendChild(t)}
- t.innerHTML=`<b>${d.name}</b> ${d.desc}${/[.!]$/.test(d.desc)?'':'.'}<span style="display:block;opacity:.75;font-size:13px;margin-top:3px">${RECIPE[id]?RECIPE[id].map(x=>COMP[x].name).join(' + '):'Item part. Two parts make a finished item.'}</span>`;t.className='on';
+ t.innerHTML=`<b>${d.name}</b> ${d.desc}${/[.!]$/.test(d.desc)?'':'.'}<span style="display:block;opacity:.75;font-size:13px;margin-top:3px">${RECIPE[id]?RECIPE[id].map(x=>COMP[x].name).join(' + '):'Item part. Two parts make a finished item.'}</span>`;lnNow(t);t.className='on';
  const q=h.getBoundingClientRect(),w=Math.min(300,innerWidth-16);t.style.width=w+'px';t.style.left=Math.max(8,Math.min(innerWidth-w-8,q.left+q.width/2-w/2))+'px';const H=t.offsetHeight;t.style.top=(q.top-H-8>4?q.top-H-8:Math.min(innerHeight-H-4,q.bottom+8))+'px';
  clearTimeout(kwTip.t);if(!stay)kwTip.t=setTimeout(hide,6000);cur=h;iv=setInterval(()=>{if(!cur||!cur.isConnected||drag())hide()},150)};
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const h=e.buttons?null:find(e.target);if(h===cur)return;if(h)show(h,1);else hide()});
@@ -9520,6 +9521,115 @@ if(window.__padTest)window.__pad=()=>({on,k:cur&&key(cur),t:cur&&(cur.textConten
  /* test only: buttons on this screen that no path of arrows leads to */lost:()=>{if(!cur)return['nofocus'];const L=all(top()),got=new Set([cur]),q=[cur];while(q.length){const c=q.pop();for(const d of'udlr'){const e=near(c,d,L)[0];if(e&&!got.has(e)){got.add(e);q.push(e)}}}return L.filter(e=>!got.has(e)).map(e=>key(e)+' '+(e.textContent||'').trim().slice(0,20))}});
 }
 /*end PAD1*/
+/*LANG1 (Brady 12/30: Spanish option). The game itself always works in English; this layer swaps the words just before they are seen, so saves, sims and code that reads text never notice. SET.lang/META.lang: 'es' or unset. All Spanish sits in art/lang-es.js (loaded only when picked): d={English:Spanish}, {} in a key = any text, {0} {1} reuse a part, {1?a:b} = a when part 1 is there. A line with no Spanish shows in English, so new text never breaks. Names of critters, Mashups and leaders stay as they are. Adding text: Game Creation/spanish/README.md*/
+let LNG=SET.lang==='es'?'es':'',LNP=null,lnKw=null;
+const LN={miss:null};let lnNow,lnT,lnLoad,lnSet,lnBoot;
+{const INL=/^(B|I|EM|STRONG|U|SMALL)$/,SKIP='script,style,textarea,.logo,.pnl,.srqx,[data-nolang]',C=new Map();
+let D=null,DL=null,PT=null,NS=null;
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),let1=/[A-Za-z]/;
+function init(){const d=LNP.d;D=new Map();DL=new Map();PT=[];C.clear();
+ for(const k in d){if(!k.includes('{}')){D.set(k,d[k]);const l=k.toLowerCase();if(!DL.has(l))DL.set(l,d[k]);continue}
+  const L=k.split('{}');PT.push({k,L,es:d[k],n:L.join('').replace(/<[^>]*>/g,'').replace(/[^A-Za-z]/g,'').length,R:null})}
+ PT.sort((a,b)=>b.n-a.n||a.L.length-b.L.length);
+ NS=new Set();const add=n=>typeof n==='string'&&n&&NS.add(n.toLowerCase());
+ try{for(const k in DEFS)add(DEFS[k].name);for(const k in EVO)for(const f of EVO[k]){add(f.name);[].concat(f.fin,f.fnm).forEach(add)}for(const n in MB)add(n);for(const k in LEADERS)add(LEADERS[k].name)}catch(e){}
+ try{for(const m of MASH){add(m.fam);for(const r in m.n)add(m.n[r])}}catch(e){}
+ for(const n of LNP.names||[])add(n)}
+const rx=p=>{let s='^';p.L.forEach((c,i)=>{s+=esc(c);if(i<p.L.length-1)s+=/[A-Za-z]$/.test(c)&&!/^[A-Za-z]/.test(p.L[i+1])?'((?:s|es|ies|y|d|[^A-Za-z][\\s\\S]*?)?)':'([\\s\\S]*?)'});return new RegExp(s+'$')};
+const fill=(t,c)=>t.replace(/\{(\d)\?([^:{}]*):([^{}]*)\}/g,(m,n,a,b)=>c[n]?a:b).replace(/\{(\d)\}/g,(m,n)=>c[n]===undefined?'':c[n]);
+const bal=s=>{let n=0;for(const m of s.match(/<\/?\w+>/g)||[]){n+=m[1]==='/'?-1:1;if(n<0)return 0}return!n};
+function look(s,z){let v=D.get(s);if(v!==undefined)return{t:v,ok:1};
+ const l=s.toLowerCase();if((v=DL.get(l))!==undefined){return{t:s===s.toUpperCase()&&s.length>2?v.toUpperCase():/^[^a-z]*[A-Z]/.test(s)?v.replace(/[a-záéíóúñ]/,x=>x.toUpperCase()):/^[A-Z]/.test(v)&&/^[a-z]/.test(s)?v[0].toLowerCase()+v.slice(1):v,ok:1}}
+ if(z>4)return null;let best=null;
+ o:for(const p of PT){let i=0;for(const c of p.L){if(!c)continue;const j=s.indexOf(c,i);if(j<0||(i===0&&c===p.L[0]&&j>0))continue o;i=j+c.length}
+  const m=(p.R||(p.R=rx(p))).exec(s);if(!m)continue;const c=m.slice(1);let ok=1;
+  const e=c.map(x=>{if(!let1.test(x)||/^(s|es|ies|y|d)$/.test(x))return x;const a=/^\s*/.exec(x)[0],b=/\s*$/.exec(x)[0],r=trs(x.trim(),z+1);if(!r.ok)ok=0;return a+r.t+b});
+  if(ok)return{t:fill(p.es,e),ok:1};if(!best&&p.n>=10)best={t:fill(p.es,e),ok:0,hit:1}}
+ return best}
+/* dates: "Wednesday, December 30", "Dec 30" */
+const MO=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],WD={sun:'domingo',mon:'lunes',tue:'martes',wed:'miércoles',thu:'jueves',fri:'viernes',sat:'sábado'},ME='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),
+ RD=/^(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*, )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)([a-z]*) (\d{1,2})(, \d{4})?$/,
+ day=s=>{const m=RD.exec(s);if(!m)return null;const o=MO[ME.indexOf(m[2].toLowerCase())],w=m[1]?WD[m[1].toLowerCase()]+', ':'';return w+m[4]+(m[3]||m[1]?' de '+o:' '+o.slice(0,3))+(m[5]?(m[3]?' de ':' ')+m[5].slice(2):'')};
+const FEM=/^(Pluma|Piedra|Gota|Espina|Capa|Púa|Brisa|Hoja|Radiante|criatura)/,ex=t=>t.replace(/^¡/,'').replace(/!$/,'');
+const SEP=[[/([.!?][")]?) (?=[A-Z0-9"+<▲▼(])/,0],[' · '],['; '],[': '],[', '],[' + '],[' / '],[' and ',' y '],[' or ',' o ']];
+function trs(s,z){z=z||0;const h=C.get(s);if(h)return h;const r=tr0(s,z);if(z===0||r.ok){if(C.size>12000)C.clear();C.set(s,r)}return r}
+function tr0(s,z){if(!let1.test(s.replace(/<\/?\w+>/g,'')))return{t:s,ok:1};if(NS.has(s.toLowerCase()))return{t:s,ok:1};const dd=day(s);if(dd)return{t:dd,ok:1};
+ let r=look(s,z);if(r&&r.ok)return r;
+ {const m=/^(a|an) ([A-Z].*)$/.exec(s);if(m){const q=trs(m[2],z+1);if(q.ok)return{t:(FEM.test(q.t)?'una ':'un ')+q.t,ok:1}}}
+ if(!/[.!?]$/.test(s)){const q=D.get(s+'!');if(q)return{t:ex(q),ok:1}}else if(s.endsWith('!')){const q=D.get(s.slice(0,-1));if(q)return{t:'¡'+q+'!',ok:1}}if(z>5)return r||{t:s,ok:0};
+ const p=/^([^A-Za-z<]*)([\s\S]*?)([^A-Za-z>]*)$/.exec(s);
+ if(p&&(p[1]||p[3])){for(const[a,b,c]of[[p[1],p[2]+p[3],''],['',p[1]+p[2],p[3]],[p[1],p[2],p[3]]])if(b!==s&&b){if(NS.has(b.toLowerCase()))return{t:s,ok:1};const q=RD.test(b)?{t:day(b),ok:1}:look(b,z+1);if(q&&q.ok)return{t:a+q.t+c,ok:1}}}
+ for(const[q,j]of SEP){const a=q instanceof RegExp?s.split(q):s.split(q);if(a.length<2||a.length>40)continue;let L=a;if(q instanceof RegExp){L=[];for(let i=0;i<a.length;i+=2)L.push(a[i]+(a[i+1]||''))}
+  if(!L.every(bal))continue;const R=L.map(x=>{const v=x.trim();return v?trs(v,z+1):{t:x,ok:1}}),n=R.filter((x,i)=>x.ok&&let1.test(L[i])).length;
+  if(R.every(x=>x.ok)||(q instanceof RegExp&&(n||R.some(x=>x.hit))&&!(r&&r.hit)))return{t:R.map(x=>x.t).join(q instanceof RegExp?' ':j||q),ok:R.every(x=>x.ok)?1:0,hit:1}}
+ if(r)return r;
+ if(/<\/?\w+>/.test(s)){let ok=1,hit=0;const t=s.split(/(<\/?\w+>)/).map((x,i)=>{if(i%2||!let1.test(x))return x;const a=/^\s*/.exec(x)[0],b=/\s*$/.exec(x)[0],v=trs(x.trim(),z+1);if(!v.ok)ok=0;else hit=1;return a+v.t+b}).join('');return{t,ok,hit}}
+ return{t:s,ok:0}}
+/* ---- page text ---- */
+const inl=n=>n.nodeType===3||(n.nodeType===1&&INL.test(n.nodeName)&&[...n.childNodes].every(inl)),
+ kwu=n=>n.nodeName==='U'&&/\b(kw|itn)\b/.test(n.className),
+ ser=n=>n.nodeType===3?n.data.replace(/</g,'‹'):kwu(n)?[...n.childNodes].map(ser).join(''):`<${n.nodeName.toLowerCase()}>${[...n.childNodes].map(ser).join('')}</${n.nodeName.toLowerCase()}>`,
+ nrm=s=>s.replace(/\s+/g,' ').trim();
+function put(ns,t){const f=ns[0],P=f.parentNode;if(ns.length===1&&f.nodeType===3&&!t.includes('<')){if(f.data!==t)f.data=t;return[f]}
+ const own=[];const col=n=>{if(n.nodeType===1){if(!kwu(n))own.push(n);[...n.childNodes].forEach(col)}};ns.forEach(col);
+ const F=document.createDocumentFragment(),mark=document.createComment('');P.insertBefore(mark,f);ns.forEach(n=>n.remove());let cur=F;const st=[];
+ for(const x of t.split(/(<\/?\w+>)/)){const m=/^<(\/?)(\w+)>$/.exec(x);if(!m){if(x)cur.append(x);continue}
+  if(m[1]){if(st.length)cur=st.pop();continue}const i=own.findIndex(e=>e.nodeName===m[2].toUpperCase()),e=i>=0?own.splice(i,1)[0]:document.createElement(m[2]);e.textContent='';cur.append(e);st.push(cur);cur=e}
+ const out=[...F.childNodes];mark.replaceWith(F);return out}
+function run1(P,ns,z){while(ns.length&&ns[0].nodeType===3&&!ns[0].data.trim())ns.shift();while(ns.length&&ns[ns.length-1].nodeType===3&&!ns[ns.length-1].data.trim())ns.pop();if(!ns.length)return;
+ const raw=ns.map(ser).join(''),s=nrm(raw);if(!let1.test(s.replace(/<\/?\w+>/g,'')))return;const R=(P.__ln||[]).find(r=>r.n[0]===ns[0]&&r.es===s);if(R)return;
+ const sp=(LNP.x||[]).find(x=>x[1][s]&&P.closest(x[0])),r=sp?{t:sp[1][s],ok:1}:ns.length===1&&ns[0].nodeType===1?null:trs(s);
+ const go=(q)=>{const a=/^\s/.test(raw)?' ':'',b=/\s$/.test(raw)?' ':'';if(q.t===s)return;const n=put(ns,a+q.t+b);P.__ln=(P.__ln||[]).filter(r=>r.n[0]&&r.n[0].parentNode===P&&!n.includes(r.n[0]));P.__ln.push({en:a+s+b,es:nrm(n.map(ser).join('')),n})};
+ if(r&&r.ok){go(r);return}
+ if(ns.length===1){if(ns[0].nodeType===1){run1(ns[0],[...ns[0].childNodes]);return}if(r.hit)go(r);if(LN.miss)LN.miss[s]=(LN.miss[s]||0)+1;return}
+ /* the whole line is not known: look for known stretches inside it, longest first */
+ if(ns.length<=14)for(let i=0;i<ns.length;){let j=ns.length-(i?0:1),hit=0;for(;j>i+1;j--){const q=ns.slice(i,j),v=trs(nrm(q.map(ser).join('')));if(v.ok&&let1.test(v.t)){run1(P,q);hit=1;break}}if(!hit){run1(P,[ns[i]]);i++}else i=j}
+ else ns.forEach(n=>run1(P,[n]))}
+function attrs(e){for(const a of['title','aria-label','placeholder','alt']){const v=e.getAttribute&&e.getAttribute(a);if(!v||!let1.test(v))continue;const o=e.__la&&e.__la[a];if(o&&o.es===v)continue;const r=trs(nrm(v));if(r.t!==v&&(r.ok||r.hit)){e.setAttribute(a,r.t);(e.__la=e.__la||{})[a]={en:v,es:r.t}}else if(LN.miss&&!r.ok)LN.miss['@'+v]=1}}
+function kids(e){let q=[];for(const n of[...e.childNodes]){if(n.nodeType===8)continue;if(inl(n))q.push(n);else{if(q.length)run1(e,q);q=[]}}if(q.length)run1(e,q)}
+function walk(e){if(e.nodeType!==1)return;if(e.nodeName==='TEXTAREA')attrs(e);if(e.closest(SKIP))return;attrs(e);if(e.nodeName==='CANVAS')return;kids(e);for(const c of e.querySelectorAll('*')){if(c.nodeName==='TEXTAREA')attrs(c);if(c.closest(SKIP))continue;attrs(c);if(c.className==='dcal')[...c.querySelectorAll('em')].slice(0,7).forEach((x,i)=>x.textContent='DLMMJVS'[i]);if(c.nodeName!=='CANVAS'&&!(INL.test(c.nodeName)&&inl(c)))kids(c)}}
+const top1=e=>{while(e&&e.nodeType===1&&INL.test(e.nodeName)&&inl(e)&&e.parentElement)e=e.parentElement;return e};
+let OB=null;const OPT={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']};
+function seen(L){const K=new Set(),W=new Set(),A=new Set();for(const r of L){if(r.type==='attributes')A.add(r.target);else if(r.type==='characterData'){if(r.target.parentElement)K.add(top1(r.target.parentElement))}else if(r.addedNodes.length||r.target.childNodes.length){K.add(top1(r.target));for(const n of r.addedNodes)if(n.nodeType===1)W.add(n)}}
+ for(const e of W)if(e.isConnected){let p=e.parentElement,in1=0;while(p){if(W.has(p)){in1=1;break}p=p.parentElement}if(!in1)try{walk(e)}catch(x){console.error('lang',x)}}
+ for(const e of K)if(e&&e.isConnected&&!e.closest(SKIP))try{kids(e)}catch(x){console.error('lang',x)}
+ for(const e of A)if(e.isConnected&&!e.closest(SKIP))attrs(e);OB.takeRecords()}
+/* text a block now shows and its size must be right in the same breath (word bubbles) */
+lnNow=e=>{if(LNG&&D&&e)try{walk(e)}catch(x){}};
+lnT=s=>LNG&&D?trs(nrm(s)).t:s;
+const unkw=()=>document.querySelectorAll('u.kw,u.itn').forEach(u=>{const p=u.parentNode;u.replaceWith(...u.childNodes);p.normalize()});
+function back(){const E=[...document.querySelectorAll('*')];for(const e of E){if(e.__la){for(const a in e.__la)if(e.getAttribute(a)===e.__la[a].es)e.setAttribute(a,e.__la[a].en);e.__la=null}if(e.__ln){for(const r of e.__ln)if(r.n.length&&r.n.every(n=>n.parentNode===e))put(r.n,r.en);e.__ln=null}}}
+/* ---- arena text ---- */
+{const G=CanvasRenderingContext2D.prototype,w=f=>function(t){if(LNG&&D&&typeof t==='string'&&let1.test(t)&&!this.__raw){const s=t.trim(),r=trs(s);if(LN.miss&&!r.ok)LN.miss['~'+s]=1;if(r.t!==s)arguments[0]=t.replace(s,()=>r.t)}return f.apply(this,arguments)};for(const k of['fillText','strokeText','measureText'])G[k]=w(G[k])}
+/* ---- word bubbles: the English line decides which words get one, then the Spanish word is underlined ---- */
+const kwW0=kwWrap,kwT0=kwTxt;let IR=null,IN=null;
+const enOf=el=>{const o=[],g=e=>{for(const r of e.__ln||[])if(r.n[0]&&r.n[0].parentNode===e)o.push(r.en)};const t=INL.test(el.nodeName)?top1(el):el;if(t!==el){const s=nrm([...el.childNodes].map(ser).join(''));for(const r of t.__ln||[]){const i=[...t.querySelectorAll(el.nodeName)].indexOf(el);const m=[...r.en.matchAll(new RegExp(`<${el.nodeName.toLowerCase()}>([\\s\\S]*?)</`,'g'))][i];o.push(m?m[1]:r.en)}if(!o.length&&s)g(el)}g(el);el.querySelectorAll('*').forEach(g);return o};
+kwWrap=function(el){if(!LNG||!D)return kwW0(el);const pk=el.closest('.pick'),en=enOf(el).map(s=>(pk?s:s.replace(/<b>[\s\S]*?<\/b>/g,'  ')).replace(/<[^>]*>/g,''));if(!en.length)return;
+ const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.kw,b,h2,h3,canvas,.tag')&&!n.parentElement.closest('.pick>b')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+ for(const k of GLK){if(!LNP.kw[k]||!en.some(s=>GL[k][2].test(s)))continue;const R=LNP.kw[k].R||(LNP.kw[k]={R:new RegExp('(^|[^a-záéíóúüñ])('+LNP.kw[k]+')(?![a-záéíóúüñ])','i')}).R;
+  for(let i=0;i<ns.length;i++){const n=ns[i],m=R.exec(n.data);if(!m)continue;const mid=n.splitText(m.index+m[1].length),rest=mid.splitText(m[2].length),u=document.createElement('u');u.className='kw';u.dataset.kw=k;u.title=kwTxt(k,mid.parentElement);u.tabIndex=0;u.textContent=mid.data;mid.replaceWith(u);ns.splice(i+1,0,rest);break}}
+ if(OB)OB.takeRecords()};
+kwTxt=function(k,el){if(!LNG||!D)return kwT0(k,el);const o=kwOwn(k),x=o.s&&el&&el.closest&&el.closest('[data-cn]'),T=lnT(GL[k][1]);if(!o.s)return T;const mine=x&&x.dataset.ck.split(' ').includes(o.s);if(mine&&x.dataset.cn===o.n)return T;if(!mine&&GLG[k])return lnT(GLG[k]);
+ const n=!mine?'Una criatura':x.dataset.cn==='This Mashup'?'Este Mashup':x.dataset.cn;return T.replace(new RegExp(o.n,'g'),(m,i)=>/^(Una criatura|Este Mashup)$/.test(n)&&i&&!/[.!?] $/.test(T.slice(0,i))?n[0].toLowerCase()+n.slice(1):n)};
+{const f=kwScan;kwScan=function(){f();if(LNG&&D)try{if(!IR){IN={};for(const o of[COMP,ITEM])for(const k in o)IN[lnT(o[k].name)]=k;IR=new RegExp('(^|[^a-záéíóúñ])('+Object.keys(IN).sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![a-záéíóúñ])')}
+ document.querySelectorAll('#ovb p.sub>b,#app .res').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(!w.currentNode.parentElement.closest('u,button'))L.push(w.currentNode);for(let n of L){let m;while(n&&(m=IR.exec(n.data))){const a=n.splitText(m.index+m[1].length),r=a.splitText(m[2].length),u=document.createElement('u');u.className='itn';u.dataset.it=IN[m[2]];u.textContent=m[2];a.replaceWith(u);n=r}}});OB&&OB.takeRecords()}catch(e){}}}
+/* ---- on, off, load ---- */
+function on(){if(!D)init();document.documentElement.lang='es';if(!OB)OB=new MutationObserver(seen);unkw();walk(document.body);OB.disconnect();OB.observe(document.body,OPT);if(!LN.st){LN.st=document.createElement('style');LN.st.textContent=LNP.css||'';document.head.appendChild(LN.st)}try{kwScan()}catch(e){}}
+function off(){if(OB){seen(OB.takeRecords());OB.disconnect()}document.documentElement.lang='en';unkw();back();try{kwScan()}catch(e){}}
+let ld=0;
+lnLoad=f=>{if(LNP){f(1);return}let d=0;const g=k=>{if(!d){d=1;f(k)}};const s=document.createElement('script');s.src='art/lang-es.js';s.onload=()=>{LNP=window.LANGES||null;g(LNP?1:0);if(LNP&&LNG&&!OB)on()};s.onerror=()=>g(0);document.head.appendChild(s);setTimeout(()=>g(0),8000)};
+lnSet=l=>{l=l==='es'?'es':'';if(l===LNG)return;const save=()=>{SET.lang=l||'en';setSave();META.lang=l||'en';try{saveMeta()}catch(e){}};
+ if(!l){LNG='';save();off();lnPick();return}
+ const b=document.querySelector('#ovb [data-lng=es]');if(b)b.textContent='…';lnLoad(k=>{if(!k){if(b)b.textContent='Español';lnPick('Spanish could not load. Check your connection and try again.');return}LNG='es';save();on();lnPick()})};
+lnBoot=f=>{if(!LNG){f();return}lnLoad(k=>{if(k)try{on()}catch(e){console.error('lang',e)}f()})}}
+/* the picker: first thing in Settings, in both languages */
+function lnPick(m){const o=document.querySelector('#ovb');if(!o||!o.querySelector('.setg'))return;let d=o.querySelector('.lnp');if(!d){d=document.createElement('div');d.className='lnp';d.dataset.nolang='1';const h=o.querySelector('p.sub');h?h.before(d):o.append(d)}
+ d.innerHTML=`<p class="sub" style="margin:0 0 6px">Language / Idioma</p><div class="row">${[['','English'],['es','Español']].map(([k,n])=>`<button data-a="lng" data-lng="${k}" lang="${k||'en'}" aria-pressed="${LNG===k}"${LNG===k?' class="go"':''}>${n}</button>`).join('')}</div>${m?`<p class="sub" role="alert">${m}</p>`:''}`}
+{const f=sndModal;sndModal=function(){const r=f.apply(this,arguments);try{lnPick()}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=lng]');if(b){sfx('blip');lnSet(b.dataset.lng);const f=document.querySelector(`#ovb [data-lng="${b.dataset.lng}"]`);f&&f.focus({preventScroll:true})}});
+/* a player who picked Spanish on another device gets it here too */
+{const f=title;title=function(){const r=f.apply(this,arguments);try{if(!SET.lang&&META.lang==='es')lnSet('es')}catch(e){}return r}}
+/*end LANG1*/
 /*PC1 (desktop app and, since 0.19, the sideloaded Android app: ccPC.phone is true there; added by prepare.js, never in the web game): Full screen, Quit and patches in Settings, plus the "patch ready" bar.*/
 if(window.ccPC){
 let PCD=null;/*display state, from the app*/
@@ -9561,7 +9671,7 @@ window.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.
 {const s=document.createElement('style');s.textContent='#pcb{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99998;display:flex;gap:10px;align-items:center;background:#2a1c3a;color:#fff6e4;border:3px solid #ffcf4a;border-radius:6px;padding:10px 14px;box-shadow:0 4px 0 #150d20;font-size:16px;white-space:nowrap}#pcb button:not(.go){background:#5a3a24!important;color:#fff6e4!important}#pcs [hidden]{display:none}@media(max-width:520px){#pcb{left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:center}#pcb span{flex-basis:100%;text-align:center}}';document.head.appendChild(s)}
 }
 /*end PC1*/
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+lnBoot(()=>{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})});
 if(window.ccPC)setTimeout(()=>ccPC.booted(),1500);
 }
 </script>
