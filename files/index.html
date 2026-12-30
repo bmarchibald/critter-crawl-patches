@@ -2878,32 +2878,91 @@ function radiantOf(im,key){return im;/*RADMERGE: the old one-color stats-tier ti
   if(!R){const o=rgbOf(h+(RHUE[key]||180),l,Math.min(1,s*1.25+.08));a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2];continue}
   for(const r of R){const hin=r[0]<=r[1]?h>=r[0]&&h<=r[1]:h>=r[0]||h<=r[1];if(hin&&s>=r[2]&&s<=r[3]&&l>=r[4]&&l<=r[5]){const nh=r[6]<0?h:r[6];let ns=r[9]<0?s:r[9];ns=Math.min(1,ns*r[7]);const nl=Math.max(0,Math.min(1,l*r[8]));const o=rgbOf(nh,nl,ns);a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2];break}}}
  g.putImageData(d,0,0);return c}catch(e){return im}}
-/*SHINY2 two-color shinies: every shiny gets a body color and a second color. A sprite with two real color areas gets one new color per area; a one-color sprite is split into darker body and lighter belly/highlights. Palette is picked per critter from SHP, away from its normal colors.*/
-const SHC=new WeakMap(),SHA={},SHP=[[200,42],[278,48],[332,178],[172,318],[48,268],[4,208],[135,292],[222,24],[305,88],[186,350],[255,150],[28,190]];
-const shD=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
-function shAn(a,key,av){
- const hi=new Float32Array(36),lh=new Uint32Array(64);let col=0,tot=0;
- for(let i=0;i<a.length;i+=4){if(a[i+3]<128)continue;const[h,l,s]=hls(a[i]/255,a[i+1]/255,a[i+2]/255);if(l<.16||(s<.12&&l>.9))continue;tot++;lh[Math.min(63,l*64|0)]++;if(s>=.2){const w=s*(1-Math.abs(2*l-1));hi[(h/10|0)%36]+=w;col++}}
- const sm=i=>hi[(i+35)%36]*.5+hi[i%36]+hi[(i+1)%36]*.5;let b1=0;for(let i=1;i<36;i++)if(sm(i)>sm(b1))b1=i;
- const h1=b1*10+5;let w1=0,w2=0,wa=0,b2=-1;for(let i=0;i<36;i++){wa+=hi[i];if(shD(i*10+5,h1)<=40)w1+=hi[i];else{w2+=hi[i];if(b2<0||sm(i)>sm(b2))b2=i}}
- const h2=b2<0?h1:b2*10+5,cs=tot?col/tot:0,two=cs>.45&&wa>0&&w2/wa>=.2&&shD(h1,h2)>=50?1:0;
- let lt=.5,bv=-1,n0=0,s0=0,sa=0;for(let i=0;i<64;i++)sa+=lh[i]*i;for(let i=0;i<63;i++){n0+=lh[i];s0+=lh[i]*i;const f=n0/(tot||1);if(f<.45||f>.85)continue;const m0=s0/n0,m1=(sa-s0)/(tot-n0),v=n0*(tot-n0)*(m0-m1)*(m0-m1);if(v>bv){bv=v;lt=(i+1)/64}}
- let x=0;for(let i=0;i<key.length;i++)x=(x*31+key.charCodeAt(i))>>>0;const rh=RHUE[key]||RHUE[MKEY(key)];
- let P=null;for(let j=0;j<SHP.length&&!P;j++){const p=SHP[(x+j)%SHP.length];if(shD(p[0],h1)>=55&&(rh==null||cs<.3||shD(p[0],h1+rh)>=40)&&(!two||shD(p[1],h2)>=45)&&!av.some(v=>shD(p[0],v)<75))P=p}
- if(!P)P=SHP[x%SHP.length];
- return{h1,h2,two,lt,cs,t1:P[0],t2:P[1]}}
-function shCol(h,l,s){if(h>32&&h<78&&l<.5)h-=(.5-l)*46;return rgbOf(h,l,s)}
+/*SHINY2 (SHINY3 palettes, Dec 29): Radiant colors. The still is split into its real materials (shell, belly, fire...), blotchy shading steps are merged, and each material gets a hand-picked color ramp from SHP that keeps the drawing's light and shadow. SHO = one palette per critter line (all its evolutions share it), plus single-form picks. Mashups mix both parents' palettes. One-material critters fade from one color to another, top to bottom. Looks only.*/
+const SHC=new WeakMap(),SHA={};
+// each part: [shadow hue, light hue, chroma, lightness] in OKLCH; body, second, accent
+const SHP={
+ midnight:[[288,262,.14,.44],[62,90,.16,.82],[225,200,.13,.8],[335,355,.18,.64]],
+ ruby:[[8,27,.2,.52],[65,90,.15,.85],[200,185,.13,.76],[310,295,.18,.46]],
+ amethyst:[[288,308,.19,.53],[185,168,.13,.84],[60,90,.16,.84],[205,178,.13,.78]],
+ blush:[[345,8,.15,.74],[230,205,.12,.52],[70,92,.15,.86],[285,268,.17,.52]],
+ obsidian:[[295,280,.045,.37],[25,58,.19,.68],[70,98,.17,.86],[15,45,.2,.64]],
+ emerald:[[190,158,.15,.55],[60,90,.14,.85],[350,5,.17,.7],[300,285,.17,.5]],
+ sapphire:[[275,250,.19,.53],[345,8,.14,.8],[70,95,.15,.86],[340,5,.18,.68]],
+ pearl:[[295,340,.06,.9],[345,15,.17,.62],[260,230,.16,.62],[340,10,.17,.62]],
+ lagoon:[[235,195,.14,.66],[35,62,.18,.76],[330,350,.17,.7],[312,335,.18,.58]],
+ venom:[[305,318,.16,.42],[150,125,.19,.84],[200,190,.13,.8],[195,175,.14,.74]],
+ sunset:[[15,58,.18,.7],[290,302,.17,.46],[75,95,.14,.88],[315,300,.18,.46]],
+ frost:[[262,225,.12,.76],[340,0,.17,.7],[70,95,.14,.88],[338,358,.17,.7]],
+ gold:[[50,88,.16,.78],[300,285,.14,.42],[200,190,.13,.78],[345,335,.18,.5]],
+ orchid:[[318,340,.19,.66],[268,245,.16,.44],[80,98,.14,.88],[262,235,.17,.54]],
+ cherry:[[355,14,.17,.42],[62,90,.15,.84],[350,0,.12,.84],[62,85,.16,.78]],
+ mint:[[195,165,.12,.8],[340,5,.18,.6],[285,295,.16,.54],[288,302,.17,.54]]
+},SHO={"cindermole":"lagoon","pearlotter":"blush","mossloth":"amethyst","pebblit":"gold","grubbloom":"sapphire","quillip":"emerald","voltoad":"amethyst","glimmoth":"midnight","shellsnap":"sunset","lavalamb":"sapphire","wickling":"gold","dullstone":"ruby","clutterclaw":"emerald","zapybara":"midnight","frizzball":"lagoon","tuxedon":"ruby","slushling":"mint","dungle":"mint","prayantis":"blush","puffloat":"amethyst","gulptrap":"ruby","honkster":"sapphire","snackgull":"lagoon","wingit":"midnight","toucannon":"pearl","hoardling":"frost","blubber":"orchid","frostkit":"orchid","gembrr":"orchid","bunkerfort":"frost","magmacrusher":"emerald","obsidinaut":"emerald","lanterncrab":"emerald","agent magma":"cherry","obsidiberg":"ruby","mendquill":"mint"};
+/*SH1: busy sprites that look best as one smooth fade*/const SH1=["geyserpuff","frostkit","frostfang","snowkit","auroravix","abominabrr","abominaloth","gembrr","redwoodyeti","sherpaloth","sherpaw","blazeram","woolkiln","fleecefort","megapoof","cairnsage"],SHR={redwoodloth:[0,1,0,2,0],barkloth:[0,1,2,1],bloomloth:[0,1,2,2,0],mycoloth:[0,0,1,2,2,1],shroomloth:[0,2,0,2,1]};/*SHR: hand-set role (0 body, 1 second, 2 accent) per material, biggest first*/
+const SHFC=['bloomloth'],shSkn=q=>{const h=(Math.atan2(q[2],q[1])*180/Math.PI+360)%360;return q[0]>.5&&h>22&&h<90&&Math.hypot(q[1],q[2])>.04};/*SHFC: tan face and claws become their own material*/
+const shD=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)},shL=(a,b,t)=>a+(((b-a+540)%360)-180)*t,shK=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const shI=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},shT=Array.from({length:256},(_,i)=>shI(i));
+function shLab(r,g,b){r=shT[r];g=shT[g];b=shT[b];const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function shRgb(L,C,h){h*=Math.PI/180;for(let n=0;;n++){const a=C*Math.cos(h),b=C*Math.sin(h),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,
+ o=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+ if(n>11||!o.some(v=>v<-.002||v>1.002))return o.map(v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055))});C*=.9}}
+let SHLN=null;
+function shLine(k){if(!SHLN){SHLN={};for(const b in EVO){SHLN[b]=[b];EVO[b].forEach(e=>{SHLN[e.id]=[b];SHLN[(e.fin||'').toLowerCase()]=[b]})}for(const m of [...MASH,...(typeof HMASH==='undefined'?[]:HMASH)])for(const r in m.n)SHLN[m.n[r].toLowerCase()]=[m.a,m.b]}return SHLN[k]||[MKEY(k)]}
+function shPal(key,sc,x,df,M){const nm=k=>SHO[k];if(nm(key))return SHP[nm(key)];const L=shLine(key);if(L.length===1)return SHP[nm(L[0])||sc[x%sc.length]];
+ // Mashup: body from one parent's Radiant, second color from the other's; order swaps when the result sits too close to the normal look
+ const mix=(a,b)=>{const g=c=>a[0][2]<.07?(c[2]>.1?120:0):shD(a[0][1],c[1])*(c[2]<.07?.4:1),far=l=>l.find(c=>g(c)>=95)||l.slice().sort((p,q)=>g(q)-g(p))[0];
+  const s=far([b[0],b[1],a[1],b[2],a[2]]),t=[b[1],a[1],b[2],a[2],b[0]].find(c=>shD(c[1],s[1])>=50&&g(c)>=50)||a[1];return[a[0],s,t,g(b[0])>=95&&g(b[0])<=165&&b[0][2]>.1?b[0]:a[3]]};
+ const a=SHP[nm(L[0])||sc[0]],b=SHP[nm(L[1])||sc[1]],o=[mix(a,b),mix(b,a)],v=o.map(p=>df(p)-(M[0].ch>.05&&shD(p[0][1],M[0].hu)<45?.05:0));if(v[0]>=.155)return o[0];if(v[1]>=.155||v[1]>v[0]+.02)return o[1];if(v[0]>=.13)return o[0];return SHP[sc[x%sc.length]]}
+function shMap(p,L,md,rel){const k=shK(L,.17,.36);let n=L+(p[3]-md)*.72*k;n=Math.max(.05,Math.min(.985,n));
+ const h=shL(p[0],p[1],shK(n,.25,.85)),C=p[2]*Math.min(1,n/.38)*(1-.8*shK(n,.8,1))*rel;return[n,C,h]}
+function shAn(d,w,h,key){
+ const N=w*h,lab=new Array(N),id=[];let whites=0,tot=0;
+ for(let i=0;i<N;i++){if(d[i*4+3]<128)continue;const q=lab[i]=shLab(d[i*4],d[i*4+1],d[i*4+2]);if(q[0]<.27)continue;tot++;if(q[0]>.86&&Math.hypot(q[1],q[2])<.03)whites++;id.push(i)}
+ const keepW=whites/(tot||1)<.3,pts=keepW?id.filter(i=>!(lab[i][0]>.86&&Math.hypot(lab[i][1],lab[i][2])<.03)):id;
+ if(!pts.length)return null;
+ const D=(p,c)=>{const x=(p[0]-c[0])*.42,y=p[1]-c[1],z=p[2]-c[2];return x*x+y*y+z*z};
+ const mean=a=>{const m=[0,0,0];a.forEach(i=>{for(let j=0;j<3;j++)m[j]+=lab[i][j]});return m.map(v=>v/a.length)};
+ let C=[mean(pts)];while(C.length<6){let b=null,bd=0;const cnt={};for(const i of pts){const v=Math.min(...C.map(c=>D(lab[i],c)));if(v>bd){bd=v;b=i}}if(bd<.004)break;C.push(lab[b].slice())}
+ let as;for(let t=0;t<14;t++){as=C.map(()=>[]);for(const i of pts){let b=0;for(let j=1;j<C.length;j++)if(D(lab[i],C[j])<D(lab[i],C[b]))b=j;as[b].push(i)}C=C.map((c,j)=>as[j].length?mean(as[j]):c)}
+ let M=C.map((c,j)=>({cs:[c],px:as[j]})).filter(m=>m.px.length);
+ const chr=c=>Math.hypot(c[1],c[2]),hue=c=>(Math.atan2(c[2],c[1])*180/Math.PI+360)%360;
+ // merge shading steps of one material: same hue family, long shared edge
+ for(;;){const lb=new Int8Array(N).fill(-1);M.forEach((m,j)=>m.px.forEach(i=>lb[i]=j));const E=M.map(()=>M.map(()=>0));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(lb[i]<0)continue;for(const j of[x+1<w?i+1:-1,y+1<h?i+w:-1])if(j>=0&&lb[j]>=0&&lb[j]!==lb[i]){E[lb[i]][lb[j]]++;E[lb[j]][lb[i]]++}}
+  let best=null,bs=0;for(let a=0;a<M.length;a++)for(let b=a+1;b<M.length;b++){const p=mean(M[a].px),q=mean(M[b].px),c1=chr(p),c2=chr(q),mn=Math.min(M[a].px.length,M[b].px.length),
+    hd=(Math.min(c1,c2)<.03?(Math.max(c1,c2)<.05?0:40):shD(hue(p),hue(q))),ed=E[a][b]/mn,dl=Math.abs(p[0]-q[0]);
+   let s=0;if(hd<34)s=ed*1.3+(1-hd/34)*.5-dl*1.6-Math.abs(c1-c2)*2.5;if(hd<28&&c1>.075&&c2>.075&&Math.abs(c1-c2)<.05&&dl<.29)s=Math.max(s,.55);if(ed>.84&&hd<80&&dl<.32&&c1<.1&&c2<.1)s=Math.max(s,.52);if(hd<13&&Math.abs(c1-c2)<.05&&dl<.3)s=Math.max(s,.5);if(mn/pts.length<.035)s=Math.max(s,.5+ed*.3);if(s>.42&&s>bs){bs=s;best=[a,b]}}
+  if(!best)break;const[a,b]=best;M[a]={cs:M[a].cs.concat(M[b].cs),px:M[a].px.concat(M[b].px)};M.splice(b,1)}
+ if(SH1.includes(key))M=[{cs:M.flatMap(m=>m.cs),px:pts}];
+ if(SHFC.includes(key)){const sk=pts.filter(i=>shSkn(lab[i]));M.forEach(m=>m.px=m.px.filter(i=>!shSkn(lab[i])));M=M.filter(m=>m.px.length);M.push({cs:[],px:sk,sk:1})}
+ M.sort((a,b)=>b.px.length-a.px.length);
+ M=M.map((m,j)=>{const c=mean(m.px),ls=m.px.map(i=>lab[i][0]).sort((a,b)=>a-b);return{sk:m.sk,cs:m.cs,c,hu:hue(c),md:ls[ls.length>>1],ch:Math.max(.02,chr(c)),f:m.px.length/pts.length,r:Math.min(j,2)}});
+ for(let j=3;j<M.length;j++){const v=[0,1,2].map(i=>Math.hypot(M[i].c[1]-M[j].c[1],M[i].c[2]-M[j].c[2])+Math.abs(M[i].md-M[j].md)*.3);M[j].r=v.indexOf(Math.min(...v))}
+ if(M[1]&&M[1].f<.1&&M.length<3)M[1].r=2;
+ if(SHR[key])M.forEach((m,j)=>{if(SHR[key][j]!=null)m.r=SHR[key][j]});
+ const solo=M[0].f>.66||M.filter(m=>m.r===1).length===0;
+ let x=0;for(let i=0;i<key.length;i++)x=(x*31+key.charCodeAt(i))>>>0;
+ const nm=Object.keys(SHP),df=P=>{let s=0;M.forEach(m=>{const o=shMap(P[m.r],m.md,m.md,1),a=o[1]*Math.cos(o[2]*Math.PI/180),b=o[1]*Math.sin(o[2]*Math.PI/180);s+=m.f*Math.min(.26,Math.hypot((o[0]-m.md)*.6,a-m.c[1],b-m.c[2]))});return s},sc=nm.map(n=>[n,df(SHP[n])]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const p=shPal(key,sc.map(q=>q[0]),x,df,M);
+ return{M,sk:M.findIndex(m=>m.sk),keepW,solo,p,wt:keepW&&whites/(tot||1)>=.1,cc:new Map,rc:new Map}}
 function SHN(im,key){if(!im||!(im.width||im.naturalWidth))return im;let c=SHC.get(im);if(c)return c;c=im;
- try{const cv=document.createElement('canvas');cv.width=im.width||im.naturalWidth;cv.height=im.height||im.naturalHeight;const g=cv.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,cv.width,cv.height),a=d.data;
-  const L=SHA[key]||(SHA[key]=[]);if(!L.length&&SIMG[key]&&SIMG[key]!==im&&!SHC.has(SIMG[key]))SHN(SIMG[key],key);const N=shAn(a,key,L.flatMap(q=>[q.h1,q.t1]));let A=L.find(q=>shD(q.h1,N.h1)<25||(q.cs<.2&&N.cs<.2));if(!A){A=N;L.push(A)}
-  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const[h,l,s]=hls(a[i]/255,a[i+1]/255,a[i+2]/255);if(l<.16||(s<.12&&l>.9))continue;
-   let o;const gs=s<.2?Math.min(.62,.34+l*.3):Math.min(1,s*1.15+.1),nl=Math.min(1,l*1.04+.02);
-   if(A.two){const d1=shD(h,A.h1),d2=shD(h,A.h2),k=s<.2?(l>A.lt?2:1):(d1<=d2?1:2),b=k===1?A.h1:A.h2,off=s<.2?0:Math.max(-28,Math.min(28,((h-b+540)%360)-180));o=shCol((k===1?A.t1:A.t2)+off,nl,gs)}
-   else{const off=s<.2?0:((h-A.h1+540)%360)-180;if(Math.abs(off)>60)o=shCol(h+(A.t1-A.h1)+((A.t2-A.t1+540)%360-180)*.5,nl,gs);
-    else{const w=Math.max(0,Math.min(1,(l-A.lt)/.05+.5)),o1=shCol(A.t1+off*.6,nl,gs);if(w<=0)o=o1;else{const o2=shCol(A.t2+off*.6,Math.min(1,nl*1.03+.02),Math.min(.78,gs));o=[o1[0]+(o2[0]-o1[0])*w,o1[1]+(o2[1]-o1[1])*w,o1[2]+(o2[2]-o1[2])*w]}}}
-   a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2]}
-  g.putImageData(d,0,0);c=cv}catch(e){}
+ try{const w=im.width||im.naturalWidth,h=im.height||im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(im,0,0);const I=g.getImageData(0,0,w,h),d=I.data,N=w*h;
+  if(!SHA[key]&&SIMG[key]&&SIMG[key]!==im)SHN(SIMG[key],key);const A=SHA[key]||(SHA[key]=shAn(d,w,h,key));if(!A)return im;
+  const cl=new Int8Array(N).fill(-1),lab=new Array(N),D=(p,c)=>{const x=(p[0]-c[0])*.42,y=p[1]-c[1],z=p[2]-c[2];return x*x+y*y+z*z};let y0=h,y1=0;
+  for(let i=0;i<N;i++){if(!d[i*4+3])continue;const y=i/w|0;if(y<y0)y0=y;if(y>y1)y1=y;const ck=d[i*4]<<16|d[i*4+1]<<8|d[i*4+2],hit=A.cc.get(ck);if(hit){lab[i]=hit[0];cl[i]=hit[1];continue}const q=lab[i]=shLab(d[i*4],d[i*4+1],d[i*4+2]);if(A.keepW&&q[0]>.86&&Math.hypot(q[1],q[2])<.03){cl[i]=-2;A.cc.set(ck,[q,-2]);continue}let b=0,bd=9;A.M.forEach((m,j)=>m.cs.forEach(c=>{const v=D(q,c);if(v<bd){bd=v;b=j}}));if(A.sk>=0){const c=Math.hypot(q[1],q[2]);if(shSkn(q))b=A.sk;else if(A.M[b].r===2&&q[0]<.5&&c<.07)b=0}cl[i]=b;A.cc.set(ck,[q,b])}
+  const sn=new Uint8Array(N),dk=i=>lab[i][0]<.27;
+  for(let i=0;i<N;i++){if(cl[i]<0||sn[i]||dk(i))continue;const st=[i],c=cl[i],n={};sn[i]=1;for(let q=0;q<st.length;q++){const x=st[q]%w,y=st[q]/w|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=x+a,Y=y+b;if((!a&&!b)||X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(cl[j]<0||dk(j))continue;if(cl[j]===c){if(!sn[j]){sn[j]=1;st.push(j)}}else n[cl[j]]=(n[cl[j]]||0)+1}}
+   if(st.length>9||c===A.sk)continue;let k=-1;for(const j in n)if(k<0||n[j]>n[k])k=+j;if(k<0)continue;const p=A.M[c],u=A.M[k];if(shD(p.hu,u.hu)<50||p.ch<.035||st.length<3)for(const j of st)cl[j]=k}
+  if(A.wt){const sw=new Uint8Array(N);for(let i=0;i<N;i++){if(cl[i]!==-2||sw[i])continue;const st=[i];sw[i]=1;for(let q=0;q<st.length;q++){const x=st[q]%w,j=st[q];for(const k of[x?j-1:-1,x<w-1?j+1:-1,j-w,j+w])if(k>=0&&k<N&&cl[k]===-2&&!sw[k]){sw[k]=1;st.push(k)}}
+   if(st.length>=40)for(const j of st){const r=shRgb(Math.min(.95,lab[j][0]*.97),.075,A.p[1][1]);d[j*4]=r[0];d[j*4+1]=r[1];d[j*4+2]=r[2]}}}
+  for(let i=0;i<N;i++){if(cl[i]<0)continue;const fy=A.solo&&!A.M[cl[i]].r?Math.round(((i/w|0)-y0)/(y1-y0||1)*9):0,rk=((d[i*4]<<16|d[i*4+1]<<8|d[i*4+2])*8+cl[i])*10+fy,rc=A.rc.get(rk);if(rc){d[i*4]=rc[0];d[i*4+1]=rc[1];d[i*4+2]=rc[2];continue}const q=lab[i],m=A.M[cl[i]],rel=Math.max(.7,Math.min(1.2,.7+.35*Math.hypot(q[1],q[2])/m.ch));let o=shMap(A.p[m.r],q[0],m.md,rel);
+   if(A.solo&&m.r===0){const t=shK(fy/9,.25,.85),u=shMap(A.p[3],q[0],m.md,rel);o=[o[0]+(u[0]-o[0])*t*.85,o[1]+(u[1]-o[1])*t,o[2]+Math.max(-130,Math.min(130,((u[2]-o[2]+540)%360)-180))*t]}
+   if(q[0]<.27)o[1]*=.8;const r=shRgb(o[0],o[1],o[2]);A.rc.set(rk,r);d[i*4]=r[0];d[i*4+1]=r[1];d[i*4+2]=r[2]}
+  g.putImageData(I,0,0);c=cv}catch(e){}
  SHC.set(im,c);return c}
+
 /*NXART*/Object.assign(SPR,{"balloonfish":ART["37b34ecbbc08"],"bedrockbara":ART["32e59ea25ed0"],"bitegoose":ART["b8747545909c"],"blazeram":ART["a5117c50b534"],"blimpuff":ART["dd645f67e625"],"bloatrap":ART["69d57d219ec9"],"blowdry":ART["ecfdc5d5340f"],"bouncerberg":ART["709deee43495"],"bowlbreaker":ART["32f450b62f01"],"bowlderbeetle":ART["bdf55e845440"],"bubblepuff":ART["5fb4040f415d"],"butlerguin":ART["b0e89c31b23c"],"cairnsage":ART["d16fc7f441d3"],"candelabrute":ART["d8a3471772e1"],"clerantis":ART["16c7e444e8e5"],"clutterclaw":ART["4206ea47cca6"],"cozylamb":ART["816753f7a4a8"],"curiocrab":ART["48a2d9b71f34"],"devourtrap":ART["0a5756dbe4bb"],"doorman":ART["cb6f51195f5d"],"dullstone":ART["b5d17c78f6c0"],"dungle":ART["a1390f2a835f"],"feastrap":ART["f1e5b4e3f1f0"],"fertilizer":ART["6058f33c14ff"],"flarewick":ART["2243f3ea5a29"],"fleecefort":ART["38409e22f724"],"freezeslush":ART["5d7d35aedcbe"],"frizzball":ART["77a252c9c5cf"],"frostbrain":ART["eaba1f74cac5"],"gardung":ART["cc99ecad0a34"],"gemcrusher":ART["78e5179a29e0"],"geyserpuff":ART["99f2fdb59e8b"],"glacierjug":ART["4ce1d44aae15"],"glacup":ART["c5c9394e0b9b"],"gnashtrap":ART["74d13347dd82"],"gorgetrap":ART["fdfa04a05d72"],"grimstone":ART["3cce0f9dcbe4"],"groundbara":ART["0b59dfeb3d72"],"grudgestone":ART["049fe9130f64"],"guardgoose":ART["ce32811b3c8f"],"gulptrap":ART["ba322c205909"],"havocgoose":ART["40e622243b30"],"hearthfleece":ART["5714a5d41735"],"honkster":ART["624bf9766304"],"junkfort":ART["7878aa2e866f"],"kingslap":ART["8b24036422ea"],"lanternwick":ART["23994a2fec5c"],"lavalamb":ART["5328eda77525"],"magmaram":ART["074a7add32b7"],"mama honk":ART["8a020781a54a"],"megalith":ART["f36e8e5fcb41"],"megapoof":ART["d368f03a5c25"],"monolith":ART["0ea73cae0848"],"mothergoose":ART["8809460f2c7d"],"mudwall":ART["8f1ca62c0368"],"nectrap":ART["17fb7d8d60e7"],"onsenbara":ART["fe09eb10be83"],"paladantis":ART["fe39e3350158"],"penguworth":ART["dcf594e2ddd0"],"pinchgem":ART["1892a3a267f1"],"poofpuff":ART["c90286d39c40"],"prayantis":ART["a56c7bf8c7ac"],"pufferstorm":ART["91f780fc807a"],"puffloat":ART["5f1f305d5f86"],"saintantis":ART["636ce862e5c0"],"salonpoof":ART["0b66e8a83e57"],"scarabunker":ART["3f45dfefdbfb"],"scrapcastle":ART["325192fb4bb4"],"shockfrizz":ART["9f83c247bd90"],"sipsy":ART["3f082ab951a0"],"slapguin":ART["c63680f5eaed"],"slushfountain":ART["fad1a088aa01"],"slushling":ART["a55a4189c58f"],"smitis":ART["a5558e0d5274"],"spabara":ART["9a78eca5b8df"],"spineburst":ART["66b799688568"],"stormbara":ART["1f040fb75a25"],"templar":ART["5ce905d5ec89"],"thunderbara":ART["2468caeb7d92"],"thunderpoof":ART["96061ae65133"],"torchwick":ART["7aeaff793610"],"trinketcrab":ART["1f07ef36f934"],"tuxedon":ART["26ae6f3a907e"],"vigilwick":ART["2701c4e6b036"],"wargoose":ART["e4e01897283b"],"waxwall":ART["2f4a1a1701ae"],"wickling":ART["da03a82a3646"],"woolkiln":ART["a6f2a463481a"],"zapybara":ART["8bcf83ab03f0"],"zealantis":ART["56170de5e522"],"zenstone":ART["b90b709cd141"]});
 const LEADERS_K=['jeremy','dan','emily','austin','lorence','jack','eman','tyler','dallin'];if(window.BOSSART&&BOSSART.dallin)SPR.dallin=BOSSART.dallin;if(window.BOSSART&&BOSSART.tyler)SPR.tyler=BOSSART.tyler;if(window.BOSSART&&BOSSART.jack)SPR.jack=BOSSART.jack;if(window.BOSSART&&BOSSART.eman)SPR.eman=BOSSART.eman;if(window.BOSSART&&BOSSART.lorence)SPR.lorence=BOSSART.lorence;/*TANNER1*/if(window.BOSSART&&BOSSART.tanner)SPR.tanner=BOSSART.tanner;if(window.BOSSART&&BOSSART.glaciraffe)SPR.glaciraffe=BOSSART.glaciraffe;if(window.BOSSART&&BOSSART.zapmew)SPR.zapmew=BOSSART.zapmew;if(window.BOSSART&&BOSSART.pengallant)SPR.pengallant=BOSSART.pengallant;if(window.BOSSART&&BOSSART.hearthfox)SPR.hearthfox=BOSSART.hearthfox;if(window.BOSSART&&BOSSART.dunkaroo)SPR.dunkaroo=BOSSART.dunkaroo;if(window.BOSSART&&BOSSART.baeza)SPR.baeza=BOSSART.baeza;if(window.BOSSART&&BOSSART.gryphoon)SPR.gryphoon=BOSSART.gryphoon;if(window.BOSSART&&BOSSART.bouldillo)SPR.bouldillo=BOSSART.bouldillo;for(const k of['brood','cradlewyrm','prima','broodegg'])if(window.BOSSART&&BOSSART[k])SPR[k]=BOSSART[k];if(window.BOSSART&&BOSSART.buzzillion)SPR.buzzillion=BOSSART.buzzillion;
 Object.assign(SPR,{"wildmole":ART["c0d153cdfd79"],"infernomole":ART["1dac56b00c95"],"forgemole":ART["3cda849f3d2a"],"anvilmole":ART["c299f6d0d5eb"],"hearthmole":ART["df341cfbb295"],"kilnkeeper":ART["b446142bfd9c"],"tidalotter":ART["f60c93b9f3bb"],"tsunotter":ART["e9b58db6092f"],"nacrotter":ART["4a32ca44be48"],"abalotter":ART["4f8546881603"],"foamotter":ART["312acd24db5f"],"spalotter":ART["22d66034d60e"],"shroomloth":ART["ea3ea31d3ddb"],"fungaloth":ART["65fe79a830e3"],"barkloth":ART["f42698fa5612"],"oakenloth":ART["fcee95fdddb2"],"bloomloth":ART["9ee74ac06cd4"],"gardenloth":ART["87cbda2c5dd0"],"boulderbit":ART["1acaa3a3d7da"],"landslite":ART["0ccd2aed8f2c"],"bastionbit":ART["03cffa0a6c93"],"citadelbit":ART["0ecb88808830"],"geodebit":ART["f452db4f031f"],"amethite":ART["dbda42b43627"],"sporewing":ART["8ca53663cf12"],"blightwing":ART["63fdbc7c6fb9"],"thornpillar":ART["65c910f375d4"],"briarmaw":ART["6f4fe765d520"],"petalfly":ART["c8173baef8c1"],"monarchbloom":ART["ecd33d7f7467"],"barbquill":ART["20d2d030a0b9"],"harpoonquill":ART["510884f91326"],"spikeback":ART["c1f3b0bebfa6"],"ironspine":ART["14889bf00585"],"needlepine":ART["0e2c725c2b03"],"elderpine":ART["8b85e4ca9293"],"stormtoad":ART["500fe8397e7e"],"thundertoad":ART["ce549f966b70"],"rodtoad":ART["38fa39b36517"],"conductoad":ART["c5c9ecc5b3f0"],"sparktoad":ART["9142e35418e8"],"dynamotoad":ART["d44529dd0cd4"],"frostfang":ART["7ceeb64a3dff"],"blizzfang":ART["a108008e7c2e"],"glacikit":ART["7fd373ff7dad"],"glaciervix":ART["1281f4b2efb6"],"snowkit":ART["af32903442c8"],"auroravix":ART["1da2f1021dee"],"flaremoth":ART["90ae41694083"],"solarmoth":ART["9a9169f40f38"],"duskmoth":ART["336f786e44cf"],"eclipsemoth":ART["816ace7790a4"],"lumimoth":ART["56be8cb211f4"],"lunamoth":ART["39656de7d7c7"],"snapjaw":ART["633d7703f259"],"snapmaw":ART["6d5b6002bb4b"],"fortortle":ART["7eb53cc7251c"],"castletortle":ART["fc7641d378eb"],"springshell":ART["730db957f6f4"],"fountortle":ART["07fa60e7b2a1"]});
@@ -7201,6 +7260,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-29',[
+'Every Radiant has new colors. Each critter family gets its own hand-picked look that it keeps as it evolves, Mashups blend both parents, and nearly all of them now show two clear colors.',
 'Point at any item to see what it does: in your bag, on a critter, in rewards, shops and recipes. On a phone, tap it, or press and hold where a tap already does something.',
 'Grubbloom\'s cocoon has all-new art: it cracks with pink light, bursts open and leaves an empty shell behind, and the butterfly wings are redrawn to match.','All your relics now sit in a bar at the top of every screen in a run, fights too. Tap or point at one to see what it does. Your berries are there as well, with a berry icon and a count that ticks up and down.',
 'On the starter screen, a critter at max Mastery now has a gold "Max Mastery" tag. Its whole card used to turn gold, which made it look already picked.',
