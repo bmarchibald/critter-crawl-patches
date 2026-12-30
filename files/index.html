@@ -273,22 +273,26 @@ body.ontitle .top .brand{visibility:hidden}
 <style>
 #ov{position:fixed;inset:0;background:rgba(20,10,28,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 #ov.on{display:flex}
-#vs{position:fixed;inset:0;z-index:9;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;align-content:center;row-gap:14px;align-items:center;justify-items:center;padding:24px 12px;background:linear-gradient(105deg,#2b6fd6 0 48%,#1d1226 48% 52%,#d6384a 52%);color:#fff;cursor:pointer;animation:vsin .25s ease-out}
-#vs.out{animation:vsout .18s ease-in forwards}
-#vs.fin{background:linear-gradient(105deg,#2b6fd6 0 48%,#0d0714 48% 52%,#4b2a78 52%)}
-#vs.fb-brood{background:linear-gradient(105deg,#2b6fd6 0 48%,#1a0f0c 48% 52%,#a8642e 52%)}#vs.fb-prima{background:linear-gradient(105deg,#2b6fd6 0 48%,#061018 48% 52%,#1c6f86 52%)}
-.jer canvas.pt.fbp{width:120px;height:120px;flex:none}
-#vs .vsl,#vs .vsr{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-#vs .vsl{animation:vsl .4s cubic-bezier(.2,1.4,.4,1)}#vs .vsr{animation:vsr .4s cubic-bezier(.2,1.4,.4,1)}
-#vs .vsl canvas,#vs .vsr canvas{width:min(30vw,170px);height:min(30vw,170px)}#vs .jimg{width:min(30vw,170px);height:min(30vw,170px)}
-#vs b{font-size:clamp(22px,6vw,34px);text-shadow:0 3px 0 #1d1226}#vs small{color:#ffe9c7;font-size:15px}
-#vs .vsx{font-size:clamp(56px,16vw,110px);font-weight:700;color:#ffd23f;-webkit-text-stroke:3px #1d1226;text-shadow:0 6px 0 #1d1226;animation:vsx .5s .2s cubic-bezier(.3,1.6,.5,1) both}
-#vs .vst{grid-column:1/-1;margin:10px 0 0;max-width:560px;text-align:center;font-size:clamp(18px,4.6vw,24px);background:rgba(29,18,38,.72);border-radius:14px;padding:10px 16px;animation:vsin .3s .45s both}
-#vs .vsk{grid-column:1/-1;margin-top:8px;opacity:.75}
-@keyframes vsin{from{opacity:0}}@keyframes vsout{to{opacity:0;transform:scale(1.06)}}
-@keyframes vsl{from{transform:translateX(-60vw)}}@keyframes vsr{from{transform:translateX(60vw)}}
-@keyframes vsx{from{transform:scale(3) rotate(-12deg);opacity:0}}
+#vs{position:fixed;inset:0;z-index:9;overflow:hidden;background:#1d1226;color:#fff;cursor:pointer;image-rendering:pixelated;touch-action:manipulation;-webkit-user-select:none;user-select:none;--o:#1a1024;--pic:var(--scn5,none);--cm:polygon(0 0,57% 0,43% 100%,0 100%);--ce:polygon(57% 0,100% 0,100% 100%,43% 100%);--cl:polygon(56.7% 0,57.3% 0,43.3% 100%,42.7% 100%);--te:rgba(190,34,54,.42),rgba(120,16,40,.62)}
+#vs.fin{--pic:var(--vs5v,none);--te:rgba(96,40,170,.4),rgba(50,20,96,.62)}#vs.fb-brood{--pic:var(--vs5b,none);--te:rgba(170,96,34,.36),rgba(90,46,14,.6)}#vs.fb-prima{--pic:var(--vs5w,none);--te:rgba(20,120,150,.34),rgba(8,56,84,.6)}
+#vs.tall{--cm:polygon(0 55%,100% 43%,100% 100%,0 100%);--ce:polygon(0 0,100% 0,100% 43%,0 55%);--cl:polygon(0 54.6%,100% 42.6%,100% 43.4%,0 55.4%)}
+#vs *{box-sizing:border-box}#vs .vsh{position:absolute;inset:0}#vs .vsh>i{position:absolute;inset:0;background:linear-gradient(rgba(24,84,190,.42),rgba(16,50,130,.62)),var(--pic) 50% 60%/cover;clip-path:var(--cm)}#vs .vsh.en>i{background:linear-gradient(var(--te)),var(--pic) 50% 60%/cover;clip-path:var(--ce)}
+#vs .vsc{position:absolute;inset:0;background:#ffd23f;clip-path:var(--cl)}
+#vs .vsu{position:absolute;filter:drop-shadow(0 5px 0 rgba(10,6,20,.45));animation:vsl .24s ease-out backwards}#vs .vsu canvas{display:block;width:100%;height:100%}#vs .en .vsu{animation-name:vsr}#vs .en .vsu canvas,#vs .vsp canvas.fbp{transform:scaleX(-1)}
+#vs .vsp{position:absolute;right:1%;bottom:42%;--l:min(56vh,40vw);width:var(--l);height:var(--l);animation:vsr .24s ease-out backwards;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}#vs .vsp :is(canvas,img,svg){display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none;object-fit:contain;object-position:bottom}
+#vs.solo .vsp{--l:min(78vh,42vw);bottom:12%;right:4%;-webkit-mask:none;mask:none}
+#vs .vsn b,#vs .vsn small{display:block;paint-order:stroke fill;-webkit-text-stroke:7px var(--o)}#vs .vsn b{font-size:clamp(32px,5.2vmin,56px);font-weight:700;line-height:1}#vs .vsn small{font-size:clamp(16px,2.4vmin,24px);font-weight:600;line-height:1.25;color:#ffe9c7;-webkit-text-stroke-width:5px}
+#vs .vsn.me{position:absolute;left:4%;bottom:5%;z-index:2}#vs .vsn.en>div{position:absolute;right:4%;bottom:4%;text-align:right;z-index:2}
+#vs .vsn p{position:absolute;z-index:3;right:calc(1% + min(54vh,38vw));top:10%;max-width:min(17vw,340px);margin:0;padding:8px 14px;background:#fff8ec;color:#2a1b35;border:4px solid var(--o);font-size:clamp(16px,2.3vmin,24px);font-weight:600;line-height:1.2;animation:vsin .15s .16s backwards}
+#vs.solo .vsn p{right:4%;top:6%;max-width:30vw}
+#vs .vsx{position:absolute;z-index:4;left:50%;top:50%;font-size:clamp(76px,14vmin,150px);font-weight:700;line-height:.8;color:#ffd23f;paint-order:stroke fill;-webkit-text-stroke:.14em var(--o);transform:translate(-50%,-50%) rotate(-6deg);animation:vsx .22s .1s cubic-bezier(.3,1.5,.5,1) backwards}
+#vs.tall .vsx{top:49%}#vs.tall .vsp{right:0;top:1.5%;bottom:auto;--l:min(29vh,62vw)}#vs.tall.solo .vsp{--l:min(36vh,80vw);top:12%;right:3%}
+#vs.tall .vsn.me{left:auto;right:14px;bottom:2.5%}#vs.tall .vsn.en{position:absolute;left:14px;top:18px;width:46%;z-index:2}#vs.tall .vsn.en>div{position:static;text-align:left}#vs.tall .vsn p{position:static;max-width:none;width:fit-content;margin-top:12px;padding:6px 10px;border-width:3px}#vs.tall.solo .vsn.en{width:80%}
+body:has(#vs) .hatt{visibility:hidden}
+#vs.out{opacity:0;transition:opacity .12s}
+@keyframes vsin{from{opacity:0}}@keyframes vsl{from{transform:translateX(-40vw)}}@keyframes vsr{from{transform:translateX(40vw)}}@keyframes vsx{from{transform:translate(-50%,-50%) scale(2.4) rotate(-14deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#vs,#vs *{animation:none!important}}
+.jer canvas.pt.fbp{width:120px;height:120px;flex:none}
 
 .modal{background:var(--panel);border-radius:22px;padding:20px;max-width:720px;width:100%;max-height:92vh;overflow:auto}
 .modal h2{font-size:30px;margin-bottom:6px}
@@ -2618,7 +2622,7 @@ const RELICS={
  party:{cat:'Role',name:'Balanced party',desc:'If your team has a Healer, a Tank and a Damage critter, everyone gets +10% health and attack.'}
 };
 const TYREL={coal:'Fire',pearl:'Water',seed:'Grass',geode:'Rock',rod:'Electric',frost:'Ice',prism:'Bug',whet:'Normal',kite:'Sky'};
-const relFit=k=>!TYREL[k]||!run||run.team.some(c=>TATC(c).includes(TYREL[k]));/*SWEEP2*/
+const relFit=k=>chalIs('shelf')?false:!TYREL[k]||!run||run.team.some(c=>TATC(c).includes(TYREL[k]));/*SWEEP2*/
 const rel=id=>!!(run&&run.relics&&run.relics.includes(id));
 const TY=k=>DEFS[k].type;
 const luck=()=>rel('coin')?.2:0;
@@ -3442,14 +3446,7 @@ function collectorIntro(){
  <p class="sub">In the jars: ${n.jar.map(k=>DEFS[k].name).join(', ')}.</p>${fpLine()}
  <div class="row"><button class="go" data-a="fingo">Battle</button></div>`);
 }
-function collectorSplash(go){
- const c=run.team[0],old=document.getElementById('vs');if(old)old.remove();
- const d=document.createElement('div');d.id='vs';d.className='fin';d.setAttribute('role','dialog');d.setAttribute('aria-label','You versus The Collector');
- d.innerHTML=`<div class="vsl"><canvas class="pt" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}" data-s="${c.shiny?1:0}"></canvas><b>You</b></div><div class="vsx">VS</div><div class="vsr">${CSILM('taunt')}<b>The Collector</b><small>final battle</small></div><p class="vst">"Do hold still. Glass is so hard to clean."</p><small class="vsk">Tap to start</small>`;
- document.body.appendChild(d);portraits();sfx('vs');sfx('boom');
- let done=0;const end=()=>{if(done)return;done=1;d.classList.add('out');setTimeout(()=>{d.remove();go()},180)};
- d.addEventListener('click',end);setTimeout(end,3000);
-}
+function collectorSplash(go){vsShow({name:'The Collector',sub:'final battle',port:CSILM('taunt'),q:'"Do hold still. Glass is so hard to clean."',foes:collectorNode().ks.map(k=>({k})),cls:'fin',t:1800},go)}
 function collectorStep(dt){
  const n=B.node,K=CK;
  if(!B.cph){B.cph=1;if(K.k&&K.k!==1)B.e.forEach(u=>{u.max=Math.round(u.max*K.k);u.hp=u.tr=Math.round(u.hp*K.k);u.atk*=K.k});B.cmax=B.e.reduce((s,u)=>s+u.max,0);B.banner={txt:'The Collector',t:-.5,col:'#c9a2ff'}}
@@ -3696,14 +3693,7 @@ function rexFoes(foes){
  foes.forEach((c,i)=>{const ace=i===foes.length-1;if(ace)c.boss=1;
   if((ace||a>=3)&&EVO[c.key]){const f=rnd(EVO[c.key]);c.evo=f.id;c.role=f.path;c.aug=shuffle((RA[c.role]||[]).map(x=>x.id)).filter((v,j,r)=>r.indexOf(v)===j).slice(0,c.aug.length)}});
 }
-function rexSplash(n,go){
- const k=n.ks[n.ks.length-1],c=run.team[0],old=document.getElementById('vs');if(old)old.remove();
- const d=document.createElement('div');d.id='vs';d.setAttribute('role','dialog');d.setAttribute('aria-label','You versus Tanner');
- d.innerHTML=`<div class="vsl"><canvas class="pt" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}" data-s="${c.shiny?1:0}"></canvas><b>You</b></div><div class="vsx">VS</div><div class="vsr">${TANP('taunt')||`<svg class="jimg" viewBox="0 0 100 100" role="img" aria-label="Tanner"><circle cx="50" cy="50" r="47" fill="#2a1b35" stroke="#ffd23f" stroke-width="3"/><clipPath id="rxc"><circle cx="50" cy="50" r="45"/></clipPath><g clip-path="url(#rxc)" fill="#0e0716"><circle cx="50" cy="37" r="17"/><path d="M14 100c1-27 17-40 36-40s35 13 36 40z"/><path d="M33 30c2-14 32-16 35 0l6-2-5 7H32z"/></g><text x="50" y="45" text-anchor="middle" font-size="22" font-weight="700" fill="#ffd23f">?</text></svg>`}<b>Tanner</b><small><i style="font-style:normal;background:#1a0f14;color:#ff6b6b;border-radius:6px;padding:0 5px">● LIVE</i> · your rival</small></div><p class="vst">${rnd(REXT)}</p><small class="vsk">Tap to start</small>`;
- document.body.appendChild(d);portraits();sfx('vs');sfx('boom');
- let done=0;const end=()=>{if(done)return;done=1;d.classList.add('out');setTimeout(()=>{d.remove();go()},180)};
- d.addEventListener('click',end);setTimeout(end,2600);
-}
+function rexSplash(n,go){const r=rexRad(n)||RK(LASTC);vsShow({name:'Tanner',sub:'<i style="font-style:normal;background:#1a0f14;color:#ff6b6b;border-radius:6px;padding:0 5px;-webkit-text-stroke:0">● LIVE</i> your rival',port:TANP('taunt'),q:rnd(REXT),foes:n.ks.map(k=>({k,r,s:r}))},go)}
 function rexTalk(){
  const p=B.p.filter(u=>u.alive).length,e=B.e.filter(u=>u.alive).length;
  if(B.rxp==null){B.rxp=p;B.rxe=e;B.rxt=-9;return}
@@ -3714,14 +3704,27 @@ function rexWon(n){if(n.warm)return'Tanner: "Warm-ups don\'t count. Chat knows. 
 
 const GTAUNT={jeremy:'"Rocks don\'t crack. Neither do I."',dan:'"Twelve percent. I rounded up."',emily:'"Hold still. I\'m sculpting."',austin:'"Chill, dude. This\'ll only sting a lot."',lorence:'"And the crowd goes wild! Mostly for me."',jack:'"Chat, clip this. It\'s about to get spicy."',eman:'"No pressure. It\'s only game seven."',tyler:'"Beautiful day for it! Try to keep up."',dallin:'"Seat belts on! This one gets bumpy."'};
 const GACE={jeremy:'Bouldillo, bowl them over!',dan:'Zapmew. Nine lives. Use three.',emily:'Glaciraffe, freeze them in place.',austin:'Buzzillion, my dudes. All of you. Go.',lorence:'Pengallant to the stage! Swing for the trophy!',jack:'Hearthfox! Light it UP!',eman:'Dunkaroo. Take it to the rim.',tyler:'Baeza, buddy! Harvest time!',dallin:'Gryphoon, wheels up! Dive!'};
-function vsSplash(n,go){
- const g=n.g||'jeremy',L=LEADERS[g],c=run.team[0],old=document.getElementById('vs');if(old)old.remove();
- const d=document.createElement('div');d.id='vs';d.setAttribute('role','dialog');d.setAttribute('aria-label',`You versus ${L.name}`);
- d.innerHTML=`<div class="vsl"><canvas class="pt" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}" data-s="${c.shiny?1:0}"></canvas><b>You</b></div><div class="vsx">VS</div><div class="vsr">${LIMG(g,'taunt')}<b>${L.name}</b><small>${L.title}</small></div><p class="vst">${GTAUNT[g]||L.intro}</p><small class="vsk">Tap to start</small>`;
+/*VSTEAM1 (Brady 12/30, picked "A: Team face-off"): the VS screen for gyms, Tanner and the final bosses. Both full teams line up in the area's painted arena, the leader stands behind theirs. On screen o.t ms (VSHOLD), tap or any key skips. New boss intro = one vsShow({name,sub,port,q,foes:[{k,r,s}],cls,t},go) call; foes [] = the portrait fights alone. "New hat" and "New title" notes wait until it closes. Looks only: rolls nothing.*/
+const VSHOLD=1400;
+/*where critter i of n stands: [toward the middle, up, size], in critter widths from the middle of its side; 0 = the front critter*/
+const VSPOS=[[[0,.2,1.5]],[[.5,0,1.25],[-.65,.2,1.1]],[[.8,.05,1.15],[-.1,-.02,1],[-.95,.2,.95]],[[.85,.05,1.15],[-.1,-.02,1],[.2,.85,.9],[-1,.15,.95]],[[.85,.05,1.2],[-.1,-.05,1],[.2,.85,.9],[-1.02,.1,.95],[-.7,.92,.88]],[[.9,.05,1.1],[0,-.05,.95],[.45,.85,.85],[-.95,.05,.95],[-.4,.88,.85],[-1.15,.9,.85]]];
+function vsTeam(L,me){
+ const W=innerWidth,H=innerHeight,tall=W<H*1.05,n=Math.min(6,L.length),out=[];if(!n)return'';
+ for(let i=0;i<n;i++){let x,y,s;/*x = middle, y = feet, both in px*/
+  if(tall&&!me){const g=Math.min(W/n,H*.19);s=Math.min(g*1.12,H*.17);x=W/2+(i-(n-1)/2)*Math.min(W*.96/n,s*1.15);y=H*(.487-.1*(x/W))-H*.03}
+  else{const P=VSPOS[n-1][i],u=tall?Math.min(W/2.95,H*.19):Math.min(W*.42/3.1,H*(me?.31:.26)),d=me?1:-1;s=u*P[2];
+   x=(tall?W/2:W*(me?.235:.745))+d*P[0]*u;y=H*(tall?.86:.84)-P[1]*u}
+  const c=L[i];out.push(`<span class="vsu" style="left:${Math.round(x-s/2)}px;top:${Math.round(y-s*.97)}px;width:${Math.round(s)}px;height:${Math.round(s)}px;z-index:${Math.round(y/10)};animation-delay:${i*35}ms"><canvas class="pt" data-k="${c.k}"${c.h||''} data-r="${c.r?1:0}" data-s="${c.s?1:0}"></canvas></span>`)}
+ return out.join('')}
+function vsShow(o,go){
+ const old=document.getElementById('vs');if(old)old.remove();
+ const d=document.createElement('div');d.id='vs';d.className=(innerWidth<innerHeight*1.05?'tall ':'')+(o.foes.length?'':'solo ')+(o.cls||'');d.setAttribute('role','dialog');d.setAttribute('aria-label','Your team versus '+o.name);
+ d.innerHTML=`<div class="vsh me"><i></i><div class="vsg">${vsTeam(run.team.map(c=>({k:artKey(c),h:HATA(c),r:c.rad,s:c.shiny})),1)}</div></div><div class="vsh en"><i></i><div class="vsp">${o.port||''}</div><div class="vsg">${vsTeam(o.foes,0)}</div></div><div class="vsc"></div><div class="vsn me"><b>Your team</b></div><div class="vsn en"><div><b>${o.name}</b><small>${o.sub}</small></div>${o.q?`<p>${o.q}</p>`:''}</div><div class="vsx">VS</div>`;
  document.body.appendChild(d);portraits();sfx('vs');sfx('boom');
- let done=0;const end=()=>{if(done)return;done=1;d.classList.add('out');setTimeout(()=>{d.remove();go()},180)};
- d.addEventListener('click',end);setTimeout(end,2600);
+ let done=0;const key=e=>{if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopPropagation();end()},end=()=>{if(done)return;done=1;removeEventListener('keydown',key,true);d.classList.add('out');setTimeout(()=>{d.remove();go()},120)};
+ d.addEventListener('click',end);addEventListener('keydown',key,true);setTimeout(end,o.t||VSHOLD);
 }
+function vsSplash(n,go){const g=n.g||'jeremy',L=LEADERS[g];vsShow({name:L.name,sub:L.title,port:LIMG(g,'taunt'),q:GTAUNT[g]||'',foes:gymTeam(n).map(t=>({k:gymArt(t),r:t.rad}))},go)}
 /*ACEOUT (Brady 12/22): the ace fights from the first second (B.aceU = ace on the field, not yet powered up). Phase 2 = it powers up (ACEK health + attack) when the rest of the gym team is at half total health, or after 30s. B.ace (ace held off the field) is no longer set.*/
 const ACEK=[1.3,1.75,1.75];
 function aceHold(){const u=B.e.find(u=>u.boss);if(u&&B.e.length>1){B.aceU=u;B.aceG=(B.node&&B.node.g)||'jeremy'}}
@@ -4397,7 +4400,7 @@ function sndSet(m){AU.mode=m;try{localStorage.setItem('cr_sound',AU.mode)}catch(
 function sndModal(f){
  if(!f&&document.querySelector('#ov.on')){if(document.querySelector('#ovb .setg')){closeModal();return}sndSet((AU.mode+2)%3);return}
  const L=['Off','Effects only','Music and effects'],R=(k,v)=>`<input type="range" class="vol" data-v="${k}" min="0" max="1" step=".05" value="${v}" aria-label="${k==='m'?'Music':'Effects'} volume" style="width:100%;accent-color:var(--gold);min-height:36px">`;
- modal(`<h2>Settings</h2><p class="sub" style="margin-bottom:6px">Sound</p><div class="row">${L.map((l,i)=>`<button data-a="sndm" data-m="${i}"${AU.mode===i?' class="go"':''}>${l}</button>`).join('')}</div><p class="sub" style="margin-top:12px">Music volume</p>${R('m',AU.vm)}<p class="sub">Effects volume</p>${R('s',AU.vs)}${a11HTML()}<p class="sub" style="margin:12px 0 6px">Fights</p><div class="setg"><button data-a="setspd">Fight speed: ${SET.spd||1}x</button><button data-a="setshake"${RMV?' disabled':''}>Screen shake: ${MOT?'on':'off'}</button><button data-a="setbig">Arena text: ${SET.big?'large':'normal'}</button><button data-a="sethp">Hit pause: ${SET.hp===1?'on':'off'}</button><button data-a="setbuzz">Phone buzz: ${SET.buzz?'on':'off'}</button><button data-a="setbark">Attack barks: ${SET.bark===0?'off':'on'}</button><button data-a="sethats">Hats: ${SET.hats===0?'off':'on'}</button><button data-a="setcalm">Calm effects: ${SET.calm===0?'off':'on'}</button><button data-a="setasl">Slow-mo on big moments: ${SET.slo===1?'on':'off'}</button></div><p class="sub" style="margin:12px 0 6px">Progress</p><div class="setg"><button data-a="svc">Save code: move progress to another device</button></div><p class="sub" style="margin:12px 0 6px">Credits</p>${credHTML()}<div class="row" style="margin-top:14px"><button data-a="close">Done</button></div>`);
+ modal(`<h2>Settings</h2><p class="sub" style="margin-bottom:6px">Sound</p><div class="row">${L.map((l,i)=>`<button data-a="sndm" data-m="${i}"${AU.mode===i?' class="go"':''}>${l}</button>`).join('')}</div><p class="sub" style="margin-top:12px">Music volume</p>${R('m',AU.vm)}<p class="sub">Effects volume</p>${R('s',AU.vs)}${a11HTML()}<p class="sub" style="margin:12px 0 6px">Fights</p><div class="setg"><button data-a="setspd">Fight speed: ${SET.spd||1}x</button><button data-a="setshake"${RMV?' disabled':''}>Screen shake: ${MOT?'on':'off'}</button><button data-a="setbig">Arena text: ${SET.big?'large':'normal'}</button><button data-a="sethp">Hit pause: ${SET.hp===1?'on':'off'}</button><button data-a="setbuzz">Vibration: ${SET.buzz?'on':'off'}</button><button data-a="setbark">Attack barks: ${SET.bark===0?'off':'on'}</button><button data-a="sethats">Hats: ${SET.hats===0?'off':'on'}</button><button data-a="setcalm">Calm effects: ${SET.calm===0?'off':'on'}</button><button data-a="setasl">Slow-mo on big moments: ${SET.slo===1?'on':'off'}</button></div><p class="sub" style="margin:12px 0 6px">Progress</p><div class="setg"><button data-a="svc">Save code: move progress to another device</button></div><p class="sub" style="margin:12px 0 6px">Credits</p>${credHTML()}<div class="row" style="margin-top:14px"><button data-a="close">Done</button></div>`);
 }
 document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('.vol');if(!r)return;AU[r.dataset.v==='m'?'vm':'vs']=+r.value;setVol()});
 document.addEventListener('change',e=>{const r=e.target.closest&&e.target.closest('.vol');if(r&&r.dataset.v==='s')sfx('aFire')});
@@ -4500,8 +4503,8 @@ function genMap(act){
  act=act||1;const FLOORS=ACTFL[act-1],off=act===1?0:1,base=act===2?5:9;
  const lvOf=act===1?[1,2,3,3,4,4,5]:[0,1,1,2,2,3].map(x=>x+base);
  const W8={1:[['fight',1]],2:[['fight',.5],['event',.25],['shop',.15],['rest',.1]],3:[['fight',.4],['elite',.3],['event',.2],['shop',.1]],4:[['fight',.4],['elite',.2],['event',.2],['rest',.2]],5:[['fight',.4],['shop',.25],['event',.2],['elite',.15]],6:[['rest',.6],['shop',.4]]};
- const pickType=f=>{f+=off;let r=Math.random();for(const[t,p]of W8[f]){if((r-=p)<=0)return t}return W8[f][0][0]};
- const floors=[],FIRST=shuffle(WILDN());let mkN;
+ const pickType=f=>{f+=off;let r=Math.random();for(const[t,p]of W8[f]){if((r-=p)<=0)return chalT(t,f)}return chalT(W8[f][0][0],f)};
+ /*CHAL1*/const chalT=(t,f)=>!run||!run.chal?t:chalIs('closed')&&t==='shop'?(f>5?'rest':'event'):chalIs('naps')&&t==='rest'?'event':chalIs('elite')&&t==='fight'&&!(act===1&&f<2)?'elite':t;const floors=[],FIRST=shuffle(WILDN());let mkN;
  for(let f=0;f<FLOORS;f++){
   const n=f===0?5:f===FLOORS-1?1:(Math.random()<.5?3:4),row=[];
   for(let i=0;i<n;i++){
@@ -4518,9 +4521,9 @@ function genMap(act){
  const near=(arr,x)=>arr.map((m,j)=>[Math.abs(m.x-x),j]).sort((a,b)=>a[0]-b[0]);
  const edges=floors.slice(0,-1).map((row,f)=>row.map(nd=>{const by=near(floors[f+1],nd.x),s=new Set([by[0][1]]);if(by[1]&&Math.random()<.55)s.add(by[1][1]);return[...s]}));
  for(let f=1;f<FLOORS;f++)floors[f].forEach((m,j)=>{if(!edges[f-1].some(e=>e.includes(j)))edges[f-1][near(floors[f-1],m.x)[0][1]].push(j)});
- if(!floors.flat().some(n=>n.ev==='rival')){const c=[];floors.forEach((row,f)=>{if(f>=2&&f<=4)row.forEach(n=>{if(n.t==='fight')c.push(n)})});const n=c.length?rnd(c):null;if(n){for(const k in n)if(k!=='x')delete n[k];n.t='event';n.ev='rival';n.k=rnd(WILD)}}
+ if(!floors.flat().some(n=>n.ev==='rival')){const c=[];floors.forEach((row,f)=>{if(f>=2&&f<=4)row.forEach(n=>{if(n.t==='fight'||n.t==='elite'&&chalIs('elite'))c.push(n)})});const n=c.length?rnd(c):null;if(n){for(const k in n)if(k!=='x')delete n[k];n.t='event';n.ev='rival';n.k=rnd(WILD)}}
  if(Math.random()<JACKP){const c=floors.slice(1,-1).flat().filter(n=>n.t!=='gym'&&n.t!=='catch'&&n.ev!=='rival');const n=c.length?rnd(c):null;if(n){for(const k in n)if(k!=='x')delete n[k];n.t='event';n.ev=rnd(JACKS);n.jack=1;n.k=rnd(WILD)}}
- /*NOSHOP2 + SHOPGAP (Brady 12/24, 12/28): on any path, at least SHGAP other stops between two Shops; a Shop that comes too soon is re-rolled from its floor's other stop types*/if(mkN)for(let f=0;f<FLOORS-2;f++)floors[f].forEach((a,i)=>{if(a.t!=='shop')return;let at=new Set([i]);for(let g=f+1;g<=f+SHGAP&&g<FLOORS-1;g++){const to=new Set();at.forEach(j=>edges[g-1][j].forEach(k=>to.add(k)));at=to;at.forEach(k=>{const b=floors[g][k];if(b.t!=='shop')return;let t='shop';for(let q=0;q<30&&t==='shop';q++)t=pickType(g);if(t==='shop')t='rest';const nn=mkN(g,t);for(const x in b)if(x!=='x')delete b[x];Object.assign(b,nn)})}});
+ /*NOSHOP2 + SHOPGAP (Brady 12/24, 12/28): on any path, at least SHGAP other stops between two Shops; a Shop that comes too soon is re-rolled from its floor's other stop types*/if(mkN)for(let f=0;f<FLOORS-2;f++)floors[f].forEach((a,i)=>{if(a.t!=='shop')return;let at=new Set([i]);for(let g=f+1;g<=f+SHGAP&&g<FLOORS-1;g++){const to=new Set();at.forEach(j=>edges[g-1][j].forEach(k=>to.add(k)));at=to;at.forEach(k=>{const b=floors[g][k];if(b.t!=='shop')return;let t='shop';for(let q=0;q<30&&t==='shop';q++)t=pickType(g);if(t==='shop')t=chalT('rest',0);const nn=mkN(g,t);for(const x in b)if(x!=='x')delete b[x];Object.assign(b,nn)})}});
  mvPlace(floors,act);msPlace(floors,act);return{floors,edges};
 }
 const curNode=()=>run.ga?GAN:run.map.floors[run.row][run.cur];
@@ -4626,7 +4629,7 @@ function showMap(){
 }
 
 /* ---------- battle ---------- */
-/*RANK2ELITE (Brady 12/23): Rank 2+ map elites bring one more critter (node.x1). 5 enemies use the 5-slot layout; with the extra critter each elite enemy is a little weaker (R2EM by act, sim-tuned)*/const R2EM=[.8,.85,.88];let R2EK=1,ENE5=0;const PP=[[235,0],[165,-14],[106,8],[54,-6]],PP5=[[250,0],[201,-14],[153,8],[105,-6],[58,4]];const TMAX=()=>5-(run&&run.day?1:0);/*TEAM5; A1CAP5 (Brady 12/25): 5 slots from the start, was 4 in act 1. Sim: no win-rate change*/
+/*RANK2ELITE (Brady 12/23): Rank 2+ map elites bring one more critter (node.x1). 5 enemies use the 5-slot layout; with the extra critter each elite enemy is a little weaker (R2EM by act, sim-tuned)*/const R2EM=[.8,.85,.88];let R2EK=1,ENE5=0;const PP=[[235,0],[165,-14],[106,8],[54,-6]],PP5=[[250,0],[201,-14],[153,8],[105,-6],[58,4]];function chalIs(k){return!!(run&&run.chal===k)}/*CHAL1*/const TMAX=()=>(chalIs('pocket')?3:5)-(run&&run.day?1:0);/*TEAM5; A1CAP5 (Brady 12/25): 5 slots from the start, was 4 in act 1. Sim: no win-rate change*/
 const ev0=c=>!!evoOf(c);
 function unitOf(c,side,i,elite){
  if(side==='e'&&R8ON&&c&&!c.rad){c.rad=1;c.shiny=1;c.r8=1}
@@ -4930,7 +4933,7 @@ function dmg(t,amt,src,kind,nm){
  const tb=kind==='thorn'&&t.side==='p';if(tb){if(!(B.time-(t.thW==null?-9:t.thW)<1)){t.thW=B.time;t.thS=0}amt=Math.min(amt,t.max*BUR.thorn-t.thS);if(amt<=0)return;t.thS+=amt}
  const gd=t.side==='p'&&src&&src.side==='e'&&kind!=='dot'&&kind!=='thorn'&&!(run&&run.o27)?grdCut(t,amt):0;amt-=gd;
  {const cr=Math.min(amt,t.hp+t.shield);if(t.side==='p'&&t.c&&src&&src.side==='e'&&am0-gd>amt)t.as=(t.as||0)+am0-gd-amt;if(src){src.dd+=cr;if(src.side==='p'&&src.c&&t.side==='e')asD(src,cr);const kk=!kind||kind==='atk'?'h':kind==='dot'?(DKC==='#ff7a2a'?'f':DKC==='#c48bff'?'p':DKC==='#e04848'?'b':'o'):kind==='link'?'h':'a',dk=src.dk||(src.dk={});dk[kk]=(dk[kk]||0)+cr}t.tk+=cr;if(src&&src.side==='p'&&src.c&&run&&cr>(run.st?run.st.big.v:0))RST().big={v:cr,n:NM(src.c),k:artKey(src.c),r:src.c.rad?1:0,s:src.c.shiny?1:0,w:rcW(B.node)}}
- if(kind!=='dot'&&!tb&&B.time>sdAt())amt*=1+(B.time-sdAt())*(B.sdT!=null?STL.r:.05);rcHit(t,amt,src,kind,nm);/*RECAP1*/
+ if(t.side==='p'&&B.time>HURK.t&&kind!=='dot'&&!tb&&chalIs('hurry'))amt*=1+(B.time-HURK.t)*HURK.r;if(kind!=='dot'&&!tb&&B.time>sdAt())amt*=1+(B.time-sdAt())*(B.sdT!=null?STL.r:.05);rcHit(t,amt,src,kind,nm);/*RECAP1*/
  if(t.shield>0){const a=Math.min(t.shield,amt);t.shield-=a;amt-=a;if(t.shield<=0)QX.sbreak(t,src);if(amt<=0&&a>0&&kind!=='dot')sfx('block');if(t.shield<=0&&!t.bq&&has(t,'boulder')&&src&&src.alive&&src!==t){t.bq=1;src.stun=Math.max(src.stun||0,1.5);ipop(t,'boulder','Rockslide! Stun')}}
  if(t.fx&&t.fx.rod&&amt>0)t.rodS=(t.rodS||0)+amt*(t.side==='p'?L8K.rod:.5);
  /*LVR1*/if(t.c&&amt>0&&kind!=='dot'&&kind!=='link'){if(has(t,'payback'))t.pbk=Math.min(t.max*.5,(t.pbk||0)+amt*.2*MK(t,'payback'));if(kind!=='thorn'&&src&&src.alive&&src!==t&&TR(t,'spite'))dmg(src,amt*1.4,t,'thorn','Spite')}t.hp-=amt;if(t.hp<=0&&!t.ubk&&TR(t,'unbreak')){t.ubk=1;t.hp=1;t.shield=(t.shield||0)+t.max;foesOf(t).forEach(x=>{if(x.alive)x.stun=Math.max(x.stun||0,1.5)});pop(t,'Unbreakable!','#ffd23f')}if(t.fru>0&&t.key==='baeza'&&t.side==='e'&&t.hp>0&&kind!=='dot'&&kind!=='link'&&amt>=t.max*BAK.sh)baezaShake(t);NX.hit(t,amt,src,kind);QX.hit(t,amt,src,kind);if(kind==='atk'&&src&&src!==t){if(src.fp)fpHit(src,t,amt);if(src.alive&&has(t,'bramble')&&amt>0)dmg(src,amt*IT_(t).bram,t,'thorn','Bramble coat');if(has(src,'wound')){if(!(t.gw>0))ipop(t,'wound','Wounded');t.gw=4}if(has(src,'sting')&&t.dots.filter(d=>d.st===src).length<3)t.dots.push({dps:amt*IT_(src).sting,t:3,col:'#c48bff',src,st:src})}
@@ -5650,7 +5653,7 @@ function postWin(){
   askJoin({k:n.ks[0],lv:n.lv,rad:!!(n.rad||n.sh),sh:n.sh?1:0},next);
   return;
  }
- if(n.t==='elite'){catchChoice(n.lv,()=>{stg('erelic');relicChoice('Elite reward: choose a relic',()=>{stg('eitem');itemChoice('Elite reward: choose an item',next)})});return}
+ if(n.t==='elite'&&chalIs('elite')){catchChoice(n.lv,next);return}/*CHAL1*/if(n.t==='elite'){catchChoice(n.lv,()=>{stg('erelic');relicChoice('Elite reward: choose a relic',()=>{stg('eitem');itemChoice('Elite reward: choose an item',next)})});return}
  next();
 }
 const TRAIT={pebblit:'Tough little beetle that curls up and hardens.',grubbloom:'Caterpillar with a flower that heals, poisons, or draws fire.',quillip:'Fast porcupine that fires volleys of quills.',voltoad:'Toad with glowing antennae. Lightning jumps between enemies.',frostkit:'Fox kit with a frosty tail that slows everything down.',glimmoth:'Moth whose shimmering wings heal friends and dazzle foes.',shellsnap:'Snapping turtle. Slow, sturdy, and its bite crits.',blubber:'A very round duck that gets bigger every level. Body slams, jiggles, or shares his snacks.'};
@@ -5775,6 +5778,7 @@ function levelFlow(done){
  const seen=new Set(),batch=[];LQ=LQ.filter(c=>{if(seen.has(c))return true;seen.add(c);batch.push(c);return false});
  const pull=lvPull(batch);if(!pull.length){levelFlow(done);return}
  run._lv={rows:rsd('lv',()=>pull.map(c=>({c,first:!c.role&&!!IDS[c.key]&&!EVO[c.key],ev:evoNext(c),o:offersFor(c)}))),done,sel:pull.map(()=>null)};
+ if(chalIs('hands')){const L=run._lv;L.sel=rsd('hands',()=>L.rows.map(r=>Math.floor(Math.random()*r.o.length)));L.rows.forEach((r,i)=>{const a=r.o[L.sel[i]];if(a&&!a.evo)lvSay(r.c,a.name,a.mas?masDesc(r.c,a.mas):a.desc)});applyLv();return}/*CHAL1*/
  renderLv();
 }
 function renderLv(){
@@ -5801,7 +5805,7 @@ function applyLv(){
 }
 function advance(){if(msDay())return;closeModal();run.pend=null;run.path.push([run.row,run.cur]);run.row++;mvSkip();run.sel=null;showMap()}
 function gymWin(n,rc){const g=n.g||'jeremy',L=LEADERS[g];
- modal(`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div><p class="sub">${bico(g,'big')}<b>${L.badge} earned (${run.badges.length} of 3).</b> Your team levels up and fully heals. Pick a badge relic, then head into act ${(run.act||1)+1}. If two of your critters can fuse, a Fusion Altar waits behind the gym first.</p>${rc}<div class="row"><button class="go" data-a="actgo">Continue</button></div>`)}
+ modal(`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div><p class="sub">${bico(g,'big')}<b>${L.badge} earned (${run.badges.length} of 3).</b> Your team levels up and fully heals. ${chalIs('shelf')?'Pick a prize item':'Pick a badge relic'}, then head into act ${(run.act||1)+1}. If two of your critters can fuse, a Fusion Altar waits behind the gym first.</p>${rc}<div class="row"><button class="go" data-a="actgo">Continue</button></div>`)}
 function nextAct(){closeModal();run.team.forEach(c=>c.hpf=1);levelFlow(()=>actRewards('brelic'))}
 function actRewards(p){const fin=()=>{run.pend=null;
  rtBank();run.act=(run.act||1)+1;run.row=0;run.path=[];run.cur=null;run.shop=null;run.map=run.daily?seeded('daily|'+run.daily+'|m'+run.act,()=>genMap(run.act)):genMap(run.act);showMap();
@@ -5892,7 +5896,7 @@ function nodePrev(j){const n=run.map.floors[run.row]&&run.map.floors[run.row][j]
  if(n.t==='catch'){const k=n.ks[0],ev=(EVO[k]||[]).map(f=>`${RIC[f.role]||''} ${f.name} (${f.role})`).join(', ');
   h=`<h2>${n.rad?`<svg class="rdh" viewBox="-26 -26 52 52" aria-hidden="true">${radMk(18)}</svg>`:''}Catch ${n.rad?'Radiant ':''}${DEFS[k].name}</h2><p class="sub">Beat it in a fight and it can join your team.</p><div class="cpicks">${monCard(k,n.lv,'',n.rad)}</div>${evoList(k)}${fpLine()}`;go='Fight'}
  else if(n.t==='fight'||n.t==='elite'){
-  h=`<h2>${r6?(n.t==='elite'?'Radiant elite fight':'Radiant wild fight'):n.t==='elite'?'Elite fight':'Wild fight'}</h2><p class="sub">${n.t==='elite'?'Tougher enemies. Win for double XP, a catch pick, a relic and an item.':((run.act||1)>=2?'Win for XP, an item part, and one pick: berries, or recruit one of these critters.':'Win for XP, berries and an item part.')}</p>${r6?'<p class="sub"><b>'+(r8?'The Last Crawl':'Rank 6')+':</b> every enemy here is Radiant, with 15% more health and attack.</p>':''}${msTrPv(n)}${n.wx?`<p class="sub"><b>${WX[n.wx].name}:</b> ${WX[n.wx].desc}</p>`:''}<div class="cpicks">${n.ks.map(foe).join('')}</div>${rtP(j)}${my}${fpLine()}`;go='Fight'}
+  h=`<h2>${r6?(n.t==='elite'?'Radiant elite fight':'Radiant wild fight'):n.t==='elite'?'Elite fight':'Wild fight'}</h2><p class="sub">${n.t==='elite'?'Tougher enemies. Win for double XP'+(chalIs('elite')?' and a catch pick.':', a catch pick, a relic and an item.'):((run.act||1)>=2?'Win for XP, an item part, and one pick: berries, or recruit one of these critters.':'Win for XP, berries and an item part.')}</p>${r6?'<p class="sub"><b>'+(r8?'The Last Crawl':'Rank 6')+':</b> every enemy here is Radiant, with 15% more health and attack.</p>':''}${msTrPv(n)}${n.wx?`<p class="sub"><b>${WX[n.wx].name}:</b> ${WX[n.wx].desc}</p>`:''}<div class="cpicks">${n.ks.map(foe).join('')}</div>${rtP(j)}${my}${fpLine()}`;go='Fight'}
  else if(n.t==='shop'){h=`<h2>Shop</h2><p class="sub">Spend berries on item parts, full items, critters and relics. You can also sell items from your bag. You have ${run.berries} berries.</p>${rtP(j)}`;go='Enter'}
  else if(n.t==='rest'){h=`<h2>Rest</h2><p class="sub">Fully heals your team. Then pick one: Sleep for +${Math.round(RSK.h*100)}% health and +${Math.round(RSK.a*100)}% attack for the rest of the run, Train so every critter gains a level, or Forage for a finished item, ${RSK.p} item parts and ${MSK.forB} berries.</p>`;go='Rest'}
  else{const known=n.sp||n.jack||n.ev==='evo'||n.ev==='altar'||rel('journal');h=`<h2>${known?nodeText(n):'Unknown stop'}</h2><p class="sub">${/*NEWP1*/n.sp&&GL['n_'+n.sp]?GL['n_'+n.sp][1]:n.jack?'A lucky find. No fight here.':known?'An event. You get a choice when you arrive.':'An event. You will not know what it is until you get there. Events are choices, and some are risky.'}</p>`}
@@ -5907,7 +5911,7 @@ function enter(j){
  wipe(()=>startBattle(n));
 }
 function give(i){
- const comp=run.inv[run.sel],c=run.team[i];if(!comp||!c)return;
+ const comp=run.inv[run.sel],c=run.team[i];if(!comp||!c||chalIs('bare'))return;
  const ci=ITEM[comp]?-1:c.items.findIndex(x=>COMP[x]);
  if(ITEM[comp]&&c.items.length>=3)return;
  if(ci>=0)c.items[ci]=combine(c.items[ci],comp);else if(c.items.length<3)c.items.push(comp);else return;
@@ -5915,7 +5919,7 @@ function give(i){
 }
 /* ---------- drag items from the bag onto critters (mouse + touch); tap + Give still works ---------- */
 const DRG={k:null};
-const canTake=(c,it)=>!!(c&&it&&(ITEM[it]?c.items.length<3:(c.items.some(x=>COMP[x])||c.items.length<3)));
+const canTake=(c,it)=>!!(!chalIs('bare')&&c&&it&&(ITEM[it]?c.items.length<3:(c.items.some(x=>COMP[x])||c.items.length<3)));
 function dragCap(c,it){if(!canTake(c,it))return 'Full';if(ITEM[it])return 'Equip';const ci=c.items.findIndex(x=>COMP[x]);return ci>=0?'Makes '+ITEM[combine(c.items[ci],it)].name:'Hold'}
 function dragHit(){if(TDR.on){tdHit();return}const el=document.elementFromPoint(DRG.cx,DRG.cy),m=el&&el.closest('.mon[data-ti]');
  if(m!==DRG.over){if(DRG.over)DRG.over.classList.remove('dhov');DRG.over=m;if(m)m.classList.add('dhov')}
@@ -6956,7 +6960,7 @@ const XH=k=>{const M=HM();return XMAS()&&!(M.xh&&M.xh[k])?'santa':M.hat[k]};
 const hatName=id=>{if(id==='santa')return'Santa hat';const a=HACH.find(x=>x.id===id);return a?a.h:''};
 let HATQ=[];
 function hatCheck(){const M=HM();let n=0;for(const a of HACH){if(M.hats[a.id]||!HATART[a.id])continue;let ok=0;try{if(a.p){const v=a.p();ok=v[0]>=v[1]}else ok=a.ok()}catch(e){}if(ok){M.hats[a.id]=1;n++;HATQ.push(a)}}if(n){M.hnew=(M.hnew||0)+n;saveMeta();hatToast()}return n}
-function hatToast(){if(!HATQ.length||hatToast.on)return;if(TCUR){/*DBG1227: wait until the tutorial tip is closed, both sit at the top*/clearTimeout(hatToast.w);hatToast.w=setTimeout(hatToast,700);return}const L=HATQ.splice(0,HATQ.length),a=L[0];hatToast.on=1;try{const d=document.createElement('div');d.className='hatt';d.setAttribute('role','status');d.innerHTML=`<img src="${HATART[a.id]||''}" alt=""><div><b>Achievement unlocked</b><span>${L.length>1?`${a.n} and ${L.length-1} more. New hats!`:`${a.n}. New hat: ${a.h}`}</span><span style="display:block;font-size:13px;opacity:.85">Tap a critter, then Hat, to put it on.</span></div>`;document.body.appendChild(d);try{sfx('relic')}catch(e){}setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>{d.remove();hatToast.on=0;hatToast()},4800)}catch(e){hatToast.on=0}}
+function hatToast(){if(!HATQ.length||hatToast.on)return;if(TCUR||document.getElementById('vs')){/*DBG1227: wait until the tutorial tip is closed, both sit at the top*/clearTimeout(hatToast.w);hatToast.w=setTimeout(hatToast,700);return}const L=HATQ.splice(0,HATQ.length),a=L[0];hatToast.on=1;try{const d=document.createElement('div');d.className='hatt';d.setAttribute('role','status');d.innerHTML=`<img src="${HATART[a.id]||''}" alt=""><div><b>Achievement unlocked</b><span>${L.length>1?`${a.n} and ${L.length-1} more. New hats!`:`${a.n}. New hat: ${a.h}`}</span><span style="display:block;font-size:13px;opacity:.85">Tap a critter, then Hat, to put it on.</span></div>`;document.body.appendChild(d);try{sfx('relic')}catch(e){}setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>{d.remove();hatToast.on=0;hatToast()},4800)}catch(e){hatToast.on=0}}
 function HATF(k){try{HM().hc[k]=1;saveMeta();hatCheck()}catch(e){}}
 function hatDucks(){if(!run)return;const d=HM().hc.dk;(run.team||[]).forEach(c=>{if(c.key!=='blubber'&&MKEY(c.key)==='blubber')d[c.key]=1})}
 {const f0=metaFight;metaFight=function(b,n,won){f0(b,n,won);try{const c=HM().hc;if(won){c.fw=1;if(n&&n.t==='gym'){const k=n.g||'jeremy';c.g[k]=(c.g[k]||0)+1}if(n&&n.legend)c.leg=1;if(b.ot&&b.p.filter(u=>u.alive).length===1)c.ot=1}hatDucks();saveMeta();hatCheck()}catch(e){}}}
@@ -7157,11 +7161,11 @@ document.addEventListener('click',e=>{
  if(hatClick(a,b))return;if(a==='snd'){sfx('tick');sndModal();return}if(a==='sndm'){sndSet(+b.dataset.m);sndModal(1);return}
  sfx(a==='buy'||a==='sellok'?'coin':a==='relic'?'relic':a==='catch'?'catch':uiSnd(b,a));if(b.classList.contains('go'))buzz(8);
  if(a==='start'){const k=b.dataset.k||'cindermole',DY=b.dataset.daily?DAYK():0,L=DY?0:mLv(k)/*DAILY2: no mastery perks on the daily*/,rank=DY?0:Math.min(META.selRank||0,META.maxRank),c0=mk(k,1);if(META.rad[k]&&L>=3){c0.rad=1;c0.shiny=1}else if((!DY&&BKSH[k]===2)||(DY?seeded('daily|'+DY+'|rad',()=>Math.random()):BKRS?seeded('bkr|'+BKRS+'|'+k,()=>Math.random()):Math.random())<RADP){c0.rad=1;setTimeout(()=>{if(run&&run.team[0]===c0&&!BKSH[k]){BKSH[k]=1;shinyGot(c0)}},700)}
-  const go=()=>{run={team:[c0],berries:L>=4?15:0,buff:false,row:0,act:1,rank,gyms:rank>=1/*GYMANY: any leader first after Normal (Brady 12/23)*/?shuffle([...GYMPOOL]).slice(0,3):['jeremy',...shuffle(GYMPOOL.filter(k=>k!=='jeremy')).slice(0,2)],badges:[],map:null,path:[],relics:[],inv:L>=2?[rnd(Object.keys(COMP))]:[],sel:null,scr:'map'};run.map=genMap(1)};if(DY){seeded('daily|'+DY,go);run.daily=DY;run.rs=seeded('daily|'+DY+'|rs',()=>((Math.random()*2147483646)|0)+1);d2start();closeModal()}else if(BKRS){seeded('bk|'+BKRS+'|'+k,go);run.rs=BKRS}else go();LQ=[];UQ=[];metaTeam();run.pend='srelic';relicChoice('Choose a starting relic',()=>{run.pend=null;showMap()});saveRun()}
+  const go=()=>{run={...(PCH&&!DY?{chal:PCH}:{}),team:[c0],berries:L>=4?15:0,buff:false,row:0,act:1,rank,gyms:rank>=1/*GYMANY: any leader first after Normal (Brady 12/23)*/?shuffle([...GYMPOOL]).slice(0,3):['jeremy',...shuffle(GYMPOOL.filter(k=>k!=='jeremy')).slice(0,2)],badges:[],map:null,path:[],relics:[],inv:L>=2?[rnd(Object.keys(COMP))]:[],sel:null,scr:'map'};run.map=genMap(1)};if(DY){seeded('daily|'+DY,go);run.daily=DY;run.rs=seeded('daily|'+DY+'|rs',()=>((Math.random()*2147483646)|0)+1);d2start();closeModal()}else if(BKRS&&!PCH){seeded('bk|'+BKRS+'|'+k,go);run.rs=BKRS}else go();LQ=[];UQ=[];metaTeam();run.pend='srelic';relicChoice('Choose a starting relic',()=>{run.pend=null;showMap()});saveRun()}
  else if(a==='mcry'){const k=b.dataset.k;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');const mq=b.dataset.q;try{if(mq){const[qa,qb]=mq.split('|');cry(qa,{fu:{b:qb}})}else cry(k)}catch(x){}const h=document.createElement('i');h.className='hb';h.textContent=mq?'?':['♥','✦','♪','!'][Math.floor(Math.random()*4)];b.appendChild(h);setTimeout(()=>h.remove(),800)}
  else if(a==='menu'||a==='title'){closeModal();title()}
  else if(a==='endlgo')endlStart();else if(a==='endlf')endlFight();else if(a==='endlc'){closeModal();levelFlow(()=>{closeModal();showMap();scrollTo(0,0)})}else if(a==='endlr')endlPick(+b.dataset.i);else if(a==='endlq')modal(`<h2>End your Endless run?</h2><p class="sub">You have won ${run.endl.d} Endless fight${run.endl.d===1?'':'s'}. Ending here keeps that score, and the run is over.</p><div class="row"><button class="go" data-a="endlqn">Keep playing</button><button data-a="endlqy">End run</button></div>`);else if(a==='endlqn'){closeModal();showMap()}else if(a==='endlqy'){closeModal();endlOver(null)}
- else if(a==='again'){closeModal();run=null;chips();playSong('title');playView();scrollTo(0,0)}
+ else if(a==='again'){closeModal();PCH=run&&run.chal||'';run=null;chips();playSong('title');playView();scrollTo(0,0)}
  else if(a==='play'){if(SAVED)modal(`<h2>Start a new run?</h2><p class="sub">Your saved run will be replaced.</p><div class="row"><button data-a="close">Keep my run</button><button class="go" data-a="play2">New run</button></div>`);else playView()}
  else if(a==='play2'){closeModal();playView()}
  else if(a==='cont'){if(!MSTC){MSTC=MSTP;if(MSTC)b.style.opacity=.6;mstWait(()=>{MSTC=0;try{restoreRun(JSON.parse(SAVED.v))}catch(x){SAVED=null;title()}})}}
@@ -7260,6 +7264,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-29',[
+'You can now play with a controller. Plug one in and press any button: the arrows or left stick move, A selects, B goes back, X explains the words on a card, and the bar at the bottom always shows what each button does. Xbox, PlayStation and Nintendo controllers all work, and the full list is in Settings.',
+'The PC app can now be closed from the main menu.',
+'New VS screen for gyms, Tanner and the final bosses. Your whole team now faces off against theirs, with the leader standing behind it. It is also about a second shorter, and a tap or any key skips it.',
+'Challenge runs. After your first win, the starter screen has 10 special runs, each with one harsh rule: no Healers, a team of 3, no relics, only Elite fights and more. A win earns a star, and a win on Rank 5 or higher earns two. There are 3 new titles for them.','Seven new hats for endgame goals: a Musketeer hat, a disco ball, a legion helmet, a bird nest, a nightcap, a pirate hat and a sleeping baby dragon. Rewards shows how to earn each one.',
 'Lost a run? The Game over page now tells you why. It replays your last fight with one change at a time and shows what would have won it. The lesson also greets you at the start of your next run, and fight previews point out a clear problem in your lineup.',
 'Bug fixes: if the page reloads while a critter is evolving after a fight, you now still get to see the evolution. The Helped numbers in Last fight stats sit in their own column again.',
 'New endgame goals. Every critter can now earn four crowns: Bronze for winning a run, Silver on Rank 3, Gold on Rank 6 and Radiant on The Last Crawl. See them all on the new Crowns tab in the Collection. There are also 10 new titles for crowns, final bosses, win streaks and long Endless runs.',
@@ -7715,12 +7723,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  modal(`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div><p class="sub">${bset(run.badges)}<b>${L.badge} earned. That is all three.</b> Your team fully heals. ${F.gate}</p>${rc||''}<div class="row"><button class="go" data-a="finintro">${F.go}</button></div>`)}}
 {const f=collectorIntro;collectorIntro=function(){const F=FINB[finBoss()];if(!F)return f();const n=collectorNode();run.scr='map';FPV=()=>collectorIntro();
  $('#view').innerHTML=`<h2 class="sec">${F.place}</h2>`;modal(`${F.intro(n)}${fpLine()}<div class="row"><button class="go" data-a="fingo">Battle</button></div>`)}}
-{const f=collectorSplash;collectorSplash=function(go){const b=finBoss(),F=FINB[b];if(!F)return f(go);
- const c=run.team[0],old=document.getElementById('vs');if(old)old.remove();
- const d=document.createElement('div');d.id='vs';d.className='fin fb-'+b;d.setAttribute('role','dialog');d.setAttribute('aria-label','You versus '+F.name);
- d.innerHTML=`<div class="vsl"><canvas class="pt" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}" data-s="${c.shiny?1:0}"></canvas><b>You</b></div><div class="vsx">VS</div><div class="vsr">${FBPORT(b,'taunt')}<b>${F.name}</b><small>final battle</small></div><p class="vst">${F.vs}</p><small class="vsk">Tap to start</small>`;
- document.body.appendChild(d);portraits();sfx('vs');sfx('boom');
- let done=0;const end=()=>{if(done)return;done=1;d.classList.add('out');setTimeout(()=>{d.remove();go()},180)};d.addEventListener('click',end);setTimeout(end,3000)}}
+{const f=collectorSplash;collectorSplash=function(go){const b=finBoss(),F=FINB[b];if(!F)return f(go);vsShow({name:F.name,sub:'final battle',port:FBPORT(b,'taunt'),q:F.vs,foes:collectorNode().ks.map(k=>({k})),cls:'fin fb-'+b,t:1800},go)}}
 {const f=collectorHead;collectorHead=function(){const F=FINB[run&&run.boss];return F?F.head():f()}}
 {const f=resumeFight;resumeFight=function(){const n=run&&run.fight,F=n&&n.fin&&FINB[n.fb];if(!F)return f();const s=run.fs;RZ=1;try{startBattle(n)}finally{RZ=0}if(!s||!B||!B.p)return;run.fs=s;
  if(s.p.length===B.p.length)finAp(s.p,B.p);B.time=s.t;F.resume(s);B.banner={txt:'Fight resumed',t:0,col:'#bfe6ff'};try{stripUpd()}catch(e){}}}
@@ -7848,7 +7851,7 @@ const TTL=[
 const ttlN=()=>{const a=TTL.find(x=>x.id===META.ttl);return a&&META.tt&&META.tt[a.id]?a.n:''};
 const gOf=(p,u)=>`${Math.min(p[0],p[1])}${u||''} of ${p[1]}${u||''}`;
 function ttlCheck(){const T=META.tt=META.tt||{},L=[];for(const a of TTL){if(T[a.id])continue;let ok=0;try{if(a.p){const v=a.p();ok=v[0]>=v[1]}else ok=a.ok()}catch(e){}if(ok){T[a.id]=1;L.push(a)}}
- if(L.length){META.hnew=(META.hnew||0)+L.length;saveMeta();const go=()=>{if(hatToast.on){setTimeout(go,900);return}hatToast.on=1;const d=document.createElement('div');d.className='hatt';d.setAttribute('role','status');d.innerHTML=`<em class="tte">🏷️</em><div><b>New title</b><span>${L[0].n}${L.length>1?` and ${L.length-1} more`:''}</span><span style="display:block;font-size:13px;opacity:.85">Wear it from Rewards on the main menu.</span></div>`;document.body.appendChild(d);try{sfx('relic')}catch(e){}setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>{d.remove();hatToast.on=0;hatToast()},4800)};setTimeout(go,60)}return L.length}
+ if(L.length){META.hnew=(META.hnew||0)+L.length;saveMeta();const go=()=>{if(hatToast.on||document.getElementById('vs')){setTimeout(go,900);return}hatToast.on=1;const d=document.createElement('div');d.className='hatt';d.setAttribute('role','status');d.innerHTML=`<em class="tte">🏷️</em><div><b>New title</b><span>${L[0].n}${L.length>1?` and ${L.length-1} more`:''}</span><span style="display:block;font-size:13px;opacity:.85">Wear it from Rewards on the main menu.</span></div>`;document.body.appendChild(d);try{sfx('relic')}catch(e){}setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>{d.remove();hatToast.on=0;hatToast()},4800)};setTimeout(go,60)}return L.length}
 {const f0=hatCheck;hatCheck=function(){const n=f0();try{ttlCheck()}catch(e){}return n}}
 {const f0=endRun;endRun=function(won){const d=run&&!run.ended&&run.daily;if(d)try{dstk();dstkDay(d,won)}catch(e){}const r=f0(won);if(!d)return r;let h='';try{saveMeta();const N=dstkNow();if(N.n)h=`<div class="dly dskl"><b>🔥 Daily streak: ${dN(N.n)}</b></div>`}catch(e){}return h+r}}
 {const f0=dailyView;dailyView=function(){const r=f0();try{const e=document.querySelector('#ovb .cpicks');if(e)e.insertAdjacentHTML('afterend',dstkBox())}catch(e){}return r}}
@@ -8815,7 +8818,7 @@ body.mzu :is(#view .title:not(.menu),.modal) :is(.hrs,.hpg) button{padding:0}bod
 body.mzu #glo .glb{max-width:760px;border:24px solid transparent;border-image:var(--brd);border-radius:0;background:none;padding:0 8px 8px}body.mzu #glo .glh{background:var(--sb);top:-14px;border-bottom:3px solid var(--sbo);box-shadow:0 3px 0 var(--edge)}body.mzu #glo h2{color:var(--gold);font-weight:700;font-size:clamp(25px,3.4vw,33px);-webkit-text-stroke:7px var(--sbo);paint-order:stroke fill;text-shadow:0 4px 0 var(--sbo)}body.mzu #glo .glh button{border:10px solid transparent;border-image:${go};border-radius:0;background:none;color:#3a1d18;padding:1px 9px;font-weight:600}
 @media(max-width:480px){body.mzu .dtabs:has(.shtog){display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:760px){body.mzu #glo .glb{border-width:18px;padding:0 2px 6px}body.mzpg #app{padding:8px 6px 24px}body.mzpg #view>.title{border-width:18px;border-image:var(--brd);padding:2px 0 6px}body.mzu .modal{border-width:18px;padding:2px 4px 8px;max-height:92dvh}body.mzu .modal::before{display:none}body.mzu .modal{filter:none}body.txl .mz.sm .mb{height:70px}body.mzu .modal>.row:last-child{margin:12px -4px -8px;padding:10px 4px 8px;bottom:-8px}.mzhd{gap:11px;margin-bottom:10px;padding-bottom:10px}.mzip{width:40px;height:40px}.mzip .pxi{width:28px;height:28px}}`;document.head.appendChild(s);css6();try{a11Apply()}catch(e){}}
-const HI={Collection:'coll',Rewards:'achv',Achievements:'achv','Run history':'hist',Unlocks:'unl','Pick your starter':'play','Patch notes':'pnotes','How to play':'howto','Save code':'svc','Load this progress?':'svc',Settings:'snd','Daily run':'daily','Endless mode':'endli','Menu look':'look'};
+const HI={Collection:'coll',Rewards:'achv',Achievements:'achv','Run history':'hist',Unlocks:'unl','Pick your starter':'play','Patch notes':'pnotes','How to play':'howto','Save code':'svc','Load this progress?':'svc',Settings:'snd','Daily run':'daily','Endless mode':'endli','Menu look':'look','Challenge runs':'achv'};
 const plate=i=>`<span class="mzip" style="--pl:${PLT[i]}">${ico(i,'#1c1420')}</span>`;
 /*scenery of the current look, one still picture*/
 const BK={k:''};function back(){let d=document.getElementById('mzbk');if(!d){d=document.createElement('div');d.id='mzbk';document.body.prepend(d)}const o=lkLive(),W=innerWidth,Hh=innerHeight,k=Math.max(2,Math.round(Hh/330)),w=Math.ceil(W/k),h=Math.ceil(Hh/k),key=[o.id,w,h].join();if(BK.k===key&&d.firstChild)return;BK.k=key;d.textContent='';const c=document.createElement('canvas');c.width=w;c.height=h;if(o.area){if(!still5(c,o.id,w,h)){areaCv(c,o.id,w,h,(h*.82)|0,7);BK.k=''}}else{const p={...lay({id:o.id,pc:W>=1100},{t:0,b:Hh*.8,r:0,x:Hh},W,Hh).p,ground:.72};const g=c.getContext('2d');for(const x of PX.make(w,h,p))g.drawImage(x.c,x.x,0)}d.append(c)}
@@ -8899,10 +8902,6 @@ ${S} .joinfx{border:10px solid transparent;border-image:${win};background:none;b
 ${S} .mtabs{gap:4px}${S} .mtabs button{border-radius:0!important;background:var(--sbo);box-shadow:inset 0 0 0 3px var(--edge)}${S} .mtabs button.on{background:var(--edge);box-shadow:inset 0 0 0 3px var(--gold)}
 ${S} .bs{background:var(--sbo)}
 ${S} .arena{background:var(--sbo) padding-box}${S} .modal{overflow-x:hidden}@media(min-width:761px){${S} .modal>.row:last-child{margin:14px -10px -10px;padding:12px 10px 10px;bottom:-10px}}${S} #view :is(.lead,.endlp>.sub,.bctl p){text-shadow:0 1px 3px rgba(0,0,0,.8)}${S} .modal .bagbar{margin:8px 0!important}body.txl #pk .pkcs{grid-template-columns:1fr}
-${S} #vs{background:linear-gradient(105deg,rgba(24,74,170,.66) 0 48.6%,var(--sbo) 48.6% 51.4%,rgba(178,28,46,.66) 51.4%),var(--scn5,none) 50% 40%/cover,#1d1226;image-rendering:pixelated}
-${S} #vs.fin{background:linear-gradient(105deg,rgba(24,74,170,.66) 0 48.6%,#0d0714 48.6% 51.4%,rgba(70,30,130,.5) 51.4%),var(--vs5v,none) 50% 40%/cover,#1d1226}${S} #vs.fb-brood{background:linear-gradient(105deg,rgba(24,74,170,.66) 0 48.6%,#1a0f0c 48.6% 51.4%,rgba(150,84,30,.45) 51.4%),var(--vs5b,none) 50% 40%/cover,#1d1226}${S} #vs.fb-prima{background:linear-gradient(105deg,rgba(24,74,170,.66) 0 48.6%,#061018 48.6% 51.4%,rgba(20,110,140,.45) 51.4%),var(--vs5w,none) 50% 40%/cover,#1d1226}
-${S} #vs :is(.vsl canvas,.vsr canvas,.jimg){border:16px solid transparent;border-image:var(--brd);background:var(--sb) padding-box;border-radius:0;box-sizing:content-box;width:min(28vw,200px);height:min(28vw,200px)}
-${S} #vs b{-webkit-text-stroke:7px var(--sbo);paint-order:stroke fill;text-shadow:0 4px 0 var(--sbo)}${S} #vs .vsr small{font-size:16px;font-weight:600;text-shadow:0 2px 0 #000,0 0 4px #000}${S} #vs .vsx{-webkit-text-stroke:12px var(--sbo);paint-order:stroke fill}${S} #vs .vst{border:10px solid transparent;border-image:var(--crd);background:none;border-radius:0;padding:4px 12px}${S} #vs .vsk{text-shadow:0 1px 3px #000;opacity:1}
 @media(max-width:760px){${S} #pk .pkb{border-width:16px}${S} :is(#glo .glb,#mnq>div,#shx>div,#shq .srqb){border-width:16px;padding:2px 6px 8px}${S} .scn5{height:auto;display:block;background:var(--sbo) padding-box}${S} .scn5 .im{position:relative;height:128px;background-position:86% 50%}${S} .scn5:after{display:none}${S} .scn5 .tx{position:static;max-width:none;padding:8px 10px 10px;gap:4px}${S} .scn5 .tx h2{font-size:25px}${S} .scn5 .rt{top:auto;bottom:4px;right:4px}${S} .scn5:has(.rt button) .tx{padding-right:148px}body.txl .scn5:has(.rt button) .tx{padding-bottom:52px;padding-right:10px}${S} .chips{gap:0 8px}${S}.sc-rest .shop{grid-template-columns:1fr}${S} .chips .sbtn{font-size:12px}}
 `;document.head.appendChild(s);if(SET.tsz)try{a11Apply()}catch(e){}}
 function kdOf(n){return n.t==='gym'?'gym':n.ev==='evo'?'evo':n.ev==='altar'?'altar':n.jack?'jack':n.sp?(({ring:1,board:1,day:1,fork:1})[n.sp]?n.sp:'lm'):n.t}
@@ -9177,8 +9176,8 @@ function whCands(S){const T=S.team,n=T.length,ro=T.map(roleC),o=[],h=ro.indexOf(
   if(h>=0&&h<n-1&&!(t>0))o.push({g:'line',f:whMv(h,n-1),c:h,x:`Move ${NM(T[h])} to the back`,y:'Healers last longer when they are not in line for the hits.'});
   if(t>0&&h>=0)o.push({g:'line',c:t,f:r=>{const A=r.team[t],H=r.team[h];r.team=[A,...r.team.filter(c=>c!==A&&c!==H),H]},x:`${NM(T[t])} in front, ${NM(T[h])} at the back`,y:'Tank first, Healer last.'})}
  const e=whC(S);whEq(e);const df=[];e.team.forEach((c,i)=>{const w=T[i].items.slice();c.items.forEach(x=>{const j=w.indexOf(x);if(j>=0)w.splice(j,1);else df.push([x,i])})});
- if(df.length)o.push({g:'item',f:whEq,df:[...new Map(df.slice(0,3).map(d=>[d[0],d])).values()],x:S.inv.length>=2&&T.some(c=>c.items.length<3)?'Use the items in your bag':'Give the items to other critters',y:[...new Set(df.slice(0,3).map(([x,i])=>`${ITEM[x]?ITEM[x].name:COMP[x].name} on ${NM(T[i])}`))].join(', ')+'.'});
- for(const R of['Healer','Tank','Damage'])T.forEach((c,i)=>{const d=whRole(c,R);if(!d)return;const has=ro.filter(x=>x===R).length;o.push({g:R,c:i,k2:d,f:r=>{r.team[i]=whC(d);if(R==='Tank'&&i)whMv(i,0)(r)},x:`${NM(c)} as a ${R==='Damage'?'Damage critter':R}: ${NM(d)}`,y:R==='Damage'?'More damage would have ended this fight before your team fell.':`${has?`One ${R} was not enough here.`:`This team had no ${R}.`} Pick the ${R} form when it evolves.`})});
+ if(df.length&&S.chal!=='bare')o.push({g:'item',f:whEq,df:[...new Map(df.slice(0,3).map(d=>[d[0],d])).values()],x:S.inv.length>=2&&T.some(c=>c.items.length<3)?'Use the items in your bag':'Give the items to other critters',y:[...new Set(df.slice(0,3).map(([x,i])=>`${ITEM[x]?ITEM[x].name:COMP[x].name} on ${NM(T[i])}`))].join(', ')+'.'});
+ for(const R of['Healer','Tank','Damage'])T.forEach((c,i)=>{const d=whRole(c,R);if(!d||R==='Healer'&&S.chal==='docs')return;const has=ro.filter(x=>x===R).length;o.push({g:R,c:i,k2:d,f:r=>{r.team[i]=whC(d);if(R==='Tank'&&i)whMv(i,0)(r)},x:`${NM(c)} as a ${R==='Damage'?'Damage critter':R}: ${NM(d)}`,y:R==='Damage'?'More damage would have ended this fight before your team fell.':`${has?`One ${R} was not enough here.`:`This team had no ${R}.`} Pick the ${R} form when it evolves.`})});
  return o}
 /*the plan: try each change WHQ.scr times, then play the best of each kind WHQ.n more times. Only those second numbers are shown, so a lucky first try does not count*/
 function*whPlan(S){const J=WHJ,C=whCands(S),base={n:0,w:0},Q={...WHQ};J.tot=C.length*Q.scr+Q.n*5;
@@ -9230,10 +9229,186 @@ const whKeep=R=>{try{const c=R&&R.l[0];c&&c.w*2>=R.n&&R.b*2<R.n?localStorage.set
 function whHint(){if(TSEEN.off||!run||run.prac||run.team.length<2)return'';const T=run.team,ro=T.map(roleC),t=ro.indexOf('Tank'),k=ro.filter(Boolean).length;
  if(t>0&&ro[0]!=='Tank')return`<b>${NM(T[t])}</b> is your Tank, but <b>${NM(T[0])}</b> stands in front and takes the hits first.`;
  if(run.inv.length&&eqCan())return'You have items in your bag that a critter could use in this fight.';
- if(T.length>2&&k>2&&!ro.includes('Healer'))return'No Healer on this team. Look for one at your next evolution or catch.';
+ if(T.length>2&&k>2&&!chalIs('docs')&&!ro.includes('Healer'))return'No Healer on this team. Look for one at your next evolution or catch.';
  if(T.length>2&&k>2&&t<0)return'No Tank on this team. Put your toughest critter in front.';return''}
 const fpLine0=fpLine;fpLine=()=>{const h=fpLine0();if(!h)return h;let x='';try{x=whHint()}catch(e){}return x?h.replace('<div class="fpl">',`<div class="fpl"><p class="whk">💡 <span>${x}</span></p>`):h};
 /*end WHYL1*/
+/*CHAL1 (Brady 12/30, endgame goals): challenge runs. run.chal=id of the rule; nothing here acts on a run without it. Stars: META.chal={id:1 won|2 won on Rank 5 or higher}. A challenge win counts like any other win (ranks, crowns, mastery).
+  Rules live where they act: TMAX (pocket), canTake + give (bare), relFit (shelf), HURK (hurry: in the damage step), postWin (elite rewards), genMap's chalT (closed, naps, elite), and the wrappers below. New challenge = one CHS row + its rule. Bot win rates: Game Creation/endgame-goals-1230/README.md*/
+const CHS=[
+ {id:'docs',n:'No doctors',ic:'🩹',d:'Your critters cannot become Healers.'},
+ {id:'pocket',n:'Pocket team',ic:'👛',d:'Your team holds 3 critters.'},
+ {id:'bare',n:'Bare paws',ic:'🐾',d:'Your critters cannot hold items. You can still sell the ones you find.'},
+ {id:'shelf',n:'Empty shelf',ic:'🗄️',d:'You never get a relic, not even at the start.'},
+ {id:'pure',n:'Pure blood',ic:'🧬',d:'You cannot fuse critters.'},
+ {id:'closed',n:'Closed for winter',ic:'❄️',d:'There are no shops.'},
+ {id:'naps',n:'No naps',ic:'🌙',d:'There are no Rest stops.'},
+ {id:'elite',n:'Elite company',ic:'👹',d:'After your first fight, every normal fight is an Elite fight, and Elites give no relics or items.'},
+ {id:'hurry',n:'Hurry up',ic:'⏰',d:'After 10 seconds, enemies hit harder every second.'},
+ {id:'hands',n:'Hands off',ic:'🎲',d:'Evolutions and level-up choices are picked for you at random.'}];
+const HURK={t:10,r:.05};let PCH='';/*challenge chosen for the next run; cleared by the main menu*/
+const chOf=id=>CHS.find(c=>c.id===id),chSt=id=>(META.chal&&META.chal[id])||0,chWon=()=>CHS.filter(c=>chSt(c.id)>0).length,chStars=()=>CHS.reduce((s,c)=>s+chSt(c.id),0),chOpen=()=>META.wins>0||(META.maxRank||0)>0;
+{const f0=altarOpts;altarOpts=function(){return chalIs('pure')?[]:f0()}}
+{const f0=offersFor;offersFor=function(c){const o=f0(c);if(!chalIs('docs')||!(o[0]&&(o[0].evo===1||!c.role)))return o;const r=x=>x.pr||(ROLEOF(x.id)||{}).role,q=o.filter(x=>r(x)!=='Healer');return q.length?q:o}}
+{const f0=mvBanner;mvBanner=function(){const h=f0(),c=run&&chOf(run.chal);if(!c)return h;const t=`<p><b>Challenge, ${c.n}:</b> ${c.d}</p>`;return h?h.replace('<div class="mvb">','<div class="mvb">'+t):`<div class="mvb">${t}</div>`}}
+{const f0=endRun;endRun=function(won){const c=won&&run&&!run.ended&&!run.prac&&!SHRON&&chOf(run.chal);if(c)try{const n=(run.rank||0)>=5?2:1,M=META.chal=META.chal||{};if(chSt(c.id)<n){M[c.id]=n;UQ.push(`Challenge won: ${c.n} ${'★'.repeat(n)}${n<2?'. Win it on Rank 5 or higher for a second star':''}`)}}catch(e){}return f0(won)}}
+{const f0=title;title=function(){PCH='';return f0.apply(this,arguments)}}
+{const f0=playView;playView=function(){const r=f0.apply(this,arguments);try{const c=chOf(PCH),l=document.querySelector('#view section.title .lead');if(!l||!(META.runs>0||chOpen()))return r;
+ l.insertAdjacentHTML('afterend',c?`<div class="mvb chb"><p><b>${c.ic} Challenge, ${c.n}:</b> ${c.d} Win on Rank 5 or higher for the second star.</p></div><div class="row chr"><button data-a="chals">Change challenge</button><button data-a="chno">Normal run</button></div>`:`<div class="row chr"><button data-a="chals"${chOpen()?'':' disabled'}>${chOpen()?`🏁 Challenge runs · ${chStars()} of ${CHS.length*2} ★`:'🔒 Challenge runs: win a run first'}</button></div>`)}catch(e){}return r}}
+function chalView(){view(`<section class="title"><div class="row"><button data-a="menu">‹ Main menu</button></div><h1>Challenge runs</h1><p class="lead">Each one is a full run with one harsh rule. A win earns a star, and a win on Rank 5 or higher earns both.</p><p class="mstat">${chWon()} of ${CHS.length} won · ${chStars()} of ${CHS.length*2} ★</p>
+ <div class="ulist chl">${CHS.map(c=>{const s=chSt(c.id);return`<button class="uitem ${s?'got':''}" data-a="chgo" data-k="${c.id}"><b>${c.ic} ${c.n} <span class="chs" aria-label="${s} of 2 stars">${'★'.repeat(s)}${'☆'.repeat(2-s)}</span></b><span>${c.d}</span></button>`}).join('')}</div><div class="row"><button data-a="chno">Back to a normal run</button></div></section>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=chals],[data-a=chgo],[data-a=chno]');if(!b||b.disabled)return;const a=b.dataset.a;try{sfx('blip')}catch(x){}if(a==='chals')chalView();else{PCH=a==='chgo'?b.dataset.k:'';playView()}scrollTo(0,0)});
+TTL.push(
+ {id:'rulebr',n:'Rule Breaker',d:'Win 3 challenge runs.',p:()=>[chWon(),3]},
+ {id:'spirit',n:'Unbreakable Spirit',d:'Win all 10 challenge runs.',p:()=>[chWon(),CHS.length]},
+ {id:'perfect',n:'Perfect Crawler',d:'Earn both stars in all 10 challenge runs.',p:()=>[chStars(),CHS.length*2]});
+{const L=[{id:'pirate',n:'No rules',d:'Win 5 challenge runs.',h:'Pirate hat',p:()=>[chWon(),5]},{id:'babydragon',n:'Tamed them all',d:'Win all 10 challenge runs.',h:'Baby dragon hat',p:()=>[chWon(),CHS.length]}].filter(a=>HATART[a.id]);if(L.length){if(!EGH.length)L[0].g='Endgame';HACH.push(...L)}}
+{const s=document.createElement('style');s.textContent=`.chs{color:var(--gold)!important;letter-spacing:.05em;white-space:nowrap}.chb{text-align:left}.chl .uitem{opacity:1!important}.chl .uitem:not(.got){background:#4a302a!important}.chr{margin-bottom:14px}`;document.head.appendChild(s)}
+/*end CHAL1*/
+/*PAD1 (Brady 12/30: controller support, Steam Deck friendly). A connected controller drives the same buttons a mouse or finger does: a white frame with a gold glow marks the current button, A clicks it. Nothing here touches fights, saves or runs. Mouse, touch or keyboard take over again the moment they are used.
+ New screens need nothing: any button, [data-a], summary or map stop can be reached. New full-screen layer: use position:fixed. New way to go back: give it data-a="close" or add it to BACK. Default button that would destroy something: add it to RISKY. Source: Game Creation/pc-release-1230/.*/
+{
+const SEL='button,[data-a],summary,input,select,textarea,a[href],[role=button],[role=slider],.nd.av,.nd.pkgo',WORDS='.kw,.tyt',
+ BACK='[data-glo],[data-m=stay],[data-a=pkx],[data-a=shrx],[data-a=lvteamx],[data-a=resume],[data-a=close],[data-a=fpbk],[data-a=gymback],[data-a=swpno],[data-a=swx],[data-a=relno],[data-a=endlqn],[data-a=tutno],[data-a=hrdone],[data-a=srback],[data-a=lvback],[data-a=tipok],[data-pc=later],[data-a=menu],[data-a=title]',
+ RISKY='[data-a=wipeok],[data-a=play2],[data-a=relok],[data-a=endlqy],[data-a=shrload],[data-a=svcok],[data-m=go]',
+ FIRST=['.pick:not([disabled])','[data-a=relic],[data-a=ipick],[data-a=catch],[data-a=ev]','[data-a=nodego],[data-a=evfgo],[data-a=gymgo],[data-a=fingo]','.nd.av','.go:not([disabled])','[data-a=play],[data-a=cont]'];
+let on=false,seen=false,cur=null,curR=null,curK='',layK='',ring=null,strip=null,raf=0,prev=[],dirWas='',dirT=0,lock=0,chk=0,miss=0,hov=null,hovT=0,wi=-1,wk='',mx=null,my=null,stK='',rap=null;
+const mem=new Map(),now=()=>performance.now();
+/* ---------- which buttons can be reached right now ---------- */
+const shown=e=>!e.disabled&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+const layer=e=>{let L=document.body;for(let n=e;n&&n!==document.body&&n.nodeType===1;n=n.parentElement)if(getComputedStyle(n).position==='fixed')L=n;return L};
+const big=L=>{if(L===document.body)return false;const r=L.getBoundingClientRect();return r.width*r.height>innerWidth*innerHeight*.5};
+function top(){for(const[x,y]of[[.5,.5],[.5,.25],[.12,.5]]){const e=document.elementFromPoint(innerWidth*x,innerHeight*y);if(e){const L=layer(e);if(big(L))return L}}return document.body}
+const hit=(e,r)=>{for(const[x,y]of[[.5,.5],[.5,.2],[.5,.8],[.15,.5],[.85,.5],[.1,.12],[.9,.12]]){const X=r.left+r.width*x,Y=r.top+r.height*y;if(X<0||Y<0||X>=innerWidth||Y>=innerHeight)continue;const h=document.elementFromPoint(X,Y);if(h&&(h===e||e.contains(h))&&(h===e||h.closest(SEL)===e||!e.contains(h.closest(SEL))))return true}return false};
+const inView=r=>r.bottom>2&&r.top<innerHeight-2&&r.right>2&&r.left<innerWidth-2;
+/* the part of the element that its scrolling boxes let you see; null when it is scrolled out of view */
+function clip(e){let r=e.getBoundingClientRect(),t=r.top,b=r.bottom;for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if(o==='auto'||o==='scroll'){const q=n.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom)}}return b-t>4&&inView(r)?r:null}
+const reach=(e,T)=>{if(!shown(e))return false;const r=e.getBoundingClientRect();if(r.width<3||r.height<3)return false;return clip(e)?hit(e,r):layer(e)===T};
+const all=T=>[...document.querySelectorAll(SEL)].filter(e=>reach(e,T));
+const key=e=>{const d=e.dataset||{};return e.tagName+'|'+Object.keys(d).filter(k=>k!=='hk').sort().map(k=>k+'='+d[k]).join('&')+(d.a||d.pc||d.m?'':'|'+(e.id||(e.textContent||'').trim().slice(0,30)))};
+const layKey=T=>{if(T===document.body)return'v|'+VKEY;const h=T.querySelector('h1,h2');return(T.id||T.className||'x')+'|'+(h?h.textContent.slice(0,50):'')};
+/* ---------- focus ---------- */
+function focus(e,mv){if(!e)return;const T=top();if(cur!==e){hoverOff();if(T.id!=='glo'&&key(e)!==wk)wi=-1}cur=e;curR=e.getBoundingClientRect();curK=key(e);layK=layKey(T);mem.set(layK,{k:curK,r:curR});if(mem.size>40)mem.delete(mem.keys().next().value);
+ stop1(e);bring(e,mv);clearTimeout(hovT);hovT=setTimeout(()=>{if(on&&cur===e&&e.isConnected)hoverOn(e)},260);label()}
+/* on a small screen (Steam Deck) the names on the map are tiny, so only the marked stop shows its name, big enough to read */
+function stop1(e){document.querySelectorAll('.nd.pdn').forEach(n=>n!==e&&n.classList.remove('pdn'));if(!e||!e.matches||!e.matches('.nd'))return;const m=e.getScreenCTM();e.style.setProperty('--pf',Math.max(13,15/((m&&m.a)||1)).toFixed(1)+'px');e.classList.add('pdn')}
+const smallMap=()=>{const t=document.querySelector('#view .nd text'),m=t&&t.getScreenCTM();return!!m&&m.a*13*devicePixelRatio<11.5};
+/* keep the button away from the screen edges, so sticky bars never cover it; sticky and fixed buttons never scroll the page */
+function bring(e){const T=layer(e);for(let n=e;n&&n!==T&&n!==document.body;n=n.parentElement){const p=getComputedStyle(n).position;if(p==='sticky'&&clip(e))return}
+ if(T!==document.body&&!scroller(e))return;const r=e.getBoundingClientRect(),h=innerHeight,s=scroller(e),q=s&&s!==document.scrollingElement?s.getBoundingClientRect():{top:0,bottom:h},H=q.bottom-q.top;
+ if(r.top<q.top+Math.min(90,H*.16)||r.bottom>q.bottom-Math.min(110,H*.2))e.scrollIntoView({block:r.height>H*.7?'start':'center',inline:'nearest',behavior:RMO()?'auto':'smooth'})}
+function scroller(e){for(let n=e;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+3)return n;if(getComputedStyle(n).position==='fixed')return null}return document.scrollingElement}
+function pick0(T,L){const m=mem.get(layKey(T));if(m){const s=L.find(e=>key(e)===m.k);if(s)return s}
+ if(L.some(e=>e.matches(RISKY))){const s=L.find(e=>!e.matches(RISKY)&&e.matches(BACK))||L.find(e=>!e.matches(RISKY));if(s)return s}
+ const V=L.filter(e=>clip(e)),x=e=>/^[✕×]$/.test(e.textContent.trim());for(const q of FIRST){const s=V.find(e=>e.matches(q))||L.find(e=>e.matches(q)&&!e.matches('.nd.av'));if(s)return s}
+ return V.find(e=>!e.closest('#chips,#rbar')&&!x(e))||V[0]||L[0]||null}
+function refocus(){const T=top(),L=all(T),k=layKey(T);let e=null;
+ if(k===layK&&curR){/* the same screen was redrawn: same button, else the closest one */e=L.find(x=>key(x)===curK);if(!e){const V=L.filter(x=>clip(x)),c=r=>[r.left+r.width/2,r.top+r.height/2],[a,b]=c(curR);let bd=1e9;for(const x of V){const[p,q]=c(x.getBoundingClientRect()),d=Math.hypot(p-a,q-b);if(d<bd){bd=d;e=x}}if(bd>260)e=null}}
+ else lock=now()+220;
+ if(!e)e=pick0(T,L);if(e)focus(e);else{cur=null;layK=k;hoverOff();label()}}
+const dist=(a0,a1,b0,b1)=>Math.max(0,Math.max(a0,b0)-Math.min(a1,b1));
+function near(cur,d,L){const r=cur.getBoundingClientRect(),V=d==='u'||d==='d',cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9,br=null;
+ for(const e of L){if(e===cur)continue;const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;let p,s,c;
+  if(d==='d'){if(y<=cy+3||q.bottom<=r.bottom+2&&!cur.contains(e))continue;p=Math.max(0,q.top-r.bottom)}else if(d==='u'){if(y>=cy-3||q.top>=r.top-2&&!cur.contains(e))continue;p=Math.max(0,r.top-q.bottom)}
+  else if(d==='r'){if(x<=cx+3||q.right<=r.right+2&&!cur.contains(e))continue;p=Math.max(0,q.left-r.right)}else{if(x>=cx-3||q.left>=r.left-2&&!cur.contains(e))continue;p=Math.max(0,r.left-q.right)}
+  s=V?dist(r.left,r.right,q.left,q.right):dist(r.top,r.bottom,q.top,q.bottom);c=V?Math.abs(x-cx):Math.abs(y-cy);
+  if(!V&&s>Math.max(30,r.height*.5))continue;
+  const v=p+s*2.2+c*(V?.12:.4)+(!s&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top&&!cur.contains(e)&&!e.contains(cur)?90:0);/* a card that runs on under a sticky bar is not a neighbour */if(v<bs){bs=v;best=e;br=q}}
+ return[best,br]}
+function move(d){const T=top();if(!cur||!cur.isConnected||!reach(cur,T)){refocus();return}
+ if((d==='l'||d==='r')&&cur.matches('input[type=range]')){const s=+cur.step||1,v=Math.min(+cur.max,Math.max(+cur.min,+cur.value+(d==='l'?-s:s)));if(v!==+cur.value){cur.value=v;cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}))}return}
+ if((d==='l'||d==='r')&&cur.matches('[role=slider]')){cur.dispatchEvent(new KeyboardEvent('keydown',{key:d==='l'?'ArrowLeft':'ArrowRight',bubbles:true,cancelable:true}));return}
+ const V=d==='u'||d==='d',[best,br]=near(cur,d,all(T));
+ if(V){/* long text between two buttons: scroll through it instead of jumping past it */const s=scroller(cur)||(T!==document.body&&[...T.querySelectorAll('*')].find(n=>n.scrollHeight>n.clientHeight+3&&/auto|scroll/.test(getComputedStyle(n).overflowY)))||(T!==document.body&&T.scrollHeight>T.clientHeight+3?T:null),h=innerHeight;
+  if(!best||(d==='d'?br.top>h+h*.35:br.bottom<-h*.35)){if(s&&(d==='d'?s.scrollTop+s.clientHeight<s.scrollHeight-2:s.scrollTop>1)){s.scrollBy({top:(d==='d'?1:-1)*h*.45,behavior:RMO()?'auto':'smooth'});return}}}
+ if(best){focus(best,1);try{sfx('tick')}catch(x){}}}
+/* ---------- the same text boxes a mouse gets by pointing ---------- */
+const mouse=(e,t)=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerType:'mouse'}));
+function hoverOn(e){hoverOff();hov=e.matches('#rbar button')?e:e.matches('img[data-it]')?e:e.querySelector('img[data-it]');if(hov)mouse(hov,'pointerover')}
+function hoverOff(){if(hov){if(hov.isConnected)mouse(hov,'pointerout');mouse(document.body,'pointerover');hov=null}}
+const tipOn=()=>{const t=document.getElementById('kwt');return!!t&&t.classList.contains('on')};
+const wordsOf=()=>{const T=top(),ok=w=>shown(w)&&clip(w)&&!w.matches('button');for(let n=cur;n&&n!==T.parentElement;n=n.parentElement){const L=[...n.querySelectorAll(WORDS)].filter(ok);if(L.length)return L;if(n===T)break}return[]};
+/* X: step through the dotted words and type tags next to the current button */
+function info(){const c=comb();if(c>=0){craftDo(run.sel,c,run.inv[run.sel]);const n=find('.bag [data-a=sel][data-k="'+run.sel+'"]');if(n)focus(n);return}
+ const L=wordsOf();if(!L.length){if(cur)hoverOn(cur);return}wk=curK;wi++;if(wi>=L.length){wi=-1;kwHide();return}hoverOff();const w=L[wi];if(w.matches('.kw'))kwTip(w);else taView(w.dataset.ty)}
+/* an item part is picked in the bag and the frame is on another part: X makes them into one item */
+const comb=()=>{try{if(!run||run.sel==null||!cur||!cur.matches('.bag [data-a=sel]'))return-1;const k=+cur.dataset.k;return k!==run.sel&&COMP[run.inv[k]]&&COMP[run.inv[run.sel]]&&combine(run.inv[run.sel],run.inv[k])?k:-1}catch(x){return-1}};
+const fight=()=>{try{return!!(B&&B.p&&!B.res&&run&&run.scr==='battle'&&top()===document.body&&document.querySelector('[data-a=pause]'))}catch(x){return false}};
+const press=e=>{if(e.click)e.click();else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))};
+const find=q=>{const T=top();return[...document.querySelectorAll(q)].find(e=>shown(e)&&(layer(e)===T||clip(e)&&hit(e,e.getBoundingClientRect())))};
+function act(){try{ac()}catch(x){}const T=top();if(!cur||!cur.isConnected||!reach(cur,T)){const L=all(T);if(L.length){refocus();return}/* a reveal or splash with no button: anywhere works */const e=document.elementFromPoint(innerWidth/2,innerHeight/2);if(e)press(e);return}
+ if(cur.matches('textarea,input:not([type=range]):not([type=checkbox])')){cur.focus();try{window.ccPC&&ccPC.keyboard&&ccPC.keyboard()}catch(x){}return}
+ const e=cur;cur.classList.add('prs');setTimeout(()=>e.classList.remove('prs'),110);mem.set(layK,{k:curK,r:curR});hoverOff();const pk=e.matches('.bag [data-a=sel]');press(e);chk=0;miss=1;if(pk&&run&&run.sel!=null){/* picked an item: on to the critters that can take it */const n=[...document.querySelectorAll('[data-a=give]')].find(x=>reach(x,top()));if(n)focus(n)}}
+function back(){const ae=document.activeElement;if(ae&&/TEXTAREA|INPUT/.test(ae.tagName)){ae.blur();return}
+ if(tipOn()&&!hov){kwHide();wi=-1;return}
+ const T=top();if(T===document.body&&run&&!fight()){if(run.sel!=null){const s=find('.bag [data-a=sel][data-k="'+run.sel+'"]');if(s){press(s);return}}if(run.lsel!=null){const s=find('[data-a=ls][data-i="'+run.lsel+'"]');if(s){press(s);return}}}
+ for(const q of BACK.split(',')){const b=find(q);if(b){press(b);chk=0;miss=1;return}}
+ if(T===document.body&&fight()){pauseB();return}
+ if(T===document.body&&run&&run.map&&run.scr==='map')menuAsk()}
+const pauseB=()=>{const b=document.querySelector('[data-a=pause]');if(b)press(b)};
+function tabs(d){const T=top(),q=fight()?null:[...document.querySelectorAll('.dtabs')].find(t=>shown(t)&&layer(t)===T);if(!q)return false;const L=[...q.querySelectorAll('button')],i=L.findIndex(b=>b.classList.contains('on')),b=L[(i+d+L.length)%L.length];if(b){press(b);const n=document.querySelector('.dtabs button.on');if(n)focus(n)}return true}
+const pageY=d=>{const T=top(),s=(cur&&cur.isConnected&&scroller(cur))||(T!==document.body?T.querySelector('.modal')||T:document.scrollingElement);if(s)s.scrollBy({top:d*innerHeight*.7,behavior:RMO()?'auto':'smooth'})};
+const bagB=()=>find('.bagbar .bag [data-a=sel]')||find('.bagbar button');
+function button(i){const F=fight();
+ if(i===0)act();else if(i===1)back();else if(i===2)info();
+ else if(i===3){const b=F?document.querySelector('[data-a=speed]'):find('[data-a=pkteam],[data-a=lvteam],[data-a=lvteamx]');if(b)press(b)}
+ else if(i===4)tabs(-1);else if(i===5){if(!tabs(1)&&!F){const b=bagB();if(b)focus(b)}}else if(i===6)pageY(-1);else if(i===7)pageY(1);
+ else if(i===8){const b=find('[data-a=pkmap]');if(b)press(b)}
+ else if(i===9){if(F)pauseB();else if(top()===document.body){const b=find('[data-a=snd]');if(b)press(b);else sndModal(1)}else if(document.querySelector('#ov.on .setg'))closeModal()}}
+/* ---------- look: frame and button hints ---------- */
+const GL_={x:['A','B','X','Y','View','Menu','LB','RB'],p:['✕','○','□','△','Create','Options','L1','R1'],n:['A','B','Y','X','−','+','L','R']};
+const kind=()=>{const s=SET.pgl;if(s)return s;const id=rap&&rap.id||'';return/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'p':/057e|nintendo|joy-?con|pro controller/i.test(id)?'n':'x'};
+const g=i=>`<b class="pg pg${i}">${GL_[kind()][i]}</b>`;
+function label(){if(!strip)return;document.body.classList.toggle('pdsm',on&&smallMap());if(cur&&cur.isConnected&&cur.matches('.nd:not(.pdn)'))stop1(cur);const F=on&&fight(),h=[];if(on){const T=top();h.push([0,cur?'Select':'Continue']);
+ if(F)h.push([1,'Pause']);else if(cur&&(T!==document.body||run||BACK.split(',').some(find)))h.push([1,'Back']);if(comb()>=0)h.push([2,'Combine']);else if(cur&&wordsOf().length)h.push([2,'What it means']);
+ if(F)h.push([3,'Speed']);else{if(find('[data-a=pkteam],[data-a=lvteam]'))h.push([3,'Team']);if(find('[data-a=pkmap]'))h.push([4,'Map'])}
+ if(!F&&[...document.querySelectorAll('.dtabs')].some(t=>shown(t)&&layer(t)===T))h.push([7,'Next tab']);
+ else if(!F&&bagB())h.push([7,'Bag']);
+ if(!F&&T===document.body)h.push([5,'Settings'])}
+ if(innerWidth<560&&h.length>4)h.splice(4);const s=h.map(([i,t])=>`<span>${g(i)} ${t}</span>`).join('');if(s!==stK){stK=s;strip.innerHTML=s}}
+{const s=document.createElement('style');s.textContent=`#pdr{position:fixed;left:0;top:0;z-index:100001;pointer-events:none;display:none;border:4px solid #fff;border-radius:8px;box-shadow:0 0 0 2px #1b0f26,inset 0 0 0 2px #1b0f26,0 0 18px 6px rgba(255,210,63,.85);box-sizing:border-box}
+#pdh{position:fixed;left:0;right:0;bottom:0;height:34px;z-index:100000;pointer-events:none;display:none;align-items:center;justify-content:center;gap:18px;background:#1b0f26;color:#fff6e4;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;border-top:2px solid #ffcf4a;box-sizing:border-box}#pdh span{display:inline-flex;gap:6px;align-items:center}
+.pg{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#fff6e4;color:#1b0f26;font-size:14px;line-height:1}
+body.padm #pdr{display:block}body.padm #pdr.off{display:none}body.padm #pdh{display:flex}body.padm,body.padm *{cursor:none!important}body.padm{padding-bottom:42px}body.padm .bagbar{bottom:34px}body.padm #ov,body.padm #pk,body.padm #glo,body.padm #mnq,body.padm #shq,body.padm #evx{bottom:34px!important}body.padm #pcb{bottom:44px}body.pdsm #view .nd text{display:none}body.pdsm #view .nd.pdn text{display:inline;font-size:var(--pf,15px)}
+@media(max-width:560px){#pdh{gap:10px;font-size:13px}.pg{min-width:19px;height:19px;font-size:12px}}.pdk{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:15px;margin:0 0 8px;text-align:left}.pdk>span:nth-child(odd){display:flex;gap:4px;justify-content:flex-end}`;document.head.appendChild(s)}
+function build(){ring=document.createElement('div');ring.id='pdr';strip=document.createElement('div');strip.id='pdh';strip.setAttribute('aria-hidden','true');document.body.append(ring,strip);}
+function setOn(v){if(on===v)return;on=v;if(v&&!ring)build();document.body.classList.toggle('padm',v);if(v){mx=my=null;const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur();refocus()}else{hoverOff();clearTimeout(hovT);cur=null;stop1(null)}label()}
+/* ---------- reading the controller ---------- */
+const pads=()=>{try{return[...navigator.getGamepads()].filter(p=>p&&p.connected)}catch(x){return[]}};
+let lastT=0,cfg='';
+function tick(t){raf=0;const P=pads();if(!P.length){if(on)setOn(false);return}raf=requestAnimationFrame(tick);if(document.hidden||!document.hasFocus()&&!window.__padTest){prev=null;return}
+ const dt=Math.min(50,t-lastT||16);lastT=t;const b=new Array(17).fill(false);let ax=0,ay=0,ry=0;
+ for(const p of P){const std=p.mapping==='standard';p.buttons.forEach((x,i)=>{if(i<17&&(x.pressed||x.value>.5)){b[i]=true;rap=p}});if(std&&p.axes.length>=2){if(Math.hypot(p.axes[0],p.axes[1])>Math.hypot(ax,ay)){ax=p.axes[0];ay=p.axes[1]}if(Math.abs(p.axes[3]||0)>Math.abs(ry))ry=p.axes[3];if(Math.hypot(p.axes[0],p.axes[1])>.6)rap=p}}
+ if(!prev){prev=b;return}/* a button still held from another window is not a press */
+ if(kind()==='n'){[b[0],b[1]]=[b[1],b[0]];[b[2],b[3]]=[b[2],b[3]]}
+ const dir=b[12]?'u':b[13]?'d':b[14]?'l':b[15]?'r':Math.hypot(ax,ay)>.6?(Math.abs(ax)>Math.abs(ay)?(ax<0?'l':'r'):(ay<0?'u':'d')):'';
+ const fresh=b.map((x,i)=>x&&!prev[i]);prev=b;
+ if(!on){if(fresh.some(Boolean)||dir||Math.abs(ry)>.6){setOn(true);dirWas=dir;dirT=t+350;try{ac()}catch(x){}}return}/* the first press only shows the frame */
+ if(dir!==dirWas){dirWas=dir;dirT=t+340;if(dir&&t>lock)move(dir)}else if(dir&&t>dirT){dirT=t+110;move(dir)}
+ for(const i of[0,1,2,3,4,5,6,7,8,9])if(fresh[i]&&!WIPING&&(t>lock||i>1))button(i);
+ if(Math.abs(ry)>.18){const T=top(),s=(cur&&cur.isConnected&&layer(cur)===T&&scroller(cur))||(T!==document.body?[T,...T.querySelectorAll('*')].find(n=>n.scrollHeight>n.clientHeight+3&&/auto|scroll/.test(getComputedStyle(n).overflowY)):document.scrollingElement);if(s)s.scrollTop+=ry*Math.abs(ry)*dt*1.5}
+ if(t>chk&&!WIPING){chk=t+140;const T=top(),ok=cur&&cur.isConnected&&reach(cur,T);if(ok)miss=0;else if(miss++>0||!cur){const k=layKey(T);if(cur||k!==layK||all(T).length)refocus()}label()}
+ if(cur&&cur.isConnected){const r=cur.getBoundingClientRect(),c=r.left+','+r.top+','+r.width+','+r.height;if(c!==cfg||ring.classList.contains('off')){cfg=c;curR=r;ring.classList.remove('off');ring.style.width=r.width+10+'px';ring.style.height=r.height+10+'px';ring.style.transform=`translate(${r.left-5}px,${r.top-5}px)`}}else ring.classList.add('off')}
+const wake=()=>{seen=true;if(!raf)raf=requestAnimationFrame(tick)};
+addEventListener('gamepadconnected',wake);
+addEventListener('gamepaddisconnected',()=>{if(on&&!pads().length){try{if(fight()&&!B.paused)pauseB()}catch(x){}setOn(false)}});
+if(pads().length)wake();
+/* mouse, finger or keyboard take over again. A page that moves under a resting mouse also sends events, so only real movement counts */
+addEventListener('pointermove',e=>{if(!on||!e.isTrusted)return;if(mx==null){mx=e.screenX;my=e.screenY;return}if(Math.hypot(e.screenX-mx,e.screenY-my)>6)setOn(false)},true);
+addEventListener('pointerdown',e=>{if(on&&e.isTrusted)setOn(false)},true);
+addEventListener('keydown',e=>{if(on&&e.isTrusted&&!/TEXTAREA|INPUT/.test((e.target||{}).tagName||''))setOn(false)},true);
+for(const n of['pointerover','pointerout'])addEventListener(n,e=>{if(on&&e.isTrusted)e.stopImmediatePropagation()},true);
+/* the game's phone buzzes become controller rumble */
+{const v0=navigator.vibrate&&navigator.vibrate.bind(navigator);try{Object.defineProperty(navigator,'vibrate',{configurable:true,writable:true,value:p=>{if(on&&rap){const ms=Array.isArray(p)?p.reduce((a,c)=>a+c,0):+p||0,h=pads().find(x=>x.index===rap.index),a=h&&h.vibrationActuator;if(ms&&a&&a.playEffect&&SET.buzz)a.playEffect('dual-rumble',{duration:Math.min(400,Math.max(40,ms*2)),strongMagnitude:Math.min(.7,ms/120),weakMagnitude:Math.min(.8,.2+ms/90)}).catch(()=>{});return true}return v0?v0(p):false}})}catch(x){}}
+/* Settings: what each button does, shown once a controller has been used (always in the PC app) */
+{const f=sndModal;sndModal=function(x){f(x);const m=document.querySelector('#ovb'),c=m&&m.querySelector('.setg')&&m.querySelector('.crd');if(!c||!seen&&!(window.ccPC&&!ccPC.phone))return;const d=document.createElement('div');d.id='pds';const R=(a,t)=>`<span>${a}</span><span>${t}</span>`;
+ d.innerHTML=`<p class="sub" style="margin:12px 0 6px">Controller</p><div class="pdk">${R('<b class="pg">D-pad</b>','Move, or use the left stick')}${R(g(0),'Select')}${R(g(1),'Back. In a fight: pause')}${R(g(2),'Explain the words on a card. With an item part picked: combine it with another part')}${R(g(3),'See your team. In a fight: change speed')}${R(g(4),'See the map while you choose')}${R(g(5),'Settings. In a fight: pause')}${R(g(6)+g(7),'Switch tabs')}${R(g(7),'Jump to your bag')}${R('<b class="pg">Right stick</b>','Scroll')}</div><div class="setg"><button data-a="setpgl">Button names: ${({x:'Xbox',p:'PlayStation',n:'Nintendo'})[SET.pgl]||'automatic'}</button></div>`;
+ const p=c.previousElementSibling;c.parentNode.insertBefore(d,p&&p.matches('p.sub')?p:c)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=setpgl]');if(!b)return;const L=['','x','p','n'];SET.pgl=L[(L.indexOf(SET.pgl||'')+1)%4];setSave();sfx('blip');const o=$('#ovb'),y=o.scrollTop;sndModal(1);o.scrollTop=y;stK='';label()});
+if(window.__padTest)window.__pad=()=>({on,k:cur&&key(cur),t:cur&&(cur.textContent||cur.getAttribute('aria-label')||'').trim().slice(0,50),lay:layK,n:all(top()).length,strip:strip&&strip.textContent,
+ /* test only: buttons on this screen that no path of arrows leads to */lost:()=>{if(!cur)return['nofocus'];const L=all(top()),got=new Set([cur]),q=[cur];while(q.length){const c=q.pop();for(const d of'udlr'){const e=near(c,d,L)[0];if(e&&!got.has(e)){got.add(e);q.push(e)}}}return L.filter(e=>!got.has(e)).map(e=>key(e)+' '+(e.textContent||'').trim().slice(0,20))}});
+}
+/*end PAD1*/
 /*PC1 (desktop app and, since 0.19, the sideloaded Android app: ccPC.phone is true there; added by prepare.js, never in the web game): Full screen, Quit and patches in Settings, plus the "patch ready" bar.*/
 if(window.ccPC){
 const PCM={ready:'A new patch is ready.',none:'You have the newest version.',offline:'Could not reach the patch server. You can keep playing.',off:''};
