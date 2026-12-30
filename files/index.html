@@ -166,7 +166,7 @@ body .go:not(:disabled):active{box-shadow:0 1px 0 rgba(0,0,0,.28)}
  body .modal{border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
  body:has(#tip.on) .modal{max-height:calc(100dvh - 130px)}
  body .modal::before{content:'';display:block;width:44px;height:5px;border-radius:9px;background:var(--panel2);margin:-8px auto 10px}
- body #ov.on.pop .modal{animation:sheet .3s cubic-bezier(.2,.9,.3,1)}
+ body #ov.on.pop .modal{animation:sheet .2s cubic-bezier(.2,.9,.3,1)}
  body .modal>.row:last-child{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:14px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -10px 14px -10px rgba(0,0,0,.5);z-index:2}
  body .modal>.row:last-child button{flex:1 1 auto}
 }
@@ -211,7 +211,7 @@ body .shop .item>.go{width:100%;padding:8px 6px}
 .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:conf linear infinite}
 @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
 .bwipe{position:fixed;inset:0;z-index:40;pointer-events:all;overflow:hidden}
-.bwipe i{position:absolute;left:-10%;width:120%;height:26%;background:var(--acc);box-shadow:0 0 0 3px var(--trk);transform:translateX(-110%) skewX(-18deg);animation:wipe .62s cubic-bezier(.6,0,.4,1) forwards}
+.bwipe i{position:absolute;left:-10%;width:120%;height:26%;background:var(--acc);box-shadow:0 0 0 3px var(--trk);transform:translateX(-110%) skewX(-18deg);animation:wipe .42s cubic-bezier(.6,0,.4,1) forwards}
 .bwipe i:nth-child(even){--d:1;transform:translateX(110%) skewX(-18deg);animation-name:wipe2;background:var(--panel2)}
 @keyframes wipe{0%{transform:translateX(-110%) skewX(-18deg)}42%,58%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(110%) skewX(-18deg)}}
 @keyframes wipe2{0%{transform:translateX(110%) skewX(-18deg)}42%,58%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(-110%) skewX(-18deg)}}
@@ -226,19 +226,19 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transit
 button:not(:disabled):active,button.prs:not(:disabled){scale:.95;transition-duration:.03s}
 body .go:not(:disabled):active,body .go.prs:not(:disabled){translate:0 2px;box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .nd.av .bg{transition:scale .2s cubic-bezier(.3,2,.5,1);transform-box:fill-box;transform-origin:center}.nd.av:active .bg{scale:.86;transition-duration:.03s}
-#view.vin>:nth-child(2){animation-delay:.03s}#view.vin>:nth-child(3){animation-delay:.06s}#view.vin>:nth-child(n+4){animation-delay:.09s}
-#ov.cls:not(.on){display:flex;pointer-events:none;animation:ovout .14s ease-in forwards}#ov.cls:not(.on) .modal{animation:mout .14s ease-in forwards}
+#view.vin>:nth-child(2){animation-delay:.015s}#view.vin>:nth-child(3){animation-delay:.03s}#view.vin>:nth-child(n+4){animation-delay:.04s}
+#ov.cls:not(.on){display:flex;pointer-events:none;animation:ovout .1s ease-in forwards}#ov.cls:not(.on) .modal{animation:mout .1s ease-in forwards}
 @keyframes ovout{to{opacity:0}}@keyframes mout{to{transform:translateY(12px) scale(.985)}}
-#ov.on #ovb.sx>*{animation:sxin .16s ease-out backwards}@keyframes sxin{from{opacity:0}}
-#ov.on #ovb.sw :is(.picks,.cpicks)>*{animation:deal .24s cubic-bezier(.2,1.2,.4,1) backwards}
-#ov.on #ovb.sw :is(.picks,.cpicks)>:nth-child(2){animation-delay:.04s}#ov.on #ovb.sw :is(.picks,.cpicks)>:nth-child(3){animation-delay:.08s}#ov.on #ovb.sw :is(.picks,.cpicks)>:nth-child(n+4){animation-delay:.12s}
+#ov.on #ovb.sx>*{animation:sxin .1s ease-out backwards}@keyframes sxin{from{opacity:0}}
+#ov.on #ovb.sw :is(.picks,.cpicks)>*{animation:deal .16s cubic-bezier(.2,1.2,.4,1) backwards}
+#ov.on #ovb.sw :is(.picks,.cpicks)>:nth-child(2){animation-delay:.02s}#ov.on #ovb.sw :is(.picks,.cpicks)>:nth-child(3){animation-delay:.04s}#ov.on #ovb.sw :is(.picks,.cpicks)>:nth-child(n+4){animation-delay:.06s}
 @keyframes deal{from{opacity:0;translate:0 14px}}
 .chip i.bmp{display:inline-block;animation:bmp .4s cubic-bezier(.3,1.8,.5,1)}@keyframes bmp{0%{scale:1}35%{scale:1.5}100%{scale:1}}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.12)}}
 body:has(#tip.on) #ov{padding-top:var(--tiph,clamp(96px,22vh,140px))}
-#view.vin>*{animation:vin .24s ease-out both}
+#view.vin>*{animation:vin .14s ease-out both}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#ov.on.pop{animation:ovf .18s ease-out}#ov.on.pop .modal{animation:mpop .26s cubic-bezier(.2,1.3,.5,1)}
+#ov.on.pop{animation:ovf .12s ease-out}#ov.on.pop .modal{animation:mpop .16s cubic-bezier(.2,1.3,.5,1)}
 @keyframes ovf{from{background:rgba(20,10,28,0)}}
 @keyframes mpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .oi{flex:1 1 260px}.item>.go{flex:none}
@@ -3082,9 +3082,11 @@ function portraits(){leadWake();if(run&&run.team&&typeof animWarm==='function')t
 
  TIME=0;
  for(const cv of PTA.all)if(!cv.isConnected){PTA.all.delete(cv);PTA.vis.delete(cv);if(PTA.io)PTA.io.unobserve(cv)}
- document.querySelectorAll('canvas.pt').forEach(cv=>{ptDraw(cv,1);if(!PTA.all.has(cv)){PTA.all.add(cv);cv._w=0;if(PTA.io)PTA.io.observe(cv);else PTA.vis.add(cv)}});
+ /*SNAP1: measure every portrait first, then draw (measuring between draws made the browser lay the page out again for each one). On long pages (Collection: up to 1,400) the ones far below the screen are drawn by PTN when you scroll near them*/const L=[...document.querySelectorAll('canvas.pt')],far=PTN&&L.length>24?innerHeight+300:0;for(const cv of L){cv._cw=cv.clientWidth;cv._far=far&&cv._cw&&!cv.closest('#ov')&&cv.getBoundingClientRect().top>far}
+ if(PTN)PTN.disconnect();L.forEach(cv=>{if(cv._far){cv._sz=0;cv.width=cv.height=1;PTN.observe(cv)}else ptDraw(cv,1);if(!PTA.all.has(cv)){PTA.all.add(cv);cv._w=0;if(PTA.io)PTA.io.observe(cv);else PTA.vis.add(cv)}});
  ptWake();
 }
+const PTN=typeof IntersectionObserver==='function'?new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){const cv=e.target;PTN.unobserve(cv);if(!cv._sz)ptDraw(cv,1)}},{rootMargin:'900px 0px'}):null;
 /*PTANIM1 (12/28, Brady: idle animations "pretty much everywhere you see the critter"). Every canvas.pt portrait plays its critter's idle frames. One 8 fps timer (same speed as a fight) for the whole page; it only touches portraits that are on screen, only when the frame changes, and stops when the tab is hidden, nothing on screen can move, or Reduced motion is on. Frames download the first time a portrait has been on screen for ~1/4 s, so a fast scroll through the Collection loads nothing. Silhouettes (.sil) and fainted critters (.ko, .dead) stay still. New screens need nothing extra: use <canvas class="pt" data-k=...> and call portraits(). Source: Game Creation/portrait-idle/.*/
 const PTA={all:new Set(),vis:new Set(),io:null,tm:0,fit:{}};
 if(typeof IntersectionObserver==='function')PTA.io=new IntersectionObserver(L=>{for(const e of L){const cv=e.target;if(e.isIntersecting){PTA.vis.add(cv);cv._w=0;if(!cv._sz)ptDraw(cv,1)}else PTA.vis.delete(cv)}ptWake()});
@@ -3097,7 +3099,7 @@ function ptFit(k,fill){const L=AIMG[k],st=SIMG[k],id=k+'|'+fill;let f=PTA.fit[id
  const z=Math.min(1,1/(x1-x0),1/(y1-y0)),cl=(p,q)=>{const m=(p+q)/2,r=(q-p)*z/2;return Math.max(r,Math.min(1-r,m))-m*z};
  return PTA.fit[id]={L,st,sc:s0*z,x:ox*z+cl(x0,x1),y:oy*z+cl(y0,y1),up}}
 function ptDraw(cv,full){
- const dpr=devicePixelRatio||1,g=cv.getContext('2d'),k=cv.dataset.k;if(full){cv._sz=cv.clientWidth;const s=cv._sz||64;cv.width=s*dpr;cv.height=s*dpr}
+ const dpr=devicePixelRatio||1,g=cv.getContext('2d'),k=cv.dataset.k;if(full){cv._sz=cv._cw??cv.clientWidth;cv._cw=null;const s=cv._sz||64;cv.width=s*dpr;cv.height=s*dpr}
  const sz=cv._sz||64;g.setTransform(dpr,0,0,dpr,0,0);if(!full)g.clearRect(0,0,sz,sz);
  const rd=cv.dataset.r==='1',sh=cv.dataset.s==='1'||rd,im0=rd?SRAD[k]:SIMG[k];let i=im0&&SIMG[k].width?ptIdx(cv,k):-1;const fr=i<0?null:AIMG[k][i],src=fr||im0,im=sh?SHN(src,k):src;cv._pi=i;cv._pk=k;
  if(im){g.imageSmoothingEnabled=false;let dx,dy,w,h;const hh=HATP(cv,k);if(fr){const f=ptFit(k,.92),q=f.sc*sz;w=fr.width*q;h=fr.height*q;dx=f.x*sz;dy=f.y*sz-f.up[i]*q;if(hh){const a=hatAncF(k,fr,hh.a);hh.a=a;hh.dy=hatDy(k,fr,a)}}else[dx,dy,w,h]=pfit(k,im0,sz,.92);
@@ -4415,25 +4417,25 @@ function soundLabel(){return['Sound off','Effects only','Sound on'][AU.mode]}
 
 /* ---------- views ---------- */
 let VKEY='';const vkey=h=>{const m=/<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(h);return m?m[1]:h.slice(0,60)};/*GFEEL1: only a NEW screen slides in; tapping a filter, rank or toggle redraws the same screen in place*/
-let WHV=0;const view=h=>{if(WHV)return;const V=$('#view'),k=vkey(h),nw=k!==VKEY;V.innerHTML=h;V.classList.remove('vin');if(!KEEP&&nw){void V.offsetWidth;V.classList.add('vin');if(VKEY)uiSwish()}VKEY=k;document.body.classList.toggle('ontitle',/class="title menu"/.test(h));if(run)saveRun();portraits();chips()};
+let WHV=0;/*SNAP1 (Brady 12/30: "make the app more snappy"): the content is new, so its slide-in starts by itself (no forced layout), and the portraits are measured last, once every class is set. Source: Game Creation/snappy/.*/const view=h=>{if(WHV)return;const V=$('#view'),k=vkey(h),nw=k!==VKEY;V.innerHTML=h;V.classList.toggle('vin',!KEEP&&nw);if(!KEEP&&nw&&VKEY)uiSwish();VKEY=k;document.body.classList.toggle('ontitle',/class="title menu"/.test(h));if(run)saveRun();chips();portraits()};
 let CHB=null;
 function chips(){
  document.body.dataset.act=run?Math.min(3,run.act||1):1;document.body.dataset.area=areaOf();
  const sb=`<button class="chip sbtn" data-a="snd" aria-label="Settings">⚙ ${soundLabel()}</button>`+(run&&run.map?'<button class="chip sbtn" data-a="tomenu" aria-label="Main menu">☰ Menu</button><button class="chip sbtn tyt" data-ty="" aria-label="Type chart"><span class="tau2">▲</span><span class="tad2">▼</span> Types</button>':'');/*TYPEBTN1*/
  $('#chips').innerHTML=sb+(run?`${run.daily?'<span class="chip">Daily'+(D2FIRST&&run.dn>1?' practice':'')+'</span>':''}${run.buff?'<span class="chip">Red berry <i>'+(+run.buff||1)+'</i></span>':''}<span class="chip areac">${finPlace()||AREAN[areaOf()]}</span>${endlOn()?`<span class="chip">Endless · Fight ${run.endl.d+1}</span>`:`<span class="chip">Act ${run.act||1} · Floor ${Math.min(run.row+1,run.map.floors.length)} of ${run.map.floors.length}</span>`}${run.badges&&run.badges.length?`<span class="chip">Badges ${run.badges.map(k=>bico(k)).join('')||`<i>${run.badges.length}</i>`}</span>`:''}`:'');CHB=run?run.berries:null;
 }
-function modal(h){const o=$('#ov'),m=$('#ovb'),was=o.classList.contains('on'),mk=h.slice(0,48),back=!was&&o.classList.contains('cls'),k2=mk+(run&&run._lv&&h.includes('lvrow')?run._lv.cur:'');/*GFEEL1: a pop-up that follows another one swaps its content in place instead of dropping in again; its cards deal in one after another*/m.classList.remove('sx','sw');m.innerHTML=h;o.classList.remove('cls');o._g=o.classList.contains('gov');if(!was){o.classList.remove('pop');if(!back){void o.offsetWidth;o.classList.add('pop')}}if(!was||o._k2!==k2){void m.offsetWidth;m.classList.add('sw');if(was||back)m.classList.add('sx')}o._k2=k2;o.classList.add('on');if(!was||o._mk!==mk)$('#ovb').scrollTop=0;o._mk=mk;portraits()}
+function modal(h){const o=$('#ov'),m=$('#ovb'),was=o.classList.contains('on'),mk=h.slice(0,48),back=!was&&o.classList.contains('cls'),k2=mk+(run&&run._lv&&h.includes('lvrow')?run._lv.cur:'');/*GFEEL1: a pop-up that follows another one swaps its content in place instead of dropping in again; its cards deal in one after another*/m.classList.remove('sx','sw');m.innerHTML=h;o.classList.remove('cls');o._g=o.classList.contains('gov');if(!was)o.classList.toggle('pop',!back);if(!was||o._k2!==k2){m.classList.add('sw');if(was||back)m.classList.add('sx')}o._k2=k2;o.classList.add('on');if(!was||o._mk!==mk)$('#ovb').scrollTop=0;o._mk=mk;portraits()}
 const RMO=()=>SET.rm===1||SET.rm!==0&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let WIPING=0;
 function wipe(cb){if(WIPING)return;if(RMO()){cb();return}WIPING=1;const d=document.createElement('div');d.className='bwipe';d.innerHTML='<i style="top:-2%"></i><i style="top:24%"></i><i style="top:50%"></i><i style="top:76%"></i>';document.body.appendChild(d);try{if(AU.mode>=1&&ac()){const t=AU.ctx.currentTime;noise(t,.3,{f:900,v:.14});tone(180,t,.28,{to:520,duty:.25,v:.12})}}catch(x){}
- setTimeout(()=>{try{cb()}finally{WIPING=0}},290);setTimeout(()=>d.remove(),640)}
+ setTimeout(()=>{try{cb()}finally{WIPING=0}},195);setTimeout(()=>d.remove(),440)}
 function joinFx(k,rad){try{document.querySelectorAll('.joinfx').forEach(e=>e.remove());const d=document.createElement('div');d.className='joinfx';d.innerHTML=`<canvas class="pt" data-k="${k}" data-r="${rad?1:0}"></canvas><div><b>${rad?'Radiant ':''}${DEFS[k].name} joined!</b><small>Team of ${run.team.length}</small></div>`;document.body.appendChild(d);portraits();setTimeout(()=>{try{cry(k)}catch(x){}},260);setTimeout(()=>d.remove(),1950)}catch(x){}}
 function endHead(won){if(won)setTimeout(confetti,60);const mxl=Math.max(...run.team.map(c=>c.lv)),fl=run.map&&run.map.floors?run.map.floors.length:0;
  return`<div class="endhd ${won?'win':'lose'}"><div class="endteam">${run.team.map((c,i)=>`<canvas class="pt" style="--i:${i}" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}"></canvas>`).join('')}</div><h2>${won?'Champion!':'Run over'}</h2>${bset(run.badges)}</div>
  <div class="endstats"><div><b>${won?3:run.act||1}</b><small>${won?'acts cleared':'act reached'}</small></div>${won?'':`<div><b>${Math.min(run.row+1,fl||run.row+1)}${fl?'/'+fl:''}</b><small>floor</small></div>`}<div><b>${(run.badges||[]).length}/3</b><small>badges</small></div><div><b>Lv ${mxl}</b><small>top level</small></div><div><b>${(run.relics||[]).length}</b><small>relics</small></div></div>`}
 function confetti(){if(RMO())return;const d=document.createElement('div');d.className='confetti';const C=['#ffd23f','#ff7a45','#7dff9a','#4fd3e6','#ff8fb8','#ffffff'];d.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${C[i%C.length]};animation-duration:${(2.2+Math.random()*2.2).toFixed(2)}s;animation-delay:-${(Math.random()*3).toFixed(2)}s"></i>`).join('');$('#ov').appendChild(d);
  try{if(AU.mode>=1&&ac()){const t=AU.ctx.currentTime;['C5','E5','G5','C6','E6','G6','C7'].forEach((n,i)=>tone(NF(n),t+i*.1,i===6?.5:.12,{duty:.5,v:.2}))}}catch(x){}}
-function closeModal(){document.querySelectorAll('.confetti').forEach(e=>e.remove());const o=$('#ov');if(o.classList.contains('on')&&!o._g&&!RMO()){o.classList.add('cls');clearTimeout(o._ct);o._ct=setTimeout(()=>o.classList.remove('cls'),140)}o.classList.remove('on')}
+function closeModal(){document.querySelectorAll('.confetti').forEach(e=>e.remove());const o=$('#ov');if(o.classList.contains('on')&&!o._g&&!RMO()){o.classList.add('cls');clearTimeout(o._ct);o._ct=setTimeout(()=>o.classList.remove('cls'),100)}o.classList.remove('on')}
 const roleName=c=>{const e=evoOf(c);if(e)return(e.s?e.s.name:e.f.name)+' · '+e.f.role;const r=c.role&&ROLEOF(c.role);return r?r.name+' · '+r.role:'No role yet'};
 let KEEP=0;
 function refresh(){/*FPBAG1*/if(fpOn()&&$('#ovb [data-a=fingo]'))return;const y=scrollY;KEEP=1;run.scr==='shop'?shopView():run.scr==='rest'?restView():run.scr==='event'?eventView():showMap();KEEP=0;scrollTo(0,y)}
@@ -4626,6 +4628,7 @@ function showMap(){
  <div class="mapcols"><div class="parch"><div class="legend">${LEG.map(([k,t])=>`<span class="kw" data-kw="n_${k}" tabindex="0" role="button"><svg viewBox="-12 -12 24 24" width="22" height="22">${k==='gym'?'<g transform="scale(.55)">'+ICON[k]+'</g>':ICON[k]}</svg>${t}</span>`).join('')}${run.map.floors.some(r=>r.some(isRdSt))?`<span class="kw" data-kw="n_rcatch" tabindex="0" role="button"><svg viewBox="-22 -22 44 44" width="22" height="22">${radMk(17)}</svg>Radiant catch</span>`:''}<button class="lgq" data-a="gloss">? What things do</button></div>${mapSVG()}${mapChoices()}</div><div class="mc2">${teamBlock()}</div></div>${INVB}`);
  tip('map');if(run.team.length>1&&run.row>0)tip('line');if(run.team.length>1&&run.team.some(c=>roleC(c)))tipLo('order');if(run.team.filter(c=>roleC(c)).length>1)tipLo('mix');if(!run.prac&&(run.row>=1||(run.act||1)>1))tipLo('route');
  const a=document.querySelector('.nd.av');if(a&&!KEEP&&!TIPGO[TCUR]/*DBG1227: the lineup tips scroll to the lineup, stay there*/)a.scrollIntoView({block:'center'});
+ if(!KEEP){clearTimeout(showMap.w);showMap.w=setTimeout(()=>{try{if(!run||run.scr!=='map')return;const F=run.map.floors;document.querySelectorAll('.nd.av[data-j]').forEach(e=>{const n=(F[run.row]||[])[+e.dataset.j];if(n&&n.ks)animWarm(n.ks)})}catch(x){}},700)}/*SNAP1*/
 }
 
 /* ---------- battle ---------- */
@@ -4715,7 +4718,7 @@ function startBattle(node){run.team.forEach(c=>{delete c.evNew});fclSet();setAre
  const fit=()=>{if(B&&B.p&&!B.res&&(innerWidth<(FCL?800:520)?1:0)!==NAR){setArena(innerWidth<(FCL?800:520));[...B.p,...B.e].forEach(u=>{layU(u);u.y=GROUND-u.s*.85+u.dy*.5})}const aw=cv.parentElement.clientWidth,mh=innerWidth>=1100?Math.max(innerHeight*.68,innerHeight-100):innerHeight*.68,w=Math.round(aw*H/W>mh?mh*W/H:aw),dpr=Math.min(2,devicePixelRatio||1);cv.style.width=w+'px';cv.width=w*dpr;cv.height=w*H/W*dpr;cv.style.height=w*H/W+'px';B&&(B.k=w*dpr/W,B.ts=Math.min(2,Math.max(1,(NAR?1:.9)/(w/W)))*(SET.big?1.3:1))};
  B.cv=cv;B.g=cv.getContext('2d');fit();
  const ro=new ResizeObserver(fit);ro.observe(cv.parentElement);B.ro=ro;
- cv.addEventListener('click',e=>{if(!B||!B.p||B.res)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let best=null,bd=1e9;
+ cv.addEventListener('click',e=>{if(!B||!B.p||B.res)return;/*SNAP1: a tap while critters walk in goes straight to Fight!*/if(B.ent===1&&!B.paused){B.et=Math.max(B.et,B.etN+.3);B.eR=1;return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let best=null,bd=1e9;
   for(const u of[...B.p,...B.e]){if(!u.alive)continue;const dd=Math.hypot(u.x-x,(u.y-u.s*.2)-y);if(dd<u.s*1.7&&dd<bd){bd=dd;best=u}}
   if(best){B.paused=1;pauseLbl();sfx('blip');inspect(best.c,best)}});
  tipGone();if(node.t==='catch')tip('catch');else tip('battle');/*tut3*/if(run.row>0&&B.p[0]&&B.e.some(u=>TAE(TAT(B.p[0]),TAT(u))))tipLo('type');if(TCUR){B.paused=1;B.tp=1;pauseLbl()}
@@ -5361,7 +5364,7 @@ function introStep(dt){
  for(const t of B.txt){t.t+=dt;t.y-=34*dt}B.txt=B.txt.filter(t=>t.t<.9);
  for(const r of B.rings){r.t+=dt;r.r+=(r.max-r.r)*Math.min(1,dt*9)}B.rings=B.rings.filter(r=>r.t<.45);
  B.shake=Math.max(0,B.shake-dt);if(B.banner){B.banner.t+=dt;if(B.banner.t>1.1)B.banner=null}
- const a=B.etN,b=a+.42,c=b+.4;
+ const a=B.etN,b=a+.3,c=b+.22;/*SNAP1: was .42 and .4*/
  if(B.et>=a&&!B.eR){B.eR=1;B.banner={txt:'Ready...',t:0,col:'#ffffff'}}
  if(B.et>=b&&!B.preD){B.preD=1;B.banner={txt:'Fight!',t:0,col:'#ffd23f'};sfx('vs')}
  if(B.et>=c)B.ent=2;
@@ -6938,7 +6941,7 @@ const HACH=[
  {id:'flower',n:'In bloom',d:'Beat Tyler 3 times.',h:'Flower crown',p:()=>[hGL('tyler'),3]},
  {id:'aviator',n:'Clear skies',d:'Beat Dallin 3 times.',h:'Aviator cap',p:()=>[hGL('dallin'),3]},
  {id:'snapback',n:'Unsubscribed',d:'Beat Tanner 5 times.',h:'Streamer snapback',p:()=>[(META.rex||{}).w||0,5]},
- {id:'tophat',n:'Out of the box',d:'Beat The Collector 3 times.',h:'Top hat',p:()=>[META.wins||0,3]},
+ {id:'tophat',n:'Out of the box',d:'Win 3 runs.',h:'Top hat',p:()=>[META.wins||0,3]},
  {g:'Collection',id:'explorer',n:'Roll call',d:'Have every critter on your team at least once.',h:'Explorer hat',p:()=>[hSeen(),HKS().length]},
  {id:'grad',n:'Triple threat',d:'Win a run with one critter in all 3 roles.',h:'Graduation cap',ok:()=>HKS().some(k=>DXR.every(r=>mOf(k).roles[r]))},
  {id:'trainer',n:'Full roster',d:'Find every critter and every evolution.',h:'Trainer cap',p:()=>{const f=hForms();return[hSeen()+f[0],HKS().length+f[1]]}},
@@ -7263,9 +7266,13 @@ window.claude?.hot?.snapshot?.(()=>({run:run?JSON.parse(JSON.stringify({...run,n
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.disabled||!run||run.ended)return;const a=b.dataset.a;if(a==='relic'||a==='ipick'||a==='keep'||a==='rcb'||a==='next'||a==='swpok'||(a==='catch'&&run.team.length<TMAX()))run.cc=(run.cc||0)+1;clearTimeout(SVT);SVT=setTimeout(()=>{if(run&&!run.ended&&run.map)saveRun()},80)},true);addEventListener('pagehide',()=>{if(run&&run.fight)fsnap()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.fight)fsnap()});
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
+['2026-12-30',[
+'The whole game is quicker to respond. Screens and pop-ups open faster, the Mashups tab in the Collection no longer freezes, fights start sooner, and you can tap the arena while critters walk in to skip straight to the fight. The Game over page also finds out why you lost in much less time.',
+]],
 ['2026-12-29',[
 'You can now play with a controller. Plug one in and press any button: the arrows or left stick move, A selects, B goes back, X explains the words on a card, and the bar at the bottom always shows what each button does. Xbox, PlayStation and Nintendo controllers all work, and the full list is in Settings.',
 'The PC app can now be closed from the main menu.',
+'The Top hat goal now says what it always counted: win 3 runs, against any final boss.',
 'New VS screen for gyms, Tanner and the final bosses. Your whole team now faces off against theirs, with the leader standing behind it. It is also about a second shorter, and a tap or any key skips it.',
 'Challenge runs. After your first win, the starter screen has 10 special runs, each with one harsh rule: no Healers, a team of 3, no relics, only Elite fights and more. A win earns a star, and a win on Rank 5 or higher earns two. There are 3 new titles for them.','Seven new hats for endgame goals: a Musketeer hat, a disco ball, a legion helmet, a bird nest, a nightcap, a pirate hat and a sleeping baby dragon. Rewards shows how to earn each one.',
 'Lost a run? The Game over page now tells you why. It replays your last fight with one change at a time and shows what would have won it. The lesson also greets you at the start of your next run, and fight previews point out a clear problem in your lineup.',
@@ -7566,6 +7573,7 @@ const pnKey=()=>PNOTES[0][0]+'#'+PNOTES.reduce((n,d)=>n+d[1].length,0);
 const pnGet=()=>{try{return localStorage.getItem('cr_pn')||''}catch(x){return''}};
 const pnNew=()=>pnGet()!==pnKey();
 function pnSeen(){try{localStorage.setItem('cr_pn',pnKey())}catch(x){}document.querySelectorAll('.pnb,.pnn').forEach(e=>e.remove())}
+{const s=document.createElement('style');s.textContent='.pnl{content-visibility:auto;contain-intrinsic-size:auto 420px}.pnl{margin-top:6px!important;margin-bottom:6px!important}.pnl>:first-child{margin-top:0!important}.pnl>:last-child{margin-bottom:0!important}';document.head.appendChild(s)}/*SNAP1: only the days on screen are laid out*/
 function pnView(){const was=pnGet().split('#')[0];
  modal(`<h2>Patch notes</h2><p class="sub">Everything that has changed in Critter Crawl, newest first.</p>${PNOTES.map(([d,L])=>{const p=d.split('-');return`<h3 class="pnd">${PNMON[+p[1]-1]} ${+p[2]}, ${p[0]}${was&&d>was?' <span class="tag nw">NEW</span>':''}</h3><ul class="pnl">${L.map(t=>`<li>${t}</li>`).join('')}</ul>`}).join('')}<div class="row"><button class="go" data-a="close">Close</button></div>`);
  pnSeen()}
@@ -8753,7 +8761,7 @@ function up(){const el=document.querySelector('#view .title.menu');if(!el)return
  const foot=D('mzf',H(`<button class="mini" data-a="mzlook">${ico('look','#1c1420')}Menu look${nw?'<span class="tag nw">NEW</span>':''}</button>`),q('.credit')),ex=D('mzx',...el.querySelectorAll('.mstat,.mnag'),foot),snow=q('.snowf');
  const ks=[...STARTERS.map(s=>s[0]),...WILDU],hero=ks.slice().sort((a,b)=>(mOf(b).xp||0)-(mOf(a).xp||0))[0];
  el.textContent='';el.className='title menu mz';el.append(D('mzbg'),D('mzcs'),head,D('mzs'),ct,ex);if(lob)el.append(H(`<div class="mzhn"><b>${N(hero)}</b></div>`));if(snow)el.append(snow);
- ST={el,cast:MCAST||(MCAST=shuffle(ks)),hero,cr:[],n:0,t0:performance.now(),par:[]};place();portraits();if(!RMV&&!up.d)el.classList.add('go1');up.d=1;clearInterval(TM);TM=setInterval(tick,125)}
+ ST={el,cast:MCAST||(MCAST=shuffle(ks)),hero,cr:[],n:0,t0:performance.now(),par:[]};place();portraits();if(!RMV&&!up.d)el.classList.add('go1');up.d=1;clearInterval(TM);TM=setInterval(tick,125);clearTimeout(pre5.t);pre5.t=setTimeout(pre5,900)}
 {const f0=title;title=function(){clearInterval(SCNI);const r=f0.apply(this,arguments);try{clearInterval(SCNI);up()}catch(e){console.error('menu',e)}return r}}
 let RZ=0;addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(!ST||!ST.el.isConnected)return;const a=ST.vw>=1100&&ST.vh>=520,b=innerWidth>=1100&&innerHeight>=520;if(a!==b)title();else if(ST.vw!==innerWidth||Math.abs(ST.vh-innerHeight)>120)place()},160)});
 addEventListener('pointermove',e=>{if(!ST||e.pointerType!=='mouse'||RMV||!ST.par.length)return;const x=e.clientX/innerWidth-.5;for(const[d,p]of ST.par)d.style.transform=`translate3d(${(-x*p*34).toFixed(1)}px,0,0)`;ST.el.querySelector('.mzcs').style.transform=`translate3d(${(-x*.8*34).toFixed(1)}px,0,0)`},{passive:true});
@@ -8966,9 +8974,11 @@ function pnt5(el,L,vw,vh){s5Load();const a=L.p.area,m=S5[a];if(!m||!m.naturalWid
  ST.area=()=>{const g=f.getContext('2d'),k=fw/640,B0=B,w0=W,h0=H,gr=GROUND;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,fw,fh);const G=Math.max(330,L.p.gap/q/k);g.setTransform(k,0,0,k,0,L.p.gap/q-G*k);try{B={time:7+(performance.now()-ST.t0)/1e3};W=640;H=G+20;GROUND=G;wx5(g,a)}finally{B=B0;W=w0;H=h0;GROUND=gr}};return 1}
 function got6(){const o=lkLive();if(!o.area||!S5)return;const w=()=>{const m=S5[o.id];if(!m)return m===0&&setTimeout(w,120);if(ST&&ST.el.isConnected&&!ST.p5){ST.p5=1;place()}if(document.body.classList.contains('mzpg'))back();document.querySelectorAll('canvas[data-b5]').forEach(ban5c)};w()}
 /* page banner: the chosen look's own scenery with three of your critters in it, like the shop and event pictures in a run */
-function ban5c(c){const o=lkLive(),h=136,w=c.parentElement.clientWidth?Math.max(120,Math.round(h*c.parentElement.clientWidth/c.parentElement.clientHeight)):420;c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+/*SNAP1: the drawn banner is kept (BN5) and drawn ahead of time by pre5() while the menu is idle, so opening a page does not wait for it*/const BN5={k:'',c:null};
+function pre5(){try{if(run||!document.body.classList.contains('ontitle'))return;back();const o=lkLive();if(o.area)return;const q=JSON.parse(localStorage.getItem('cr_bw')||'null');if(q&&q[0]===innerWidth&&BN5.k!==o.id+'|'+q[1])setTimeout(()=>{if(run)return;const d=document.createElement('canvas');ban5c(d,q[1])},60)}catch(e){}}
+function ban5c(c,pw){const o=lkLive(),h=136,w=pw||(c.parentElement.clientWidth?Math.max(120,Math.round(h*c.parentElement.clientWidth/c.parentElement.clientHeight)):420);c.width=w;c.height=h;const g=c.getContext('2d'),ky=o.id+'|'+w;g.imageSmoothingEnabled=false;if(!o.area&&BN5.k===ky){g.drawImage(BN5.c,0,0);return}
  if(o.area){const m=S5[o.id];if(m&&m.naturalWidth){const s=Math.max(w/m.naturalWidth,1),hh=m.naturalHeight*s;g.drawImage(m,0,-Math.max(0,hh*.52-h*.74),m.naturalWidth*s,hh)}else{const t=document.createElement('canvas');areaCv(t,o.id,w,h,112,7);g.drawImage(t,0,0)}}
- else{const p={...lay({id:o.id,pc:1},{t:0,b:300,r:0},640,360).p,ground:.74,ms:60,sunR:9,mh:.36,hz:.1,ped:0};p.clouds=p.clouds.map(q=>[q[0],q[1],q[2]*.5]);p.trees=p.trees.map(q=>[q[0],q[1],q[2]*.55,q[3]]);p.ts=.6;p.gk=.5;p.fh=5;p.fire=0;for(const x of PX.make(w,h,p))g.drawImage(x.c,x.x,0)}
+ else{const p={...lay({id:o.id,pc:1},{t:0,b:300,r:0},640,360).p,ground:.74,ms:60,sunR:9,mh:.36,hz:.1,ped:0};p.clouds=p.clouds.map(q=>[q[0],q[1],q[2]*.5]);p.trees=p.trees.map(q=>[q[0],q[1],q[2]*.55,q[3]]);p.ts=.6;p.gk=.5;p.fh=5;p.fire=0;for(const x of PX.make(w,h,p))g.drawImage(x.c,x.x,0);const k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(c,0,0);BN5.k=ky;BN5.c=k;if(!pw)try{localStorage.setItem('cr_bw',JSON.stringify([innerWidth,w]))}catch(e){}}
 }
 function ban5(s,h,b){const l=h.nextElementSibling&&h.nextElementSibling.matches('p.lead')?h.nextElementSibling:null,d=document.createElement('div'),r=b.parentElement,i=HI[h.textContent.trim()]||'look',K=[...STARTERS.map(s=>s[0]),...WILDU].sort((a,b)=>(mOf(b).xp||0)-(mOf(a).xp||0)).slice(0,3);d.className='scn5 b5';d.innerHTML=`<div class="im"><canvas data-b5="1"></canvas>${K.map(k=>`<i class="c5"><canvas class="pt" data-k="${k}"></canvas></i>`).join('')}</div><div class="tx"><div class="h5">${med(i)}</div></div><div class="rt"></div>`;b.textContent='‹ Menu';b.setAttribute('aria-label','Main menu');s.prepend(d);d.querySelector('.h5').append(h);if(l)d.querySelector('.tx').append(l);d.querySelector('.rt').append(b);if(!r.children.length)r.remove();css6();ban5c(d.querySelector('canvas'));portraits();return 1}
 addEventListener('resize',()=>{clearTimeout(ban5.t);ban5.t=setTimeout(()=>document.querySelectorAll('canvas[data-b5]').forEach(ban5c),180)});
@@ -9159,7 +9169,7 @@ function whIn(cv){const no=()=>{},k={run,B,LQ,UQ,HATQ,SHF,SHRON,TIME,sfx,cry,cry
 function*whFight(S,mut){const h=document.createElement('div');h.innerHTML='<canvas width="4" height="4"></canvas>';const cv=h.firstChild;let R=S,b={speed:1},o=null,first=1;
  while(!o){const out=whIn(cv),t=performance.now();
   try{run=R;B=b;if(first){first=0;if(mut)mut(run);RZ=1;try{startBattle(run.fight)}finally{RZ=0}}
-   while(!B.res&&B.time<150&&performance.now()-t<WHQ.ms)step(1/30);
+   for(let i=1;!B.res&&B.time<150;i++){step(1/30);if(!(i&3)&&performance.now()-t>=WHQ.ms)break}
    if(B.res||B.time>=150){const f=a=>a.reduce((s,u)=>s+(u.alive?Math.max(0,u.hp):0),0)/(a.reduce((s,u)=>s+u.max,0)||1),w=B.res&&B.res!=='lose'?1:0;o={w,m:w?1+f(B.p):1-f(B.e)}}R=run;b=B}
   catch(x){WHERR=x;return null}finally{out()}
   yield}
@@ -9180,14 +9190,17 @@ function whCands(S){const T=S.team,n=T.length,ro=T.map(roleC),o=[],h=ro.indexOf(
  for(const R of['Healer','Tank','Damage'])T.forEach((c,i)=>{const d=whRole(c,R);if(!d||R==='Healer'&&S.chal==='docs')return;const has=ro.filter(x=>x===R).length;o.push({g:R,c:i,k2:d,f:r=>{r.team[i]=whC(d);if(R==='Tank'&&i)whMv(i,0)(r)},x:`${NM(c)} as a ${R==='Damage'?'Damage critter':R}: ${NM(d)}`,y:R==='Damage'?'More damage would have ended this fight before your team fell.':`${has?`One ${R} was not enough here.`:`This team had no ${R}.`} Pick the ${R} form when it evolves.`})});
  return o}
 /*the plan: try each change WHQ.scr times, then play the best of each kind WHQ.n more times. Only those second numbers are shown, so a lucky first try does not count*/
-function*whPlan(S){const J=WHJ,C=whCands(S),base={n:0,w:0},Q={...WHQ};J.tot=C.length*Q.scr+Q.n*5;
+function*whPlan(S){const J=WHJ,C=whCands(S),base={n:0,w:0},Q={...WHQ};J.tot=Q.n+C.length*Q.scr+Q.n*5;
  const one=function*(f){J.done++;return yield*whFight(whC(S),f)};
- /*slow phone: fewer replays, so the answer still comes in reasonable time*/
- for(const c of C){if(c===C[1]&&J.w/J.done>80){Q.scr=2;Q.n=6;Q.min=2;J.tot=C.length*2+30}c.m=0;for(let i=0;i<Q.scr;i++){const o=yield*one(c.f);if(!o)return null;c.m+=o.m/Q.scr}}
- for(let i=0;i<Q.n;i++){const o=yield*one(null);if(!o)return null;base.w+=o.w;base.n++}
+ /*SNAP1: the unchanged fight comes first. If the team wins it at least half the time the answer is "bad luck" whatever else would help, so nothing more is tried*/
+ for(let i=0;i<Q.n;i++){/*slow phone: fewer replays, so the answer still comes in reasonable time*/if(i===3&&J.w/J.done>80){Q.scr=2;Q.n=6;Q.min=2;J.tot=C.length*2+36}const o=yield*one(null);if(!o)return null;base.w+=o.w;base.n++}
+ if(base.w*2>=Q.n)return{b:base.w,n:Q.n,l:[],up:null};J.base=base.w;J.n=Q.n;
+ for(const c of C){c.m=0;for(let i=0;i<Q.scr;i++){const o=yield*one(c.f);if(!o)return null;c.m+=o.m/Q.scr}}
  const top=[];for(const g of['line','item','Healer','Tank','Damage']){const b=C.filter(c=>c.g===g).sort((a,b)=>b.m-a.m)[0];if(b)top.push(b)}J.tot=J.done+Q.n*top.length;
- for(const c of top){c.w=0;for(let i=0;i<Q.n;i++){const o=yield*one(c.f);if(!o)return null;c.w+=o.w}}
- const L=top.filter(c=>c.w>=base.w+Q.min).sort((a,b)=>b.w-a.w).slice(0,3).map(c=>({g:c.g,w:c.w,x:c.x,y:c.y,k:c.c!=null?artKey(S.team[c.c]):'',k2:c.k2?artKey(c.k2):'',it:c.df?c.df.map(d=>d[0]):0}));
+ const pk=c=>({g:c.g,w:c.w,x:c.x,y:c.y,k:c.c!=null?artKey(S.team[c.c]):'',k2:c.k2?artKey(c.k2):'',it:c.df?c.df.map(d=>d[0]):0});
+ for(const c of top){c.w=0;for(let i=0;i<Q.n;i++){if(c.w+Q.n-i<base.w+Q.min){c.w=-1;break}/*can no longer help enough to be shown*/const o=yield*one(c.f);if(!o)return null;c.w+=o.w}
+  if(c.w===Q.n&&!J.part)J.part={b:base.w,n:Q.n,l:[pk(c)],up:null}/*won every time: nothing can beat it, so show it now*/}
+ const L=top.filter(c=>c.w>=base.w+Q.min).sort((a,b)=>b.w-a.w).slice(0,3).map(pk);
  /*nothing worked: how much stronger would it have had to be?*/let up=null;if(!L.length&&base.w*2<Q.n)for(const v of[2,4]){let w=0;J.tot=J.done+Q.n;for(let i=0;i<Q.n;i++){const o=yield*one(r=>r.team.forEach(c=>c.lv+=v));if(!o)return null;w+=o.w}up=[v,w];if(w>=Q.n*.6)break}
  return{b:base.w,n:Q.n,l:L,up}}
 const whPt=k=>`<canvas class="pt" data-k="${k}" data-r="0"></canvas>`;
@@ -9214,10 +9227,13 @@ function whHTML(R,hurt){let h='';const n=R&&R.n;
 @media(max-width:480px){.whc .whp canvas{width:46px;height:46px}.whc{gap:8px}.why{padding:12px}}`;document.head.appendChild(s)}
 /*a few replays per frame, so the page stays smooth. Stops when the page is left*/
 function whStart(){const S=WHS&&JSON.parse(WHS),el=()=>document.getElementById('why');if(!S||!S.fight||!el())return;const hurt=whHurt(),J=WHJ={done:0,tot:60,t0:performance.now()},it=whPlan(S);J.w=0;
- const go=()=>{if(WHJ!==J||!el())return;const t=performance.now();let r;do{r=it.next()}while(!r.done&&performance.now()-t<WHQ.ms);J.w+=performance.now()-t;
-  if(!r.done){const b=document.querySelector('#why .whg i');if(b)b.style.width=Math.min(98,J.done/J.tot*100)+'%';setTimeout(go,6);return}
-  J.ms=performance.now()-J.t0;const e=el();if(!r.value){e.remove()}else{J.R=r.value;whKeep(r.value);e.innerHTML=whHTML(r.value,hurt);portraits()}try{govSave($('#ovb').innerHTML)}catch(x){}};
- setTimeout(go,900)}
+ const nx=new MessageChannel();/*back to back slices: a timer left the phone idle 40% of the time*/const go=()=>{if(WHJ!==J||!el()){nx.port1.close();return}const t=performance.now();let r;do{r=it.next()}while(!r.done&&performance.now()-t<WHQ.ms);J.w+=performance.now()-t;
+  if(!r.done){const g=`<div class="whg"><i></i></div>`;/*SNAP1: early answers. First how the fight goes as played, then a change that won every time*/
+   if(J.part&&!J.pt2){J.pt2=1;el().innerHTML=whHTML(J.part,hurt).replace(/<p class="whf">[\s\S]*$/,`<p class="whn">Checking what else would have helped.</p>${g}`);portraits()}
+   else if(J.n&&!J.pt1){J.pt1=1;J.fst=performance.now()-J.t0;const w=document.querySelector('#why .whg');if(w)w.insertAdjacentHTML('beforebegin',whBar('As you played it',J.base,J.n,'r'))}
+   const b=document.querySelector('#why .whg i');if(b)b.style.width=Math.min(98,J.done/J.tot*100)+'%';nx.port2.postMessage(0);return}
+  nx.port1.close();J.ms=performance.now()-J.t0;const e=el();if(!r.value){e.remove()}else{J.R=r.value;whKeep(r.value);e.innerHTML=whHTML(r.value,hurt);portraits()}try{govSave($('#ovb').innerHTML)}catch(x){}};
+ nx.port1.onmessage=go;setTimeout(go,350)}
 {const g0=gameOver;gameOver=function(){const m0=modal;modal=h=>m0(WHS&&!run.prac?h.replace(/<p class="adv">[\s\S]*?<\/p>/g,'').replace(/(▼ Scroll down for your run details<\/p><\/div>)/,`$1<section class="why" id="why" aria-live="polite">${whHTML(null,whHurt())}</section>`):h);try{g0()}finally{modal=m0}whStart()}}
 /*a reload while it was still replaying: the saved page has only the loading bar, so drop that box*/
 {const t0=title;title=function(){const r=t0.apply(this,arguments);try{const e=document.getElementById('why');if(e&&e.querySelector('.whg')&&!(WHJ&&!WHJ.ms))e.remove()}catch(x){}return r}}
@@ -9411,6 +9427,7 @@ if(window.__padTest)window.__pad=()=>({on,k:cur&&key(cur),t:cur&&(cur.textConten
 /*end PAD1*/
 /*PC1 (desktop app and, since 0.19, the sideloaded Android app: ccPC.phone is true there; added by prepare.js, never in the web game): Full screen, Quit and patches in Settings, plus the "patch ready" bar.*/
 if(window.ccPC){
+let PCD=null;/*display state, from the app*/
 const PCM={ready:'A new patch is ready.',none:'You have the newest version.',offline:'Could not reach the patch server. You can keep playing.',off:''};
 const pcDate=v=>{const d=new Date(parseInt(v,10)*1000);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const pcBar=()=>{if(document.getElementById('pcb'))return;const d=document.createElement('div');d.id='pcb';d.setAttribute('role','status');d.innerHTML='<span>A new patch is ready.</span><button class="go" data-pc="apply">Restart now</button><button data-pc="later">Later</button>';document.body.appendChild(d)};
@@ -9420,14 +9437,27 @@ let pcLater=0;/*Later was pressed: stay quiet until the next start*/
 {let last=0;const ask=async()=>{if(Date.now()-last<60000)return;last=Date.now();try{if(await ccPC.check()==='ready'&&!pcLater)pcBar()}catch(x){}};
 setTimeout(ask,1500);setInterval(ask,3e5);window.addEventListener('focus',ask)}
 {const f=sndModal;sndModal=function(x){f(x);const m=document.querySelector('#ovb');if(!m||!m.querySelector('.setg'))return;const c=[...m.querySelectorAll('p.sub')].find(p=>p.textContent==='Credits')||m.querySelector('.crd'),d=document.createElement('div');d.id='pcs';
- d.innerHTML='<p class="sub mzsec" style="margin:12px 0 6px">'+(ccPC.phone?'Phone':'PC')+' app</p><div class="setg">'+(ccPC.phone?'':'<button data-pc="fs">Full screen (F11)</button>')+'<button data-pc="check" hidden>Check for patches</button>'+(ccPC.phone?'':'<button data-pc="quit">Quit game</button>')+'</div><p class="sub" id="pcv" role="status"></p>';
+ d.innerHTML='<p class="sub mzsec" style="margin:12px 0 6px">'+(ccPC.phone?'Phone':'PC')+' app</p><div class="setg">'+(ccPC.phone?'':ccPC.display?'':'<button data-pc="fs">Full screen (F11)</button>')+'<button data-pc="check" hidden>Check for patches</button>'+(ccPC.phone?'':'<button data-pc="quit">Quit game</button>')+'</div><p class="sub" id="pcv" role="status"></p>';
  c.parentNode.insertBefore(d,c);
+
+ const h2=m.querySelector('h2');if(ccPC.display&&!ccPC.phone&&h2){const e=document.createElement('div');e.id='pcw';e.innerHTML='<p class="sub mzsec" style="margin:0 0 6px">Display</p><div class="setg" style="margin-bottom:12px"><button data-pc="full"></button><button data-pc="size"></button><button data-pc="zoom"></button></div>';h2.after(e);if(PCD)pcD(PCD);ccPC.display().then(pcD)}
  ccPC.info().then(i=>{d.querySelector('[data-pc=check]').hidden=!i.updates;d.querySelector('#pcv').textContent='Game version: '+pcDate(i.game)})}}
+/*Full screen, window size and interface size (apps from 0.3.0 on; older ones keep the single Full screen button)*/
+const pcD=s=>{PCD=s;const q=k=>document.querySelector('#pcw [data-pc='+k+']');if(!q('full'))return;const dr=!!document.querySelector('#ovb .setg [data-a].mzsw'),set=(b,l,v)=>{b.setAttribute('aria-label',l+': '+v);if(!dr){b.textContent=l+': '+v;return}b.classList.add('mzsw');b.innerHTML='<span>'+l+'</span>'+(v==='on'||v==='off'?'<i class="sw'+(v==='on'?' y':'')+'"></i>':'<em>'+v+'</em>')};
+ set(q('full'),'Full screen',s.full?'on':'off');set(q('size'),'Window size',s.full?'full screen':s.size.join(' × '));q('size').disabled=s.full;set(q('zoom'),'Interface size',s.zoom?Math.round(s.zoom*100)+'%':'auto '+Math.round(s.zoomNow*100)+'%')};
+if(ccPC.onDisplay)ccPC.onDisplay(pcD);
+const pcSet=async k=>{const s=PCD||await ccPC.display();if(k==='full')return ccPC.display({full:!s.full});if(k==='zoom')return ccPC.display({zoom:s.zooms[(s.zooms.indexOf(s.zoom)+1)%s.zooms.length]});
+ const L=s.sizes;if(!L.length)return s;let i=L.findIndex(([w,h])=>w===s.size[0]&&h===s.size[1]);if(i<0)i=L.filter(([w])=>w<=s.size[0]).length-1;return ccPC.display({size:L[(i+1)%L.length]})};
+/*Steam achievements: tell the app what this save has earned (META.hats). Sent again whenever that grows; without Steam the app ignores it*/
+if(ccPC.achievements){let n=-1;setInterval(()=>{try{const L=Object.keys(META.hats||{}).filter(k=>HACH.some(a=>a.id===k));if(L.length!==n){n=L.length;ccPC.achievements(L)}}catch(x){}},4000)}
+/*Quit on the title menu, so the game can be closed with a controller alone*/
+if(!ccPC.phone){const f=title;title=function(){const r=f.apply(this,arguments);try{const g=document.querySelector('.title.menu .mzf')||document.querySelector('.title.menu .credit');if(g&&!document.querySelector('.title [data-pc=quit]'))g.insertAdjacentHTML('afterbegin','<button class="mini" data-pc="quit">Quit game</button> ')}catch(x){}return r}}
 /*The title art is measured while the last screen's scroll bar is still there, which leaves a bare strip on the right. Draw it once more if so.*/
 if(!ccPC.phone){let t=0;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>{const c=document.querySelector('.title.mz .mzbg canvas'),w=c?c.getBoundingClientRect().width:0;if(w&&w<document.documentElement.clientWidth-3)title()},60)}).observe(document.documentElement)}
 window.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pc]');if(!b)return;e.stopPropagation();e.preventDefault();try{sfx('blip')}catch(x){}
  const k=b.dataset.pc;
  if(k==='fs')ccPC.fullscreen();
+ else if(k==='full'||k==='size'||k==='zoom')pcD(await pcSet(k));
  else if(k==='quit'){try{if(run){if(typeof B!=='undefined'&&B)fsnap();saveRun()}}catch(x){}ccPC.quit()}
  else if(k==='later'){pcLater=1;document.getElementById('pcb').remove()}
  else if(k==='apply'){try{if(run){if(typeof B!=='undefined'&&B)fsnap();saveRun()}}catch(x){}ccPC.apply()}
