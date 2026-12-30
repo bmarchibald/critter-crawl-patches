@@ -2560,7 +2560,7 @@ function resumeFight(){RZ=1;try{startBattle(run.fight)}finally{RZ=0}const s=run.
  B.time=s.t;B.banner={txt:'Fight resumed',t:0,col:'#bfe6ff'}}
 function resumePend(){const p=run.pend,n=run.last,adv=()=>levelFlow(advance);
  if(!p){if(LQ.length)levelFlow(()=>{closeModal();refresh()});return}
- if(p==='srelic')relicChoice('Choose a starting relic',()=>{run.pend=null;showMap()});
+ if(p==='srelic')srGo();
  else if(p==='post'&&n)postWin();
  else if(p==='erelic')relicChoice('Elite reward: choose a relic',()=>{stg('eitem');itemChoice('Elite reward: choose an item',()=>{stg('lv');adv()})});
  else if(p==='eitem')itemChoice('Elite reward: choose an item',()=>{stg('lv');adv()});
@@ -2622,7 +2622,7 @@ const RELICS={
  party:{cat:'Role',name:'Balanced party',desc:'If your team has a Healer, a Tank and a Damage critter, everyone gets +10% health and attack.'}
 };
 const TYREL={coal:'Fire',pearl:'Water',seed:'Grass',geode:'Rock',rod:'Electric',frost:'Ice',prism:'Bug',whet:'Normal',kite:'Sky'};
-const relFit=k=>chalIs('shelf')?false:!TYREL[k]||!run||run.team.some(c=>TATC(c).includes(TYREL[k]));/*SWEEP2*/
+const noRel=()=>chalIs('shelf')||twIs('rush')&&run.pend!=='srelic'&&run.pend!=='brelic';const relFit=k=>noRel()?false:!TYREL[k]||!run||run.team.some(c=>TATC(c).includes(TYREL[k]));/*SWEEP2*/
 const rel=id=>!!(run&&run.relics&&run.relics.includes(id));
 const TY=k=>DEFS[k].type;
 const luck=()=>rel('coin')?.2:0;
@@ -2632,6 +2632,7 @@ function relicChoice(title,done){
  run._next=done;tip('relic');
  modal(`<h2>${title}</h2><p class="sub">Relics are trainer gear. They last the whole run and affect your entire team.</p><div class="cpicks">${pool.map(k=>`<button class="ccard rc2" data-a="relic" data-id="${k}">${ricon(k)}<div><b>${RELICS[k].name}</b> <span class="tag">${RELICS[k].cat}</span><p>${RELICS[k].desc}</p></div></button>`).join('')}</div>${run.pend==='srelic'?'<div class="row"><button data-a="srback">‹ Back</button><button data-a="srmenu">Main menu</button></div>':''}`);
 }
+/*TWIST1: the starting relic screen, 3 picks in a row in a Relic rush daily*/const srGo=()=>{const k=twIs('rush')?TWSK.relics:1,n=run.relics.length;run.pend='srelic';relicChoice(k>1?`Choose a starting relic (${n+1} of ${k})`:'Choose a starting relic',()=>{if(run.relics.length<k){srGo();saveRun();return}run.pend=null;showMap()})};
 const randRelic=()=>{const p=Object.keys(RELICS).filter(k=>!run.relics.includes(k)&&relOK(k)&&relFit(k));return p.length?rnd(p):null};
 
 const ls=lv=>1+.15*(lv-1);
@@ -4438,7 +4439,7 @@ let CHB=null;
 function chips(){
  document.body.dataset.act=run?Math.min(3,run.act||1):1;document.body.dataset.area=areaOf();
  const sb=`<button class="chip sbtn" data-a="snd" aria-label="Settings">⚙ ${soundLabel()}</button>`+(run&&run.map?'<button class="chip sbtn" data-a="tomenu" aria-label="Main menu">☰ Menu</button><button class="chip sbtn tyt" data-ty="" aria-label="Type chart"><span class="tau2">▲</span><span class="tad2">▼</span> Types</button>':'');/*TYPEBTN1*/
- $('#chips').innerHTML=sb+(run?`${run.daily?'<span class="chip">Daily'+(D2FIRST&&run.dn>1?' practice':'')+'</span>':''}${run.buff?'<span class="chip">Red berry <i>'+(+run.buff||1)+'</i></span>':''}<span class="chip areac">${finPlace()||AREAN[areaOf()]}</span>${endlOn()?`<span class="chip">Endless · Fight ${run.endl.d+1}</span>`:`<span class="chip">Act ${run.act||1} · Floor ${Math.min(run.row+1,run.map.floors.length)} of ${run.map.floors.length}</span>`}${run.badges&&run.badges.length?`<span class="chip">Badges ${run.badges.map(k=>bico(k)).join('')||`<i>${run.badges.length}</i>`}</span>`:''}`:'');CHB=run?run.berries:null;
+ $('#chips').innerHTML=sb+(run?`${run.daily?'<span class="chip">Daily'+(twRun()?' · '+twRun().ic+' '+twRun().n:'')+(D2FIRST&&run.dn>1?' practice':'')+'</span>':''}${run.buff?'<span class="chip">Red berry <i>'+(+run.buff||1)+'</i></span>':''}<span class="chip areac">${finPlace()||AREAN[areaOf()]}</span>${endlOn()?`<span class="chip">Endless · Fight ${run.endl.d+1}</span>`:`<span class="chip">Act ${run.act||1} · Floor ${Math.min(run.row+1,run.map.floors.length)} of ${run.map.floors.length}</span>`}${run.badges&&run.badges.length?`<span class="chip">Badges ${run.badges.map(k=>bico(k)).join('')||`<i>${run.badges.length}</i>`}</span>`:''}`:'');CHB=run?run.berries:null;
 }
 function modal(h){const o=$('#ov'),m=$('#ovb'),was=o.classList.contains('on'),mk=h.slice(0,48),back=!was&&o.classList.contains('cls'),k2=mk+(run&&run._lv&&h.includes('lvrow')?run._lv.cur:'');/*GFEEL1: a pop-up that follows another one swaps its content in place instead of dropping in again; its cards deal in one after another*/m.classList.remove('sx','sw');m.innerHTML=h;o.classList.remove('cls');o._g=o.classList.contains('gov');if(!was)o.classList.toggle('pop',!back);if(!was||o._k2!==k2){m.classList.add('sw');if(was||back)m.classList.add('sx')}o._k2=k2;o.classList.add('on');if(!was||o._mk!==mk)$('#ovb').scrollTop=0;o._mk=mk;portraits()}
 const RMO=()=>SET.rm===1||SET.rm!==0&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4522,7 +4523,7 @@ function genMap(act){
  const lvOf=act===1?[1,2,3,3,4,4,5]:[0,1,1,2,2,3].map(x=>x+base);
  const W8={1:[['fight',1]],2:[['fight',.5],['event',.25],['shop',.15],['rest',.1]],3:[['fight',.4],['elite',.3],['event',.2],['shop',.1]],4:[['fight',.4],['elite',.2],['event',.2],['rest',.2]],5:[['fight',.4],['shop',.25],['event',.2],['elite',.15]],6:[['rest',.6],['shop',.4]]};
  const pickType=f=>{f+=off;let r=Math.random();for(const[t,p]of W8[f]){if((r-=p)<=0)return chalT(t,f)}return chalT(W8[f][0][0],f)};
- /*CHAL1*/const chalT=(t,f)=>!run||!run.chal?t:chalIs('closed')&&t==='shop'?(f>5?'rest':'event'):chalIs('naps')&&t==='rest'?'event':chalIs('elite')&&t==='fight'&&!(act===1&&f<2)?'elite':t;const floors=[],FIRST=shuffle(WILDN());let mkN;
+ /*CHAL1*/const chalT=(t,f)=>twIs('trip')&&t==='fight'&&!(act===1&&f<2)&&Math.random()<.5?'event':!run||!run.chal?t:chalIs('closed')&&t==='shop'?(f>5?'rest':'event'):chalIs('naps')&&t==='rest'?'event':chalIs('elite')&&t==='fight'&&!(act===1&&f<2)?'elite':t;const floors=[],FIRST=shuffle(WILDN());let mkN;
  for(let f=0;f<FLOORS;f++){
   const n=f===0?5:f===FLOORS-1?1:(Math.random()<.5?3:4),row=[];
   for(let i=0;i<n;i++){
@@ -4530,8 +4531,8 @@ function genMap(act){
    let nd;
    if(f===0&&act===1)nd={t:'catch',ks:[FIRST[i]],lv:1,rad:Math.random()<RADP?1:0};
    else if(f===FLOORS-1)nd={t:'gym',g:(run&&run.gyms?run.gyms[act-1]:'jeremy'),lv:GYMLV[act-1]};
-   else{mkN=(f,t)=>{const lv=lvOf[f];let nd=(t==='fight'||t==='elite')?{t,ks:Array.from({length:(act===1?(f<=2&&t==='fight'?1:2):t==='elite'?4:act===2?(f>=3?4:3):(f>=3?5:4))+(t==='elite'&&RK(2)?1:0)/*RANK2ELITE*/},()=>rnd(WILD)),lv,...(t==='elite'&&RK(2)?{x1:1}:{})}:t==='event'?{t,ev:rnd(Object.keys(EVENTS).filter(e=>e!=='altar'&&e!=='evo'&&!EVENTS[e].jack&&!EVENTS[e].nx&&!(EVENTS[e].amax<act))),k:rnd(WILD)}:{t};
-    if(act>1&&nd.ks&&Math.random()<.5)nd.wx=rnd(Object.keys(WX));return nd};nd=mkN(f,pickType(f))}
+   else{mkN=(f,t)=>{const lv=lvOf[f];let nd=(t==='fight'||t==='elite')?{t,ks:Array.from({length:(act===1?(f<=2&&t==='fight'?1:2):t==='elite'?4:act===2?(f>=3?4:3):(f>=3?5:4))+(t==='elite'&&RK(2)?1:0)/*RANK2ELITE*/+(t==='fight'&&twIs('buddy')&&!(act===3&&f>=3)?1:0)},()=>rnd(WILD)),lv,...(t==='elite'&&RK(2)?{x1:1}:{})}:t==='event'?{t,ev:rnd(Object.keys(EVENTS).filter(e=>e!=='altar'&&e!=='evo'&&!EVENTS[e].jack&&!EVENTS[e].nx&&!(EVENTS[e].amax<act))),k:rnd(WILD)}:{t};
+    if(nd.ks&&(twIs('storm')||act>1&&Math.random()<.5))nd.wx=rnd(Object.keys(WX));return nd};nd=mkN(f,pickType(f))}
    nd.x=x;row.push(nd);
   }
   floors.push(row);
@@ -4553,7 +4554,7 @@ function nodeText(n){
  const names=n.ks?n.ks.map(k=>DEFS[k].name).join(' + '):'';
  if(n.t==='catch')return`Catch ${n.rad?'Radiant ':''}${names}`;
  const wx=n.wx?' · '+WX[n.wx].name:'';
- if(n.t==='fight')return`${names} · Lv ${n.lv}${wx}`;
+ if(n.t==='fight')return`${names} · Lv ${n.lv}${trkTxt(n)}${wx}`;
  if(n.t==='elite')return`${R6E(n)?'Radiant elite':'Elite'} · Lv ${n.lv}${trkTxt(n)}${wx}${msTrTxt(n)}`;
  if(n.t==='shop')return'Shop';
  if(n.t==='rest')return'Rest';
@@ -4648,12 +4649,12 @@ function showMap(){
 }
 
 /* ---------- battle ---------- */
-/*RANK2ELITE (Brady 12/23): Rank 2+ map elites bring one more critter (node.x1). 5 enemies use the 5-slot layout; with the extra critter each elite enemy is a little weaker (R2EM by act, sim-tuned)*/const R2EM=[.8,.85,.88];let R2EK=1,ENE5=0;const PP=[[235,0],[165,-14],[106,8],[54,-6]],PP5=[[250,0],[201,-14],[153,8],[105,-6],[58,4]];function chalIs(k){return!!(run&&run.chal===k)}/*CHAL1*/const TMAX=()=>(chalIs('pocket')?3:5)-(run&&run.day?1:0);/*TEAM5; A1CAP5 (Brady 12/25): 5 slots from the start, was 4 in act 1. Sim: no win-rate change*/
+/*RANK2ELITE (Brady 12/23): Rank 2+ map elites bring one more critter (node.x1). 5 enemies use the 5-slot layout; with the extra critter each elite enemy is a little weaker (R2EM by act, sim-tuned)*/const R2EM=[.8,.85,.88];let R2EK=1,ENE5=0;const PP=[[235,0],[165,-14],[106,8],[54,-6]],PP5=[[250,0],[201,-14],[153,8],[105,-6],[58,4]];function chalIs(k){return!!(run&&run.chal===k)}/*TWIST1*/const TWSK={glass:1.5,long:1.5,berry:3,relics:4};function twIs(k){return!!(run&&run.tw===k)}/*CHAL1*/const TMAX=()=>(chalIs('pocket')?3:5)-(run&&run.day?1:0);/*TEAM5; A1CAP5 (Brady 12/25): 5 slots from the start, was 4 in act 1. Sim: no win-rate change*/
 const ev0=c=>!!evoOf(c);
 function unitOf(c,side,i,elite){
  if(side==='e'&&R8ON&&c&&!c.rad){c.rad=1;c.shiny=1;c.r8=1}
  const s=stats(c),d=DEFS[c.key],m=(elite?1.4:1)*(side==='e'&&run?((run.act||1)===1?([.4,.65,.85,1,1,1,1,1][run.row]??1):GYMNOW?1:((ROWM[run.act-2]||[])[run.row]??1)):1);
- const max=Math.round(s.hp*m*HPM*(side==='e'?(mvCurse('hp')?MVK.curseHp:1)*(RK(1)?1.12:1)*(RK(5)&&c.boss?[1.1, 1.2, 1.3][(run.act||1)-1]||1.3:1):1));
+ const max=Math.round(s.hp*m*HPM*(side==='e'?(mvCurse('hp')?MVK.curseHp:1)*(RK(1)?1.12:1)*(RK(5)&&c.boss?[1.1, 1.2, 1.3][(run.act||1)-1]||1.3:1):1)*(twIs('long')?TWSK.long:1));
  const u={c,rad:c.rad,key:c.key,side,lv:c.lv,role:c.role,aug:c.aug,items:c.items||[],max,hp:Math.max(1,Math.round(max*(c.hpf??1))),atk:s.atk*(elite?1.15:1)*(side==='e'&&RK(3)?1.1:1)*(side==='e'&&mvCurse('atk')?MVK.curseAtk:1),spd:s.spd,
   t:Math.random()*.4-.5,ph:Math.random()*6,sd:i*.12+(side==='e'?.25:0),kb:0,hop:0,tr:0,bt:0,wind:0,dd:0,hd:0,tk:0,grow:0,gt:0,p2:0,wt:0,slept:0,sl:0,slT:0,blT:0,blM:.3,charge:0,db:0,ft:0,asleep:c.role==='nap',heat:0,hits:0,armor:0,shield:0,horns:0,dots:[],lt:0,flash:0,pt:0,rt:0,glow:0,alive:true,elite,
   s:VSZ(c.key)*1.5*(elite?1.15:1),x:side==='p'?(run&&run.team.length>4?PP5:PP)[i][0]:640-((ENE5?PP5:PP)[i]||PP5[4])[0],y:0,dy:((side==='p'&&run&&run.team.length>4)||(side==='e'&&ENE5)?PP5:PP)[i][1],face:side==='p'?1:-1};
@@ -4717,14 +4718,14 @@ const GPLAY={
  tyler:{n:'Potluck',d:'Every 6 seconds one of his other critters shares food: the most hurt critter on his team heals 12%.'},
  dallin:{n:'Wingmates',d:'Right after Gryphoon dives, his other critters swoop in too, each hitting whoever is now in front.'}};
 const TRKE=[.94,.98,.96],TRKG=[.98,.98,.96];
-const trkOn=()=>!!(run&&run.trk1&&!run.prac&&!endlOn()&&(RK(1)||(run.act||1)>1));
-function trkOf(n){if(!n||n.t!=='elite'||n.rival||n.fin||n.prize||n.legend||!n.ks||n.ks.length<2||!trkOn())return null;
+const trkOn=()=>!!(run&&run.trk1&&!run.prac&&!endlOn()&&(RK(1)||twIs('trick')||(run.act||1)>1));
+function trkOf(n){if(!n||n.t!=='elite'&&!(n.t==='fight'&&twIs('trick'))||n.nb||n.rival||n.fin||n.prize||n.legend||!n.ks||n.ks.length<2||!trkOn())return null;
  const a=run.act||1,L=a===1?['aim','jam','amb','boom']:['aim','jam','pick','amb','tag','boom'];let h=2166136261;const s=n.ks.join()+n.lv+a+Math.round((n.x||0)*997);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;return L[(h>>>0)%L.length]}
 const gplayOf=g=>trkOn()&&GPLAY[g]?g:null;
 const trkTxt=n=>{const k=trkOf(n);return k?' · '+TRKS[k].n:''};
 const trkPv=n=>{const k=trkOf(n);return k?`<p class="sub trkp"><b>${TRKS[k].ic} Pack trick, ${TRKS[k].n}:</b> ${TRKS[k].d} <b>${k==='pick'?'':'It stops when the captain faints.'}</b> ${TRKS[k].tip}</p>`:''};
 const gplayPv=g=>{const k=gplayOf(g);return k?`<p class="sub trkp"><b>Team play, ${GPLAY[k].n}:</b> ${GPLAY[k].d}${k==='jack'?'':' It stops when they have all fainted.'}</p>`:''};
-function trkStart(node){B.tk=null;if(node.t==='elite'){const k=trkOf(node);if(!k)return;const c=B.e[1];c.cap=1;B.tk={k,t:0,cap:c}}
+function trkStart(node){B.tk=null;if(node.t!=='gym'){const k=trkOf(node);if(!k)return;const c=B.e[1];c.cap=1;B.tk={k,t:0,cap:c}}
  else if(node.t==='gym'&&!node.fin&&!node.endl){const k=gplayOf(node.g||'jeremy');if(k&&B.e.some(x=>!x.boss))B.tk={k,t:0,g:1}}}
 const trkHit=()=>{let b=null,m=-1;for(const x of B.p)if(x.alive){const v=atkOf(x)*ATKR(x);if(v>m){m=v;b=x}}return b};
 const trkSay=(t,c)=>{B.banner={txt:t,t:0,col:c||'#ffb36b'}};
@@ -4783,7 +4784,7 @@ function startBattle(node){run.team.forEach(c=>{delete c.evNew});fclSet();setAre
  let foes;const L=node.t==='gym'?LEADERS[node.g||'jeremy']:null;
  GYMNOW=L?(node.g||'jeremy'):false;if(L)foes=gymTeam(node).map(t=>{const c=wild(t.k,node.lv+t.d);c.role=t.role;c.aug=[...(t.aug||[])];c.items=[...(t.items||[])];c.rad=t.rad?1:0;if(t.fu)c.fu={...t.fu};if(t.evo)c.evo=t.evo;if(t.spec)c.spec=t.spec;if(t.ace){c.boss=1;if(RK(5)&&(run.act||1)>=2&&c.items.length<3)c.items.push(fullItem())}return c});
  else{foes=node.ks.map(k=>wild(k,node.lv+mvTough(node)));foes.forEach((c,i)=>node.t==='catch'?c.role=ER[c.key]:buildFoe(c,elite,node.rl&&node.rl[i]));if(R6E(node))foes.forEach(c=>{c.rad=1;c.shiny=1})}
- R8ON=node.t==='gym'?RK(8):RK(LASTC)&&node.t!=='catch';if(R8ON)foes.forEach(c=>{if(!c.rad)c.r8=1;c.rad=1;c.shiny=1});if(rexRad(node))foes.forEach(c=>{if(!c.rad)c.r8=1;c.rad=1;c.shiny=1});if(node.rival)rexFoes(foes);ENE5=foes.length>4?1:0;{const n0=foes.length-(node.x1?1:0),b0=(run.act||1)===3&&elite?4:3;GRPK=!L&&!node.rival&&(run.act||1)>1&&n0>b0&&(node.t==='fight'||node.t==='elite')?Math.pow(b0/n0,GRPE):1;if(node.t==='fight'&&!node.rival&&!node.legend&&!node.endl&&!run.prac&&!run.o27)GRPK*=(FGT[(run.act||1)-1]||1)*flowK()}if(node.fin&&!run.o27)GRPK*=FBK;if(node.rival&&(run.act||1)>1&&!run.o27)GRPK*=rexM();R2EK=node.x1?(R2EM[(run.act||1)-1]||1):1;if(trkOf(node))R2EK*=TRKE[(run.act||1)-1];
+ R8ON=twIs('glow')?node.t!=='catch':node.t==='gym'?RK(8):RK(LASTC)&&node.t!=='catch';if(R8ON)foes.forEach(c=>{if(!c.rad)c.r8=1;c.rad=1;c.shiny=1});if(rexRad(node))foes.forEach(c=>{if(!c.rad)c.r8=1;c.rad=1;c.shiny=1});if(node.rival)rexFoes(foes);ENE5=foes.length>4?1:0;{const n0=foes.length-(node.x1?1:0),b0=(run.act||1)===3&&elite?4:3;GRPK=!L&&!node.rival&&(run.act||1)>1&&n0>b0&&(node.t==='fight'||node.t==='elite')?Math.pow(b0/n0,GRPE):1;if(node.t==='fight'&&!node.rival&&!node.legend&&!node.endl&&!run.prac&&!run.o27)GRPK*=(FGT[(run.act||1)-1]||1)*flowK()}if(node.fin&&!run.o27)GRPK*=FBK;if(node.rival&&(run.act||1)>1&&!run.o27)GRPK*=rexM();R2EK=node.x1?(R2EM[(run.act||1)-1]||1):1;if(trkOf(node))R2EK*=TRKE[(run.act||1)-1];
  WXNOW=node.wx||null;
  if(node.t==='catch')foes[0].shiny=foes[0].rad=node.rad?1:0;/*RADMAP1: the stop's saved roll decides alone, so the map never lies*/
  if(node.legend)foes.forEach(c=>{c.rad=1;c.boss=1;c.shiny=1});foes.forEach(RDN);if(node.t==='catch')node.sh=foes[0].shiny?1:0;
@@ -5002,7 +5003,7 @@ function stallCk(){if(B.sdT!=null||B.time>45||B.res)return;const f=a=>{let h=0,m
 function heal(u,a,quiet,src){if(!u.alive||u.egg||(B&&B.ot))return;if(u.gw>0)a*=.5;if(u.side==='p'&&B&&B.pol>B.time)a*=TKK.pol;if(src&&src.items&&!(quiet&&src===u)&&has(src,'breeze'))a*=IT_(src).breeze;/*LVR1*/if(src&&src.c&&B){if(src!==u&&TR(u,'bloodpact'))return;if(has(src,'helping'))a*=1+Math.min(.75,.03*((B.time||0)+(MS(src,'helping')?8:0)))*MK(src,'helping');if(TR(src,'triage'))a*=u.hp<u.max*.5?2.2:0.8;if(TR(u,'selfless'))a*=.5;if(src!==u){if(TR(src,'selfless'))a*=2.2;if(TR(src,'favorite'))a*=allyOf(src)[0]===u?2.2:0.8;if(TR(src,'overdrive'))a*=B.time<15?2:0.85;if(TR(src,'blessing')){a*=0.9;u.blsT=B.time+4}if(TR(src,'wardheal')){a*=0.9;u.shield=Math.min(Math.max(u.shield||0,u.max*0.6),(u.shield||0)+a*1)}}if(TR(u,'ironhide'))a*=0.8;if(has(src,'overflow')){const o=a-(u.max-u.hp),cap=u.max*.2*MK(src,'overflow');if(o>0&&(u.shield||0)<cap)u.shield=Math.min(cap,(u.shield||0)+o);if(o>0&&MS(src,'overflow')){const w=allyOf(src).filter(x=>x!==u&&x.hp<x.max&&!(x.gw>0)).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w){const g=Math.min(o*.5,w.max-w.hp);w.hp+=g;src.hd+=g}}}}if(src&&src.fx&&src.fx.healOut)a*=src.fx.healOut;if(src&&src.side==='p'&&rel('pearl')&&TAT(src).includes('Water')&&src!==u)a*=1.5;let h=Math.min(a,u.max-u.hp);QX.healed(u,Math.max(0,h),src,a);h=Math.min(h,u.max-u.hp)/*DBG1227: a jackpot or splash can heal it first*/;if(h<=0)return;u.hp+=h;rcHeal(u,h);if(src)src.hd+=h;if(src&&src.side==='p'&&rel('satchel')&&src.c&&roleC(src.c)==='Healer')u.shield=(u.shield||0)+h;if(!quiet&&h>=3)sfx('heal');if(!quiet&&h>=1)frHl(u,h)}
 function dmg(t,amt,src,kind,nm){
  if(!t.alive||t.svT>B.time)return;const am0=amt;if(t.egg){eggHit(t,amt,src,kind,nm);return}
- if(t.gw>0&&src&&src.side!==t.side&&kind!=='link')amt*=IT_(src).wound;if(kind==='blast'&&src&&src.items&&has(src,'breeze'))amt*=IT_(src).breeze;/*TYPEADV1*/let TE=0;if(src&&src!==t&&src.side!==t.side&&kind!=='link'){TE=TAE(TAT(src),TAT(t));if(TE)amt*=TE>0?TAK.s:TAK.w}
+ if(t.gw>0&&src&&src.side!==t.side&&kind!=='link')amt*=IT_(src).wound;if(kind==='blast'&&src&&src.items&&has(src,'breeze'))amt*=IT_(src).breeze;if(src&&src.side!==t.side&&kind!=='link'&&twIs('glass'))amt*=TWSK.glass;/*TYPEADV1*/let TE=0;if(src&&src!==t&&src.side!==t.side&&kind!=='link'){TE=TAE(TAT(src),TAT(t));if(TE)amt*=TE>0?TAK.s:TAK.w}
  if(t.key==='buzzillion'&&t.side==='e')amt*=(!kind||kind==='atk')?BZK.dr:(kind==='blast'||kind==='dot')?BZK.ao:1;
  if(src&&src.side==='p'&&t.side==='e'&&rel('mark')&&src.c&&roleC(src.c)==='Damage'&&t.hp<t.max*.5)amt*=2.25;
  if(kind==='atk'&&t.side==='p'&&rel('kite')&&Math.random()<.12){pop(t,'Dodge!','#dff4ff');sfx('dodge');return}
@@ -5703,9 +5704,9 @@ function finish(){
  if(b.res==='lose'){lostInfo(b);if(run.lost){run.lost.st=frStory(b);run.lost.rc=rcShare(RCX.get(run.lost.st))}if(b.node.rival&&!b.node.warm){REXM().l++;saveMeta()}stopSong();playSong('defeat');gameOver();return}
  stopSong();playSong('victory');lfSave(b);if(run.lf)run.lf.st=frStory(b);
  run.team.forEach(c=>c.hpf=Math.min(1,c.hpf+(RK(4)?0.04:.25)));
-  const n=b.node,xg=run.prac?PRQ.xp[run.row]:(5+5*(run.act||1))*(n.t==='gym'?3:n.t==='elite'?2:1),ups=gainXp(xg),lv=0;const br=Math.round((n.t==='gym'?[15,20,20][(run.act||1)-1]:([6,9,10][(run.act||1)-1]+run.row)*(n.t==='elite'?2:1))*(rel('charm')?1.5:1))+(b.coin===2?WK.cb:0);
+  const n=b.node,xg=run.prac?PRQ.xp[run.row]:(5+5*(run.act||1))*(n.t==='gym'?3:n.t==='elite'?2:1),ups=gainXp(xg),lv=0;const br=Math.round((n.t==='gym'?[15,20,20][(run.act||1)-1]:([6,9,10][(run.act||1)-1]+run.row)*(n.t==='elite'?2:1))*(rel('charm')?1.5:1)*(twIs('berry')&&n.t==='fight'&&!n.prize&&!n.rival?TWSK.berry:1))+(b.coin===2?WK.cb:0);
  {const rq=rcrOpts(b,n);if(rq)run.rcr={br,lv:n.lv,o:rq};else{run.rcr=null;run.berries+=br;RST().br+=br}}
- const drops=run.prac||n.t==='gym'||n.t==='elite'||n.prize?[]:[rnd(Object.keys(COMP))];
+ const drops=run.prac||n.t==='gym'||n.t==='elite'||n.prize||twIs('berry')&&n.t==='fight'&&!n.rival?[]:[rnd(Object.keys(COMP))];
  run.inv.push(...drops);run.last=n;let pz='';
  if(n.prize){const p=n.prize,it=Array.from({length:p.items||0},fullItem);run.inv.push(...it);if(p.berries)run.berries+=p.berries;
   if(p.join&&run.team.length<TMAX()){const c=joinMon(p.join,1,p.rad?1:undefined,p.shiny?1:undefined);pz+=`${N(p.join)} joins your team at Lv ${c.lv}. `}
@@ -5900,7 +5901,7 @@ function applyLv(){
 }
 function advance(){if(msDay())return;closeModal();run.pend=null;run.path.push([run.row,run.cur]);run.row++;mvSkip();run.sel=null;showMap()}
 function gymWin(n,rc){const g=n.g||'jeremy',L=LEADERS[g];
- modal(`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div><p class="sub">${bico(g,'big')}<b>${L.badge} earned (${run.badges.length} of 3).</b> Your team levels up and fully heals. ${chalIs('shelf')?'Pick a prize item':'Pick a badge relic'}, then head into act ${(run.act||1)+1}. If two of your critters can fuse, a Fusion Altar waits behind the gym first.</p>${rc}<div class="row"><button class="go" data-a="actgo">Continue</button></div>`)}
+ modal(`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div><p class="sub">${bico(g,'big')}<b>${L.badge} earned (${run.badges.length} of 3).</b> Your team levels up and fully heals. ${noRel()?'Pick a prize item':'Pick a badge relic'}, then head into act ${(run.act||1)+1}. If two of your critters can fuse, a Fusion Altar waits behind the gym first.</p>${rc}<div class="row"><button class="go" data-a="actgo">Continue</button></div>`)}
 function nextAct(){closeModal();run.team.forEach(c=>c.hpf=1);levelFlow(()=>actRewards('brelic'))}
 function actRewards(p){const fin=()=>{run.pend=null;
  rtBank();run.act=(run.act||1)+1;run.row=0;run.path=[];run.cur=null;run.shop=null;run.map=run.daily?seeded('daily|'+run.daily+'|m'+run.act,()=>genMap(run.act)):genMap(run.act);showMap();
@@ -5991,7 +5992,7 @@ function nodePrev(j){const n=run.map.floors[run.row]&&run.map.floors[run.row][j]
  if(n.t==='catch'){const k=n.ks[0],ev=(EVO[k]||[]).map(f=>`${RIC[f.role]||''} ${f.name} (${f.role})`).join(', ');
   h=`<h2>${n.rad?`<svg class="rdh" viewBox="-26 -26 52 52" aria-hidden="true">${radMk(18)}</svg>`:''}Catch ${n.rad?'Radiant ':''}${DEFS[k].name}</h2><p class="sub">Beat it in a fight and it can join your team.</p><div class="cpicks">${monCard(k,n.lv,'',n.rad)}</div>${evoList(k)}${fpLine()}`;go='Fight'}
  else if(n.t==='fight'||n.t==='elite'){
-  h=`<h2>${r6?(n.t==='elite'?'Radiant elite fight':'Radiant wild fight'):n.t==='elite'?'Elite fight':'Wild fight'}</h2><p class="sub">${n.t==='elite'?'Tougher enemies. Win for double XP'+(chalIs('elite')?' and a catch pick.':', a catch pick, a relic and an item.'):((run.act||1)>=2?'Win for XP, an item part, and one pick: berries, or recruit one of these critters.':'Win for XP, berries and an item part.')}</p>${r6?'<p class="sub"><b>'+(r8?'The Last Crawl':'Rank 6')+':</b> every enemy here is Radiant, with 15% more health and attack.</p>':''}${trkPv(n)}${msTrPv(n)}${n.wx?`<p class="sub"><b>${WX[n.wx].name}:</b> ${WX[n.wx].desc}</p>`:''}<div class="cpicks">${n.ks.map(foe).join('')}</div>${rtP(j)}${my}${fpLine()}`;go='Fight'}
+  h=`<h2>${r6?(n.t==='elite'?'Radiant elite fight':'Radiant wild fight'):n.t==='elite'?'Elite fight':'Wild fight'}</h2><p class="sub">${n.t==='elite'?'Tougher enemies. Win for double XP'+(chalIs('elite')?' and a catch pick.':noRel()?', a catch pick and an item.':', a catch pick, a relic and an item.'):((run.act||1)>=2?'Win for XP, an item part, and one pick: berries, or recruit one of these critters.':'Win for XP, berries and an item part.')}</p>${r6?'<p class="sub"><b>'+(r8?'The Last Crawl':'Rank 6')+':</b> every enemy here is Radiant, with 15% more health and attack.</p>':''}${trkPv(n)}${msTrPv(n)}${n.wx?`<p class="sub"><b>${WX[n.wx].name}:</b> ${WX[n.wx].desc}</p>`:''}<div class="cpicks">${n.ks.map(foe).join('')}</div>${rtP(j)}${my}${fpLine()}`;go='Fight'}
  else if(n.t==='shop'){h=`<h2>Shop</h2><p class="sub">Spend berries on item parts, full items, critters and relics. You can also sell items from your bag. You have ${run.berries} berries.</p>${rtP(j)}`;go='Enter'}
  else if(n.t==='rest'){h=`<h2>Rest</h2><p class="sub">Fully heals your team. Then pick one: Sleep for +${Math.round(RSK.h*100)}% health and +${Math.round(RSK.a*100)}% attack for the rest of the run, Train so every critter gains a level, or Forage for a finished item, ${RSK.p} item parts and ${MSK.forB} berries.</p>`;go='Rest'}
  else{const known=n.sp||n.jack||n.ev==='evo'||n.ev==='altar'||rel('journal');h=`<h2>${known?nodeText(n):'Unknown stop'}</h2><p class="sub">${/*NEWP1*/n.sp&&GL['n_'+n.sp]?GL['n_'+n.sp][1]:n.jack?'A lucky find. No fight here.':known?'An event. You get a choice when you arrive.':'An event. You will not know what it is until you get there. Events are choices, and some are risky.'}</p>`}
@@ -6573,7 +6574,7 @@ const TACH={Fire:['Grass','Ice','Bug'],Water:['Fire','Rock'],Grass:['Water','Roc
 const TARS={Fire:['Fire','Water','Rock'],Water:['Water','Grass'],Grass:['Fire','Grass','Bug','Sky'],Rock:[],Electric:['Electric','Grass'],Ice:['Fire','Water','Ice'],Bug:['Fire','Sky'],Sky:['Electric','Rock'],Normal:[]};
 const TAT=u=>u.pty?u.pty:u.key2&&DEFS[u.key2]&&TY(u.key2)!==TY(u.key)?[TY(u.key),TY(u.key2)]:[TY(u.key)];
 const TATC=c=>c.fu&&DEFS[c.fu.b]&&TY(c.fu.b)!==TY(c.key)?[TY(c.key),TY(c.fu.b)]:[TY(c.key)];
-function TAE(A,D){let b=-9;for(const a of A){let v=0;for(const d of D)v+=(TACH[a]||[]).includes(d)?1:(TARS[a]||[]).includes(d)?-1:0;if(v>b)b=v}return b>0?1:b<0?-1:0}
+const TCH=()=>twIs('flip')?TARS:TACH,TRS=()=>twIs('flip')?TACH:TARS;/*TWIST1: use these to read the chart*/function TAE(A,D){let b=-9;for(const a of A){let v=0;for(const d of D)v+=(TCH()[a]||[]).includes(d)?1:(TRS()[a]||[]).includes(d)?-1:0;if(v>b)b=v}return b>0?1:b<0?-1:0}
 function taTag(t,e){if(FCL)return;if(!B||!B.txt||t._tat>B.time-2.5)return;t._tat=B.time;B.txt.push({x:t.x,y:Math.max(14,t.y-t.s*1.2-26),txt:e>0?(t.side==='e'?'Edge!':'Weak!'):'Resisted',col:e>0?(t.side==='e'?'#9dff6a':'#ff8a8a'):'#a9a3b0',t:0,big:0})}
 function taArrow(g,u,bx,by,BH){if(u.side!=='e'||!B||!B.p)return;const f=B.p.find(x=>x.alive);if(!f)return;const e=TAE(TAT(f),TAT(u));if(!e)return;const x=bx-11,y=by+BH/2,r=6;g.fillStyle='#1c1424';g.beginPath();g.arc(x,y,r+2.5,0,Math.PI*2);g.fill();g.fillStyle=e>0?(CBV?'#8ecbff':'#9dff6a'):'#a9a3b0';g.beginPath();if(e>0){g.moveTo(x,y-r);g.lineTo(x+r,y+r*.7);g.lineTo(x-r,y+r*.7)}else{g.moveTo(x,y+r);g.lineTo(x+r,y-r*.7);g.lineTo(x-r,y-r*.7)}g.closePath();g.fill()}
 const TYT=ty=>`<span class="tag tyt tyc ty${ty}" data-ty="${ty}">${ty}</span>`,TYC=c=>TATC(c).map(TYT).join(' ');
@@ -6581,9 +6582,9 @@ const taGymTy=g=>{const L=LEADERS[g];const a=L&&L.team&&(L.team.find(t=>t.ace)||
 const taNowGym=()=>run&&run.gyms&&run.gyms[(run.act||1)-1]&&LEADERS[run.gyms[(run.act||1)-1]]?run.gyms[(run.act||1)-1]:null;
 function taVs(ty){const g=taNowGym();if(!g)return'';const gt=taGymTy(g),e=TAE([ty],[gt]),d=TAE([gt],[ty]);if(e>0)return` <span class="tag tyt tau" data-ty="${ty}">▲ vs ${LEADERS[g].name}</span>`;if(e<0||d>0)return` <span class="tag tyt tad" data-ty="${ty}">▼ vs ${LEADERS[g].name}</span>`;return''}
 const taList=a=>a.length>1?a.slice(0,-1).map(x=>`<b>${x}</b>`).join(', ')+' or '+`<b>${a[a.length-1]}</b>`:`<b>${a[0]}</b>`;
-function taGym(g){const ty=taGymTy(g),on=t=>TAON.includes(t),up=TAON.filter(a=>TACH[a].includes(ty)),dn=TAON.filter(a=>TARS[a].includes(ty)||TACH[ty].includes(a)).filter(a=>!up.includes(a));
+function taGym(g){const ty=taGymTy(g),on=t=>TAON.includes(t),up=TAON.filter(a=>TCH()[a].includes(ty)),dn=TAON.filter(a=>TRS()[a].includes(ty)||TCH()[ty].includes(a)).filter(a=>!up.includes(a));
  return`<p class="sub tah">${TYT(ty)} gym. ${up.length?`<span class="tau2">▲</span> Bring ${taList(up)}.`:'No type has the edge here.'}${dn.length?` <span class="tad2">▼</span> ${dn.join(', ')} critters struggle.`:''}</p>`}
-function taTable(hi){return`<div class="tatb">${TAON.map(k=>{const s=TACH[k].filter(t=>TAON.includes(t)),w=TARS[k].filter(t=>TAON.includes(t)),x=TAON.filter(a=>TACH[a].includes(k));return`<div class="tar${hi===k?' on':''}"><span class="tag tyb ty${k}">${k}</span><div><span class="tau2">▲ Strong against</span> ${s.join(', ')||'nothing'}<br><span class="tad2">▼ Weak against</span> ${w.join(', ')||'nothing'}<br><small>Takes extra from ${x.join(', ')||'nothing'}</small></div></div>`}).join('')}</div>`}
+function taTable(hi){return`<div class="tatb">${TAON.map(k=>{const s=TCH()[k].filter(t=>TAON.includes(t)),w=TRS()[k].filter(t=>TAON.includes(t)),x=TAON.filter(a=>TCH()[a].includes(k));return`<div class="tar${hi===k?' on':''}"><span class="tag tyb ty${k}">${k}</span><div><span class="tau2">▲ Strong against</span> ${s.join(', ')||'nothing'}<br><span class="tad2">▼ Weak against</span> ${w.join(', ')||'nothing'}<br><small>Takes extra from ${x.join(', ')||'nothing'}</small></div></div>`}).join('')}</div>`}
 function taView(ty){try{if(B&&B.p&&!B.res&&!B.paused){B.paused=1;pauseLbl()}}catch(x){}let d=document.getElementById('glo');if(!d){d=document.createElement('div');d.id='glo';d.setAttribute('role','dialog');document.body.appendChild(d)}d.setAttribute('aria-label','Type advantages');
  d.innerHTML=`<div class="glb"><div class="glh"><h2>Type advantages</h2><button class="go" data-glo="x">Close</button></div><p><span class="tau2">▲</span> A critter deals <b>25% more</b> damage to types it is strong against. <span class="tad2">▼</span> It deals <b>15% less</b> to types it is weak against. Healing and shields are not affected.</p><p>A Mashup has both of its parents' types. It attacks with whichever type is better.</p>${taTable(ty)}</div>`;d.className='on';d.scrollTop=0;const o=d.querySelector('.tar.on');if(o&&o.scrollIntoView)o.scrollIntoView({block:'center'})}
 document.addEventListener('click',e=>{const T=e.target&&e.target.closest&&e.target.closest('.tyt');if(T){/*NEWP1: same rule as dotted words (KWLP1)*/if(T.parentElement&&T.parentElement.closest('button,[data-a],[role=button],.pick')){if(Date.now()-KWLP.t<700){e.stopPropagation();e.preventDefault()}return}e.stopPropagation();e.preventDefault();taView(T.dataset.ty)}},true);
@@ -7105,7 +7106,7 @@ function metaTeam(){if(!run)return;if(run.team.length>=4)unlockA('egg');if(new S
 function endRun(won){
  if(!run||run.ended)return'';run.ended=1;metaTeam();dexEnd(won);
  META.runs++;META.best=Math.max(META.best||0,(run.badges||[]).length);
- try{const T=c=>c.tot||{dd:0,hd:0,tk:0},mvR=mvpOf(run.team.map(c=>({c,...T(c)}))),mv=mvR&&mvR.c;(META.hist=META.hist||[]).unshift({t:Date.now(),w:won?1:0,a:run.act||1,f:Math.min(run.row+1,run.map.floors.length),b:(run.badges||[]).length,r:run.rank||0,d:run.daily?1:0,team:run.team.map(c=>[artKey(c),NM(c),c.lv,c.rad?1:0,c.shiny?1:0]),mvp:mv?NM(mv):'',by:!won&&run.lost?run.lost.w:''});if(META.hist.length>30)META.hist.length=30;
+ try{const T=c=>c.tot||{dd:0,hd:0,tk:0},mvR=mvpOf(run.team.map(c=>({c,...T(c)}))),mv=mvR&&mvR.c;(META.hist=META.hist||[]).unshift({t:Date.now(),w:won?1:0,a:run.act||1,f:Math.min(run.row+1,run.map.floors.length),b:(run.badges||[]).length,r:run.rank||0,d:run.daily?1:0,...(run.tw?{tw:run.tw}:{}),team:run.team.map(c=>[artKey(c),NM(c),c.lv,c.rad?1:0,c.shiny?1:0]),mvp:mv?NM(mv):'',by:!won&&run.lost?run.lost.w:''});if(META.hist.length>30)META.hist.length=30;
   if(run.daily){const D=META.daily=META.daily&&META.daily.d===run.daily?META.daily:{d:run.daily,n:0,b:0,w:0};D.n++;D.b=Math.max(D.b,(run.badges||[]).length);if(won)D.w=1}}catch(x){}
  const _mo=new Set(MASH.filter(mashOpen).map(m=>m.id)),_su=new Set(Object.keys(SUR).filter(suOK));run.team.forEach(c=>PKS(c).forEach(k=>{const m=mOf(k);m.runs++;if(won){m.wins++;const r=ROLE3(c.fu?c.fu.role:roleOfC(c));if(r&&!m.roles[r]){m.roles[r]=1;UQ.push(`${lnB(k)} earned its ${r} star`)}}}));MASH.forEach(m=>{if(mashOpen(m)&&!_mo.has(m.id))UQ.push(`Mashup pair unlocked: ${m.fam} (${N(m.a)} + ${N(m.b)})`)});
  if(won){META.wins++;run.team.forEach(c=>PKS(c).forEach(k=>addMx(k,40)));if((run.rank||0)>=META.maxRank&&META.maxRank<RANKS.length){META.maxRank=(run.rank||0)+1;UQ.push(`Unlocked: ${RANKS[META.maxRank-1].n}. ${RANKS[META.maxRank-1].d}`)}Object.keys(SUR).forEach(k=>{if(DEFS[k]&&!_su.has(k)&&suOK(k))UQ.push(`New starter: ${N(k)}. Your prize for winning on ${suRN(SUR[k])}.`)})}
@@ -7149,7 +7150,7 @@ function dailyView(){const d=DAYK(),k=seeded('daily|'+d+'|s',()=>rnd([...STARTER
  <div class="row"><button data-a="close">Back</button><button class="go" data-a="start" data-k="${k}" data-daily="1">Start today's run</button></div>`)}
 function histView(){const H=META.hist||[];
  view(`<section class="title"><div class="row"><button data-a="menu">‹ Main menu</button></div><h1>Run history</h1><p class="lead">Your last ${H.length} run${H.length===1?'':'s'}. ${H.filter(h=>h.w).length} won.</p>
- ${H.map(h=>`<div class="hrow${h.w?' w':''}"><div class="hh"><b>${h.w?'🏆 Champion':`Fell in act ${h.a}, floor ${h.f}`}${h.d?' · Daily':''}${h.r?' · Rank '+h.r:''}${h.e?' · Endless '+h.e:''}</b><small>${new Date(h.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.b}/3 badges</small></div><div class="ht">${h.team.map(t=>`<canvas class="pt" data-k="${t[0]}" data-r="${t[3]}" data-s="${t[4]}" title="${t[1]} Lv ${t[2]}"></canvas>`).join('')}</div><p>${h.team.map(t=>t[1]+' Lv '+t[2]).join(', ')}</p><p>${h.mvp?'MVP: '+h.mvp+'.':''}${h.by?' Beaten by '+h.by+'.':''}</p></div>`).join('')}</section>`)}
+ ${H.map(h=>`<div class="hrow${h.w?' w':''}"><div class="hh"><b>${h.w?'🏆 Champion':`Fell in act ${h.a}, floor ${h.f}`}${h.d?' · Daily'+(x=>x?` ${x.ic} ${x.n}`:'')(TWS.find(t=>t.id===h.tw)):''}${h.r?' · Rank '+h.r:''}${h.e?' · Endless '+h.e:''}</b><small>${new Date(h.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.b}/3 badges</small></div><div class="ht">${h.team.map(t=>`<canvas class="pt" data-k="${t[0]}" data-r="${t[3]}" data-s="${t[4]}" title="${t[1]} Lv ${t[2]}"></canvas>`).join('')}</div><p>${h.team.map(t=>t[1]+' Lv '+t[2]).join(', ')}</p><p>${h.mvp?'MVP: '+h.mvp+'.':''}${h.by?' Beaten by '+h.by+'.':''}</p></div>`).join('')}</section>`)}
 /*RKPICK1 (Brady 12/26: show difficulty easier when starting a run): RKS = short name of what each rank adds, same order as RANKS. New rank = add a line here too.*/
 const RKS=['Tougher enemies','Bigger elite fights','Enemies hit for more','Almost no healing after fights','Tougher gym aces','Random starters, Radiant elites','Pack fury','Radiant gym leaders','Shield wall','Every enemy is Radiant'];
 function rankPick(sr){const M=Math.min(META.maxRank||0,RANKS.length);if(!M&&!META.runs)return'';
@@ -7257,7 +7258,7 @@ document.addEventListener('click',e=>{
  if(hatClick(a,b))return;if(a==='snd'){sfx('tick');sndModal();return}if(a==='sndm'){sndSet(+b.dataset.m);sndModal(1);return}
  sfx(a==='buy'||a==='sellok'?'coin':a==='relic'?'relic':a==='catch'?'catch':uiSnd(b,a));if(b.classList.contains('go'))buzz(8);
  if(a==='start'){const k=b.dataset.k||'cindermole',DY=b.dataset.daily?DAYK():0,L=DY?0:mLv(k)/*DAILY2: no mastery perks on the daily*/,rank=DY?0:Math.min(META.selRank||0,META.maxRank),c0=mk(k,1);if(META.rad[k]&&L>=3){c0.rad=1;c0.shiny=1}else if((!DY&&BKSH[k]===2)||(DY?seeded('daily|'+DY+'|rad',()=>Math.random()):BKRS?seeded('bkr|'+BKRS+'|'+k,()=>Math.random()):Math.random())<RADP){c0.rad=1;setTimeout(()=>{if(run&&run.team[0]===c0&&!BKSH[k]){BKSH[k]=1;shinyGot(c0)}},700)}
-  const go=()=>{run={...(PCH&&!DY?{chal:PCH}:{}),team:[c0],berries:L>=4?15:0,buff:false,row:0,act:1,rank,gyms:rank>=1/*GYMANY: any leader first after Normal (Brady 12/23)*/?shuffle([...GYMPOOL]).slice(0,3):['jeremy',...shuffle(GYMPOOL.filter(k=>k!=='jeremy')).slice(0,2)],badges:[],map:null,path:[],relics:[],inv:L>=2?[rnd(Object.keys(COMP))]:[],sel:null,scr:'map',trk1:1};run.map=genMap(1)};if(DY){seeded('daily|'+DY,go);run.daily=DY;run.rs=seeded('daily|'+DY+'|rs',()=>((Math.random()*2147483646)|0)+1);d2start();closeModal()}else if(BKRS&&!PCH){seeded('bk|'+BKRS+'|'+k,go);run.rs=BKRS}else go();LQ=[];UQ=[];metaTeam();run.pend='srelic';relicChoice('Choose a starting relic',()=>{run.pend=null;showMap()});saveRun()}
+  const go=()=>{run={...(PCH&&!DY?{chal:PCH}:DY&&twOf(DY)?{tw:twOf(DY).id}:{}),team:[c0],berries:L>=4?15:0,buff:false,row:0,act:1,rank,gyms:rank>=1/*GYMANY: any leader first after Normal (Brady 12/23)*/?shuffle([...GYMPOOL]).slice(0,3):['jeremy',...shuffle(GYMPOOL.filter(k=>k!=='jeremy')).slice(0,2)],badges:[],map:null,path:[],relics:[],inv:L>=2?[rnd(Object.keys(COMP))]:[],sel:null,scr:'map',trk1:1};if(twIs('buddy'))run.team.push(mk(rnd(WILDN()),1));run.map=genMap(1)};if(DY){seeded('daily|'+DY,go);run.daily=DY;run.rs=seeded('daily|'+DY+'|rs',()=>((Math.random()*2147483646)|0)+1);d2start();closeModal()}else if(BKRS&&!PCH){seeded('bk|'+BKRS+'|'+k,go);run.rs=BKRS}else go();LQ=[];UQ=[];metaTeam();srGo();saveRun()}
  else if(a==='mcry'){const k=b.dataset.k;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');const mq=b.dataset.q;try{if(mq){const[qa,qb]=mq.split('|');cry(qa,{fu:{b:qb}})}else cry(k)}catch(x){}const h=document.createElement('i');h.className='hb';h.textContent=mq?'?':['♥','✦','♪','!'][Math.floor(Math.random()*4)];b.appendChild(h);setTimeout(()=>h.remove(),800)}
  else if(a==='menu'||a==='title'){closeModal();title()}
  else if(a==='endlgo')endlStart();else if(a==='endlf')endlFight();else if(a==='endlc'){closeModal();levelFlow(()=>{closeModal();showMap();scrollTo(0,0)})}else if(a==='endlr')endlPick(+b.dataset.i);else if(a==='endlq')modal(`<h2>End your Endless run?</h2><p class="sub">You have won ${run.endl.d} Endless fight${run.endl.d===1?'':'s'}. Ending here keeps that score, and the run is over.</p><div class="row"><button class="go" data-a="endlqn">Keep playing</button><button data-a="endlqy">End run</button></div>`);else if(a==='endlqn'){closeModal();showMap()}else if(a==='endlqy'){closeModal();endlOver(null)}
@@ -7360,6 +7361,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-30',[
+'From December 31, the Daily run has a twist. Everyone gets the same one, and it changes every Monday: flipped type matchups, stormy weather, extra starting relics and more, ten in all. The Daily page shows this week\'s twist and next week\'s, and it is in the result you copy to share.',
 'Easier to see and to play by keyboard. An Elite captain now has a flag by its health bar, buttons are easier to read in Sky and Ice areas, and the Colorblind look also covers the fight recap and the newest fight markers. On a keyboard, Tab stays inside the open pop-up and the map shows clearly which stop you are on.',
 'You can now play in Spanish. Pick Español at the top of Settings and every menu, critter, item, event and fight switches over right away. Critter names and these patch notes stay in English. ¡A jugar!',
 'Full sound mix. Every attack, critter voice and song now sits at an even volume, so nothing blasts and nothing gets lost. Fire attacks, burns and dodges can finally be heard, and the music dips for big moments. Settings has a new slider for critter voices, and the game goes quiet when it is in the background.',
@@ -7782,7 +7784,7 @@ const d2prog=won=>{if(won)return 23;if(run.fin)return 22;let p=run.row||0;for(le
 const d2sc=(won,end)=>{const s=RST();return{n:run.dn||1,p:d2prog(won),w:won?1:0,b:(run.badges||[]).length,k:s.ko||0,t:Math.round(s.ft||0),a:run.act||1,f:Math.min((run.row||0)+1,run.map.floors.length),tm:run.team.slice(0,5).map(c=>NM(c)),e:end?1:0}};
 const d2bt=(x,y)=>!y?x:!x?y:(x.p>y.p||(x.p===y.p&&(x.k<y.k||(x.k===y.k&&x.t<=y.t))))?x:y;
 function d2snap(won,end){const D=d2day();if(!D||!run.map||run.pend==='srelic')return;const o=D.cur,sc=d2sc(won,end);D.cur=sc;if(sc.n===1)D.f=sc;if(!end&&(!o||o.p!==sc.p||o.n!==sc.n))saveMeta()}
-function d2start(){const DY=run.daily,D=META.daily=META.daily&&META.daily.d===DY?META.daily:{d:DY,n:0,b:0,w:0};if(D.cur){D.pb=d2bt(D.cur,D.pb);D.cur=null}D.a=(D.a||0)+1;run.dn=D.a;saveMeta()}
+function d2start(){const DY=run.daily,D=META.daily=META.daily&&META.daily.d===DY?META.daily:{d:DY,n:0,b:0,w:0};if(D.cur){D.pb=d2bt(D.cur,D.pb);D.cur=null}D.a=(D.a||0)+1;run.dn=D.a;if(run.tw)D.tw=run.tw;saveMeta()}
 function d2back(){const D=d2day();if(D&&run.dn===D.a&&!D.cur)D.a=Math.max(0,D.a-1)}
 {const f=saveRun;saveRun=function(loc){if(D2()&&!run.ended)try{d2snap(0,0)}catch(x){}return f(loc)}}
 {const f=endRun;endRun=function(won){const dy=D2()&&!run.ended;if(dy)try{d2snap(won,1)}catch(x){}const h=f(won);let p='';if(dy)try{p=d2panel(run.daily,1)}catch(x){}return p+h}}
@@ -7797,7 +7799,7 @@ const d2rude=s=>{const t=s.toLowerCase().replace(/0/g,'o').replace(/[1!|]/g,'i')
 const d2id=()=>{if(!META.did){const A='abcdefghjkmnpqrstuvwxyz23456789',u=new Uint8Array(14);try{crypto.getRandomValues(u)}catch(x){for(let i=0;i<14;i++)u[i]=(Date.now()*(i+7)+performance.now()*1e3*(i+1))&255}META.did=Array.from(u,v=>A[v%A.length]).join('')}return META.did};
 const d2sig=s=>{let a=2166136261,b=0x9e3779b9;const k=s+'|cc-daily-7Qm2xV';for(let i=0;i<k.length;i++){const c=k.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^(c+i),0x85ebca6b);b^=b>>>13}return(a>>>0).toString(36)+(b>>>0).toString(36)};
 function d2link(D){const r=d2res(D),o={v:1,d:D.d,i:d2id(),n:d2nick(META.nick),p:r.p,w:r.w,b:r.b,k:r.k,t:r.t,a:r.a,f:r.f,tm:r.tm,tr:D2FIRST?1:(D.a||1),m:D2FIRST?1:0},b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return D2URL+'/?s='+b+'.'+d2sig(b)}
-const d2share=D=>{const r=d2res(D),dt=new Date(D.d+'T12:00:00');return`Critter Crawl daily, ${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})}${ttlN()?'\n🏷️ '+ttlN():''}\n${'🏅'.repeat(r.b)}${'▫️'.repeat(Math.max(0,3-r.b))} ${d2where(r)}${r.w?' 🏆':''}\n💀 ${r.k} faint${r.k===1?'':'s'} · ⏱ ${d2tm(r.t)}\n${D2GAME}`};
+const d2share=D=>{const r=d2res(D),dt=new Date(D.d+'T12:00:00');return`Critter Crawl daily, ${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})}${D.tw?`\nTwist: ${(TWS.find(t=>t.id===D.tw)||{ic:''}).ic} ${(TWS.find(t=>t.id===D.tw)||{n:''}).n}`:''}${ttlN()?'\n🏷️ '+ttlN():''}\n${'🏅'.repeat(r.b)}${'▫️'.repeat(Math.max(0,3-r.b))} ${d2where(r)}${r.w?' 🏆':''}\n💀 ${r.k} faint${r.k===1?'':'s'} · ⏱ ${d2tm(r.t)}\n${D2GAME}`};
 const d2esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* the score box: on the Daily page and on the end-of-run screen. end=1: called from endRun for the run that just ended */
 function d2panel(day,end){const D=META.daily&&META.daily.d===day?META.daily:null;if(!D)return'';const r=d2res(D);if(!r)return'';
@@ -8844,7 +8846,7 @@ function up(){const el=document.querySelector('#view .title.menu');if(!el)return
  const G=[...el.querySelectorAll('.mbtns button')],by=a=>G.find(b=>b.dataset.a===a),cont=by('cont'),play=by('play'),daily=by('daily'),en=by('endli'),used=new Set([cont,play,daily,en]);
  const big=(b,t)=>{b.className='b gb';b.innerHTML=ico('play','#3a1d18')+`<span class="mzpl">${t}</span>`;return b},mid=(b,i,t,s)=>{b.className='b mb';b.innerHTML=(i?ico(i,'#1c1420'):'')+`<span><span class="mzml">${t}</span>${s?`<span class="mzms">${s}</span>`:''}</span>`;return b};
  const main=cont?big(cont,'Continue run'):big(play,'Play'),row=[];if(cont)row.push(mid(play,0,'New run'));
- if(daily){const st=dstkNow(),dd=META.daily&&META.daily.d===DAYK()?META.daily:null;row.push(mid(daily,'daily','Daily run',dd?(dd.w?'Won today':`Best ${dd.b} of 3`):st.n?`${st.n} day streak`:''))}
+ if(daily){const st=dstkNow(),dd=META.daily&&META.daily.d===DAYK()?META.daily:null;row.push(mid(daily,'daily','Daily run',(t=>{const x=dd?(dd.w?'Won today':`Best ${dd.b} of 3`):st.n?`${st.n} day streak`:'';if(!t)return x;daily.setAttribute('aria-label',`Daily run${x?', '+x:''}. Twist: ${t.n}`);return t.ic+' '+(innerWidth>=600?t.n+(x?' · '+x:''):x||'Twist')})(twOf(DAYK()))))}
  if(en){const ok=endlOpen(),b=endlBest();row.push(mid(en,ok?'endli':'lock','Endless',ok?(b?`Best: ${b}`:''):'Locked'));if(!ok)en.setAttribute('aria-label','Endless, locked')}
  const tl=G.filter(b=>!used.has(b)).map(b=>{const t=b.querySelector('.tag'),l=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim(),i=MZI[b.dataset.a]?b.dataset.a:'look';b.className='b tl';b.style.setProperty('--pl',PLT[i]);b.innerHTML=ico(i,'#1c1420')+`<span class="mzt">${l}</span>`;if(t)b.append(t);return b});
  const o=lkLive(),dock=bs(o.id)==='camp'&&innerWidth>=1100&&innerHeight>=520,lob=bs(o.id)==='lobby';let nw=0;try{nw=!localStorage.getItem('cr_mzl')&&META.runs>0}catch(e){}
@@ -9535,6 +9537,30 @@ addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)
  const tp=document.getElementById('tip'),A=[...T.querySelectorAll(F),...(tp&&vis(tp)?tp.querySelectorAll(F):[])].filter(x=>!x.disabled&&vis(x));if(!A.length)return;
  const c=document.activeElement,i=A.indexOf(c),n=i<0?(e.shiftKey?A.length-1:0):(i+(e.shiftKey?-1:1)+A.length)%A.length;if(i<0&&T.contains(c)&&c!==T)return;e.preventDefault();A[n].focus({focusVisible:true})},true)}
 /*end A11Y2*/
+/*TWIST1 (Brady 12/30): a twist on the Daily run. run.tw = id of the twist; nothing here acts on a run without it, so normal runs and older Dailies play as before.
+  Everyone gets the same twist: it comes from the date alone (twOf), a new one every Monday, in the order of TWS. TWFROM = first Daily that has one.
+  Rules live where they act (search twIs): startBattle/unitOf/dmg (glow, long, glass), genMap (storm, trip, buddy), TCH/TRS (flip), relFit + srGo (rush), finish (berry), trkOf (trick).
+  New twist = one TWS row at the END + its rule, then a bot check. Never reorder or remove rows (it would change which week has what). Bot win rates: Game Creation/daily-twists-1230/README.md*/
+const TWS=[
+ {id:'flip',n:'Upside down',ic:'🙃',d:'Type matchups are flipped. What used to be strong is now weak, and what used to be weak is now strong.'},
+ {id:'storm',n:'Storm season',ic:'⛈️',d:'Every wild fight and every Elite has weather.'},
+ {id:'rush',n:'Relic rush',ic:'💎',d:`Pick ${TWSK.relics} relics at the start. After that, only gym leaders give you more.`},
+ {id:'glass',n:'Glass claws',ic:'💥',d:`Everyone deals ${Math.round((TWSK.glass-1)*100)}% more damage, on both sides.`},
+ {id:'trip',n:'Road trip',ic:'🗺️',d:'About half of the wild fights on the map are events instead.'},
+ {id:'glow',n:'All that glitters',ic:'✨',d:'Every enemy is Radiant.'},
+ {id:'berry',n:'Berry boom',ic:'🫐',d:`Wild fights pay ${TWSK.berry} times the berries, but they never drop item parts.`},
+ {id:'buddy',n:'Buddy system',ic:'🤝',d:'You start with a second critter, but every wild pack has one more critter too.'},
+ {id:'long',n:'Big hearts',ic:'❤️',d:`Everyone has ${Math.round((TWSK.long-1)*100)}% more health in fights, on both sides.`},
+ {id:'trick',n:'Trick season',ic:'🎭',d:'Every wild pack of two or more has a captain that runs a trick, just like Elites.'}];
+const TWFROM='2026-12-31',twDay=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5),twWk=d=>Math.floor((twDay(d)-4)/7);/*weeks since Monday 1970-01-05*/
+const twOf=d=>!d||d<TWFROM?null:TWS[(((twWk(d)-twWk(TWFROM))%TWS.length)+TWS.length)%TWS.length];
+const twRun=()=>run&&TWS.find(t=>t.id===run.tw)||null;
+const twLeft=d=>6-(((twDay(d)-4)%7)+7)%7;/*days left after today*/
+const twBox=d=>{const t=twOf(d);if(!t)return'';const L=twLeft(d),x=twOf(new Date((twDay(d)+L+1)*864e5).toISOString().slice(0,10));return`<div class="mvb twb"><p><b>${t.ic} This week's twist, ${t.n}:</b> ${t.d}</p><p class="twn">${L?`${L} more day${L===1?'':'s'} after today.`:'Last day of this twist.'} Next week: ${x.ic} ${x.n}.</p></div>`};
+{const f0=dailyView;dailyView=function(){const r=f0.apply(this,arguments);try{const e=document.querySelector('#ovb .sub');if(e)e.insertAdjacentHTML('afterend',twBox(DAYK()))}catch(e){}return r}}
+{const f0=mvBanner;mvBanner=function(){const h=f0(),c=twRun();if(!c)return h;const t=`<p><b>${c.ic} Twist, ${c.n}:</b> ${c.d}</p>`;return h?h.replace('<div class="mvb">','<div class="mvb">'+t):`<div class="mvb">${t}</div>`}}
+{const s=document.createElement('style');s.textContent='.twb{margin:10px 0}.twb .twn{font-size:13px;opacity:.85}';document.head.appendChild(s)}
+/*end TWIST1*/
 /*LANG1 (Brady 12/30: Spanish option). The game itself always works in English; this layer swaps the words just before they are seen, so saves, sims and code that reads text never notice. SET.lang/META.lang: 'es' or unset. All Spanish sits in art/lang-es.js (loaded only when picked): d={English:Spanish}, {} in a key = any text, {0} {1} reuse a part, {1?a:b} = a when part 1 is there. A line with no Spanish shows in English, so new text never breaks. Names of critters, Mashups and leaders stay as they are. Adding text: Game Creation/spanish/README.md*/
 let LNG=SET.lang==='es'?'es':'',LNP=null,lnKw=null;
 const LN={miss:null};let lnNow,lnT,lnLoad,lnSet,lnBoot;
