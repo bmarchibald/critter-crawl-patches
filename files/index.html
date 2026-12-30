@@ -7260,6 +7260,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-29',[
+'New endgame goals. Every critter can now earn four crowns: Bronze for winning a run, Silver on Rank 3, Gold on Rank 6 and Radiant on The Last Crawl. See them all on the new Crowns tab in the Collection. There are also 10 new titles for crowns, final bosses, win streaks and long Endless runs.',
 'Every Radiant has new colors. Each critter family gets its own hand-picked look that it keeps as it evolves, Mashups blend both parents, and nearly all of them now show two clear colors.',
 'Point at any item to see what it does: in your bag, on a critter, in rewards, shops and recipes. On a phone, tap it, or press and hold where a tap already does something.',
 'Grubbloom\'s cocoon has all-new art: it cracks with pink light, bursts open and leaves an empty shell behind, and the butterfly wings are redrawn to match.','All your relics now sit in a bar at the top of every screen in a run, fights too. Tap or point at one to see what it does. Your berries are there as well, with a berry icon and a count that ticks up and down.',
@@ -9091,6 +9092,58 @@ const NMS=Object.fromEntries([...Object.entries(COMP),...Object.entries(ITEM)].m
 const names=()=>document.querySelectorAll('#ovb p.sub>b,#app .res').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(!w.currentNode.parentElement.closest('u,button'))L.push(w.currentNode);for(let n of L){let m;while(n&&(m=RX.exec(n.nodeValue))){const a=n.splitText(m.index),r=a.splitText(m[0].length),u=document.createElement('u');u.className='itn';u.dataset.it=NMS[m[0]];u.textContent=m[0];a.replaceWith(u);n=r}}});
 {const f=kwScan;kwScan=function(){try{names()}catch(x){}f()}}}
 /*end ITIP1*/
+/*ENDG1 (Brady 12/30: "add more endgame goals"; he picked all four sets). Looks and goals only, no balance change. Source: Game Creation/endgame-goals-1230/
+  Crown board: META.cr={baseKey:1 bronze any win|2 silver Rank 3+|3 gold Rank 6+|4 Radiant The Last Crawl}, best rank won with that critter on the final team (a Mashup crowns both parents). Collection tab CX.tab 'w'.
+  META.hc: cf=backfilled once, fb={boss:{n,r}} final boss wins, lc=Last Crawl wins, ws/wb=win streak now/best at Rank 3+, so=id of the ranked run in progress (left unfinished = streak lost). Daily and Practice never touch the streak.
+  New hat goal = one row in EGH plus its art in hats-0.js; a row without art stays off the page.*/
+const CRN=['crownb','crowns','crowng','crownr'],CRNM=['Bronze','Silver','Gold','Radiant'],CRHOW=['win a run','win on Rank 3 or higher','win on Rank 6 or higher','win The Last Crawl'],crT=r=>r>=LASTC?4:r>=6?3:r>=3?2:1;
+const crKS=()=>[...STARTERS.map(s=>s[0]),...WILDU,...(suOK(HDKEY)?[HDKEY]:[])],crOf=k=>(META.cr&&META.cr[k])||0,crN=t=>[...STARTERS.map(s=>s[0]),...WILDU].filter(k=>crOf(k)>=t).length;
+function crFill(){const c=HM().hc;if(c.cf&&META.cr)return;const C=META.cr=META.cr||{},up=(k,t)=>{if(k&&DEFS[k])C[k]=Math.max(C[k]||0,t)};
+ for(const k in META.m||{})if(META.m[k]&&META.m[k].wins>0)up(k,1);
+ let l=0;(META.hist||[]).forEach(h=>{if(!h||!h.w)return;const r=h.r||0;if(r>=LASTC)l++;(h.team||[]).forEach(t=>{if(t&&t[0])try{const b=dexBase(t[0]);(b.length?b:[MKEY(t[0])]).forEach(k=>up(k,crT(r)))}catch(e){}})});
+ c.lc=Math.max(c.lc||0,l,hW(LASTC)?1:0);c.cf=1;saveMeta()}
+{const f0=title;title=function(){try{crFill()}catch(e){}return f0.apply(this,arguments)}}
+const egReal=()=>run&&!run.prac&&!run.shr&&!SHRON;
+{const f0=metaFight;metaFight=function(b,n,won){try{if(egReal()&&!run.daily&&!run.endl&&!run.ended&&(run.rank||0)>=3){const c=HM().hc;if(!run.sid)run.sid=Date.now();if(c.so!==run.sid){if(c.so)c.ws=0;c.so=run.sid}}}catch(e){}return f0(b,n,won)}}
+{const f0=endRun;endRun=function(won){if(egReal()&&!run.ended)try{crFill();const c=HM().hc,r=run.rank||0;
+ if(won){const t=crT(r),G=[];run.team.forEach(x=>PKS(x).forEach(k=>{if(DEFS[k]&&crOf(k)<t){META.cr[k]=t;if(!G.includes(k))G.push(k)}}));
+  if(G.length)UQ.push(`${CRNM[t-1]} crown for ${G.map(N).join(', ').replace(/, ([^,]*)$/,' and $1')}`);
+  const b=run.boss||'collector',F=c.fb=c.fb||{},o=F[b]=F[b]||{n:0,r:0};o.n++;o.r=Math.max(o.r,r);if(r>=LASTC)c.lc=(c.lc||0)+1}
+ if(!run.daily){if(!won)c.ws=0;else if(r>=3){if(c.so&&c.so!==run.sid)c.ws=0;c.ws=(c.ws||0)+1;c.wb=Math.max(c.wb||0,c.ws)}if(!won||r>=3)c.so=0}}catch(e){}
+ return f0(won)}}
+const egFB=r=>{const F=HM().hc.fb||{};return['collector',...Object.keys(FINB)].filter(k=>F[k]&&F[k].n>0&&F[k].r>=r).length},egFN=()=>1+Object.keys(FINB).length,egAll=()=>STARTERS.length+WILDU.length,endB=()=>(META.endl||{}).b||0;
+TTL.push(
+ {id:'crbear',n:'Crown Bearer',d:'Earn a crown with 10 critters.',p:()=>[crN(1),10]},
+ {id:'court',n:'Royal Court',d:'Earn a crown with every critter.',p:()=>[crN(1),egAll()]},
+ {id:'golden',n:'Golden Age',d:'Earn a Gold crown with 10 critters.',p:()=>[crN(3),10]},
+ {id:'royal',n:'Crawl Royalty',d:'Earn a Gold crown with every critter.',p:()=>[crN(3),egAll()]},
+ {id:'living',n:'Living Legend',d:'Earn a Radiant crown with 5 critters.',p:()=>[crN(4),5]},
+ {id:'bossh',n:'Boss Hunter',d:'Beat all three final bosses on Rank 6 or higher.',p:()=>[egFB(6),egFN()]},
+ {id:'roll',n:'On a Roll',d:'Win 3 runs in a row on Rank 3 or higher.',p:()=>[HM().hc.wb||0,3]},
+ {id:'glut',n:'Glutton for Punishment',d:'Win The Last Crawl 3 times.',p:()=>[HM().hc.lc||0,3]},
+ {id:'nooff',n:'No Off Switch',d:'Win 25 fights in one Endless run.',p:()=>[endB(),25]},
+ {id:'endleg',n:'Endless Legend',d:'Win 15 fights in an Endless run that started from The Last Crawl.',p:()=>[((META.endl||{}).r||{})[LASTC]||0,15]});
+const EGH=[
+ {id:'musket',n:'Everyone gets a crown',d:'Earn a crown with every critter.',h:'Musketeer hat',p:()=>[crN(1),egAll()]},
+ {id:'disco',n:'Dazzled',d:'Win a run at Rank 8.',h:'Disco ball hat',ok:()=>hW(8)},
+ {id:'legion',n:'Shield breaker',d:'Win a run at Rank 9.',h:'Legionary helmet',ok:()=>hW(9)},
+ {id:'nest',n:'Boss collector',d:'Beat all three final bosses.',h:'Bird nest hat',p:()=>[egFB(0),egFN()]},
+ {id:'nightcap',n:'Up all night',d:'Win 15 fights in one Endless run.',h:'Nightcap',p:()=>[endB(),15]}].filter(a=>HATART[a.id]);
+if(EGH.length){EGH[0].g='Endgame';HACH.push(...EGH)}
+const crRow=k=>{const v=crOf(k);return`<span class="crw" role="img" aria-label="${v?CRNM[v-1]+' crown':'No crown yet'}">${CRN.map((c,i)=>`<img src="${HATART[c]||''}" alt="" class="${v>i?'':'no'}">`).join('')}</span>`};
+function crownView(){const K=crKS(),tot=K.reduce((s,k)=>s+crOf(k),0),bar=(a,b)=>`<div class="mbar"><i style="width:${b?Math.min(100,Math.round(a/b*100)):0}%"></i></div>`;
+ view(`<section class="title"><div class="row"><button data-a="menu">‹ Main menu</button></div><h1>Collection</h1>
+ <div class="dtabs"><button data-a="ctab" data-k="c">Critters</button><button data-a="ctab" data-k="m">Mashups</button><button data-a="ctab" data-k="p">Progress</button><button data-a="ctab" data-k="w" class="on">Crowns</button></div>
+ <div class="gall"><b>${tot}</b><div><span>of ${K.length*4} crowns</span>${bar(tot,K.length*4)}</div></div>
+ <p class="sub">Win a run with a critter on your team and it earns that rank's crown, plus every crown below it. A Mashup earns them for both of its parents.</p>
+ <div class="crl">${CRN.map((c,i)=>`<div><img src="${HATART[c]||''}" alt=""><b>${CRNM[i]}</b><small>${CRHOW[i][0].toUpperCase()+CRHOW[i].slice(1)}</small><small>${K.filter(k=>crOf(k)>i).length} / ${K.length}</small></div>`).join('')}</div>
+ <div class="cgrid crg">${K.map(k=>`<button class="ccell${crOf(k)>3?' master':''}" data-a="cdet" data-k="${k}"><canvas class="pt${mOf(k).xp>0||STARTERS.some(s=>s[0]===k)?'':' sil'}" data-k="${k}" data-r="0"></canvas><b>${N(k)}</b>${crRow(k)}</button>`).join('')}</div></section>`)}
+{const f0=collView;collView=function(){if(CX.tab==='w'){crownView();return}const r=f0.apply(this,arguments);try{const p=document.querySelector('#view .dtabs [data-k=p]');if(p&&!document.querySelector('#view .dtabs [data-k=w]'))p.insertAdjacentHTML('afterend','<button data-a="ctab" data-k="w">Crowns</button>')}catch(e){}return r}}
+{const f0=collDet;collDet=function(k){f0(k);try{const p=[...document.querySelectorAll('#ovb p.sub')].find(e=>/^Role stars/.test(e.textContent)),v=crOf(k);if(p)p.insertAdjacentHTML('beforebegin',`<p class="sub" style="margin:10px 0 4px"><b>Crowns</b> (${v>3?'all earned':'next: '+CRHOW[v]+' with it on your team'})</p>${crRow(k)}`)}catch(e){}}}
+{const s=document.createElement('style');s.textContent=`.crw{display:inline-flex;gap:3px;align-items:center;justify-content:center}.crw img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated}.crw img.no{filter:grayscale(1) brightness(.7);opacity:.45}
+.crl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 14px;padding:12px 8px;background:var(--panel);border-radius:6px;text-align:center}.crl>div{display:flex;flex-direction:column;align-items:center;gap:1px}.crl img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.crl small{color:var(--dim);font-size:13px;line-height:1.2}
+@media(max-width:480px){.dtabs:has([data-k=w]){display:grid!important;grid-template-columns:1fr 1fr!important}.crl{grid-template-columns:1fr 1fr}}`;document.head.appendChild(s)}
+/*end ENDG1*/
 /*PC1 (desktop app and, since 0.19, the sideloaded Android app: ccPC.phone is true there; added by prepare.js, never in the web game): Full screen, Quit and patches in Settings, plus the "patch ready" bar.*/
 if(window.ccPC){
 const PCM={ready:'A new patch is ready.',none:'You have the newest version.',offline:'Could not reach the patch server. You can keep playing.',off:''};
