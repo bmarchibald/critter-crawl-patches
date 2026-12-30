@@ -4412,7 +4412,7 @@ function soundLabel(){return['Sound off','Effects only','Sound on'][AU.mode]}
 
 /* ---------- views ---------- */
 let VKEY='';const vkey=h=>{const m=/<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(h);return m?m[1]:h.slice(0,60)};/*GFEEL1: only a NEW screen slides in; tapping a filter, rank or toggle redraws the same screen in place*/
-const view=h=>{const V=$('#view'),k=vkey(h),nw=k!==VKEY;V.innerHTML=h;V.classList.remove('vin');if(!KEEP&&nw){void V.offsetWidth;V.classList.add('vin');if(VKEY)uiSwish()}VKEY=k;document.body.classList.toggle('ontitle',/class="title menu"/.test(h));if(run)saveRun();portraits();chips()};
+let WHV=0;const view=h=>{if(WHV)return;const V=$('#view'),k=vkey(h),nw=k!==VKEY;V.innerHTML=h;V.classList.remove('vin');if(!KEEP&&nw){void V.offsetWidth;V.classList.add('vin');if(VKEY)uiSwish()}VKEY=k;document.body.classList.toggle('ontitle',/class="title menu"/.test(h));if(run)saveRun();portraits();chips()};
 let CHB=null;
 function chips(){
  document.body.dataset.act=run?Math.min(3,run.act||1):1;document.body.dataset.area=areaOf();
@@ -6436,7 +6436,7 @@ function fpBag(){const t=run.team;/*FPUNQ1: also with an empty bag, so equipped 
   let slots='';for(let j=0;j<3;j++){const x=c.items[j];slots+=j===gs?`<span class="slot ghost">${iimg(gi)}</span>`:x?`<span class="slot f" data-a="islot" data-id="${x}" data-ci="${i}" data-j="${j}" title="${iname(x)}">${iimg(x)}</span>`:'<span class="slot"></span>'}
   return`<div class="mon fpm${TGC(i)}" data-ti="${i}"><canvas class="pt" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}" data-s="${c.shiny?1:0}"></canvas><div><b class="${c.rad?'radn':''}">${i+1}. ${NM(c)}</b><small>${RI(roleC(c))}Lv ${c.lv} · ${roleName(c)}</small><div class="slots">${slots}</div>${pv?`<div class="ipv">${pv}</div>`:''}</div>${give}${TGRIP(i)}</div>`}).join('');
  return`<b class="fplh">${run.inv.length?'Items: tap one then Give, or drag it onto a critter'+(t.some(c=>c.items.length)?'. Tap an equipped item to take it back':''):'Items: tap an equipped item to take it back'}</b>${bar}${sh}<div class="fpt">${rows}</div>${tipIn?'':'<div class="rtip" id="fptip"></div>'}`}
-const fpLine=()=>{try{const bag=fpBag(),ln=run.team.length>1?`<b class="fplh">Your lineup</b>${lineHTML().split('<div class="lrules">')[0]}`:'';return ln||bag?`<div class="fpl">${ln}${bag}</div>`:''}catch(e){return''}};
+let fpLine=()=>{try{const bag=fpBag(),ln=run.team.length>1?`<b class="fplh">Your lineup</b>${lineHTML().split('<div class="lrules">')[0]}`:'';return ln||bag?`<div class="fpl">${ln}${bag}</div>`:''}catch(e){return''}};
 const fpRe=()=>{try{if(fpOn()){FPV();try{saveRun()}catch(e){}}}catch(e){}};
 /*FPBAG1: Back and Fight stay in view at the bottom of every preview (class fpr on the button row)*/{const m=modal;modal=function(h){if(typeof h==='string'&&/data-a="(nodego|evfgo|gymgo|fingo)"/.test(h)){const i=h.lastIndexOf('<div class="row">');if(i>=0)h=h.slice(0,i)+'<div class="row fpr">'+h.slice(i+17).replace(/(<button data-a="(?:close|gymback)">)Back</,'$1‹ Back<')}return m(h)}}
 function evFightPrev(){const n=curNode(),p=n&&n.pf;if(!p)return;const fn=p.fn,riv=fn.rival,leg=fn.legend,rrd=rexRad(fn)||(RK(LASTC)&&fn.t!=='catch');
@@ -7260,6 +7260,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2026-12-29',[
+'Lost a run? The Game over page now tells you why. It replays your last fight with one change at a time and shows what would have won it. The lesson also greets you at the start of your next run, and fight previews point out a clear problem in your lineup.',
 'New endgame goals. Every critter can now earn four crowns: Bronze for winning a run, Silver on Rank 3, Gold on Rank 6 and Radiant on The Last Crawl. See them all on the new Crowns tab in the Collection. There are also 10 new titles for crowns, final bosses, win streaks and long Endless runs.',
 'Every Radiant has new colors. Each critter family gets its own hand-picked look that it keeps as it evolves, Mashups blend both parents, and nearly all of them now show two clear colors.',
 'Point at any item to see what it does: in your bag, on a critter, in rewards, shops and recipes. On a phone, tap it, or press and hold where a tap already does something.',
@@ -9144,6 +9145,94 @@ function crownView(){const K=crKS(),tot=K.reduce((s,k)=>s+crOf(k),0),bar=(a,b)=>
 .crl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 14px;padding:12px 8px;background:var(--panel);border-radius:6px;text-align:center}.crl>div{display:flex;flex-direction:column;align-items:center;gap:1px}.crl img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.crl small{color:var(--dim);font-size:13px;line-height:1.2}
 @media(max-width:480px){.dtabs:has([data-k=w]){display:grid!important;grid-template-columns:1fr 1fr!important}.crl{grid-template-columns:1fr 1fr}}`;document.head.appendChild(s)}
 /*end ENDG1*/
+/*WHYL1 (Brady 12/30: "why you lost" screen + tips). After a lost run the game replays the last fight in the background, changes one thing at a time (who stands in front, who holds which item, one critter in another role) and shows what would have won it.
+  Nothing here touches the run, saves, records or balance: the replay works on a copy, with sound, drawing and saving switched off, a few fights per frame. Source: Game Creation/why-you-lost/*/
+let WHS=null,WHJ=null,WHON=0;const WHQ={scr:3,n:10,min:3,ms:10};
+{const f=startBattle;startBattle=function(n){const r=f(n);if(!WHON){WHS=null;try{if(run&&!run.prac&&run.fight&&!n.spar)WHS=JSON.stringify({...run,_next:null,_lv:null,_swap:null,fs:null})}catch(x){}}return r}}
+const whC=x=>JSON.parse(JSON.stringify(x));
+/*Replays run in slices of a few milliseconds so a slow phone still scrolls. whIn() swaps the real game out (state, sound, drawing, saving), the returned function puts all of it back. Nothing else ever runs while it is swapped*/
+function whIn(cv){const no=()=>{},k={run,B,LQ,UQ,HATQ,SHF,SHRON,TIME,sfx,cry,cryV,tip,tipDid,tipGone,playSong,saveRun,stripUpd,momUpd,meter,chips,unlockA,draw,sh:META.shseen,ro:window.ResizeObserver,ra:window.requestAnimationFrame};
+ WHON=1;WHV=1;SHRON=1;/*saveMeta does nothing while this is set*/sfx=cry=cryV=tip=tipDid=tipGone=playSong=saveRun=stripUpd=momUpd=meter=chips=unlockA=draw=no;UQ=[];LQ=[];HATQ=[];
+ document.querySelector=s=>s==='#cv'?cv:null;document.getElementById=()=>null;window.ResizeObserver=class{observe(){}disconnect(){}};window.requestAnimationFrame=()=>0;
+ return()=>{delete document.querySelector;delete document.getElementById;window.ResizeObserver=k.ro;window.requestAnimationFrame=k.ra;WHON=0;WHV=0;({run,B,LQ,UQ,HATQ,SHF,SHRON,TIME,sfx,cry,cryV,tip,tipDid,tipGone,playSong,saveRun,stripUpd,momUpd,meter,chips,unlockA,draw}=k);if(k.sh===undefined)delete META.shseen;else META.shseen=k.sh}}
+/*one replay of the lost fight, with one change*/
+function*whFight(S,mut){const h=document.createElement('div');h.innerHTML='<canvas width="4" height="4"></canvas>';const cv=h.firstChild;let R=S,b={speed:1},o=null,first=1;
+ while(!o){const out=whIn(cv),t=performance.now();
+  try{run=R;B=b;if(first){first=0;if(mut)mut(run);RZ=1;try{startBattle(run.fight)}finally{RZ=0}}
+   while(!B.res&&B.time<150&&performance.now()-t<WHQ.ms)step(1/30);
+   if(B.res||B.time>=150){const f=a=>a.reduce((s,u)=>s+(u.alive?Math.max(0,u.hp):0),0)/(a.reduce((s,u)=>s+u.max,0)||1),w=B.res&&B.res!=='lose'?1:0;o={w,m:w?1+f(B.p):1-f(B.e)}}R=run;b=B}
+  catch(x){WHERR=x;return null}finally{out()}
+  yield}
+ return o}
+let WHERR=null;
+/*the same critter, grown into another role: same level, items and number of moves*/
+function whRole(c,R){if(c.fu||!EVO[c.key]||!c.evo||roleC(c)===R)return null;const f=EVO[c.key].find(x=>x.role===R);if(!f)return null;const na=augN(c),nm=(c.mas||[]).length,d=whC(c);d.evo=f.id;d.role=f.path;d.aug=[];d.mas=[];delete d.bld;if(c.spec){const s=f.sp[0];d.spec=s.id;if(s.path)d.role=s.path}
+ d.bld=BLDS[bldK(d)][0].id;for(const id of bldMoves(d,bldOf(d)).slice(0,na))d.aug.push(id);const L=LVN;for(let i=0;i<nm;i++)bldStar(d);LVN=L;return d}
+function whEq(r){const T=r.team.map(c=>({c,it:[]})),inv=r.inv.slice();r.team.forEach(c=>c.items.forEach(x=>inv.push(x)));let n=0;while(n<60&&eqStep(inv,T))n++;for(const x of inv.slice())if(COMP[x]){const t=T.find(t=>t.it.length<3&&!t.it.some(y=>COMP[y]));if(t)t.it.push(x)}r.team.forEach((c,i)=>c.items=T[i].it)}
+const whMv=(i,j)=>r=>{r.team.splice(j,0,r.team.splice(i,1)[0])};
+/*everything worth trying on this team*/
+function whCands(S){const T=S.team,n=T.length,ro=T.map(roleC),o=[],h=ro.indexOf('Healer'),t=ro.indexOf('Tank');
+ if(n>1){for(let i=1;i<n;i++)o.push({g:'line',f:whMv(i,0),c:i,x:`Put ${NM(T[i])} in front`,y:ro[i]==='Tank'?'Tanks belong up front. They are built to take the hits.':`${NM(T[0])} could not hold the front in this fight.`});
+  if(h>=0&&h<n-1&&!(t>0))o.push({g:'line',f:whMv(h,n-1),c:h,x:`Move ${NM(T[h])} to the back`,y:'Healers last longer when they are not in line for the hits.'});
+  if(t>0&&h>=0)o.push({g:'line',c:t,f:r=>{const A=r.team[t],H=r.team[h];r.team=[A,...r.team.filter(c=>c!==A&&c!==H),H]},x:`${NM(T[t])} in front, ${NM(T[h])} at the back`,y:'Tank first, Healer last.'})}
+ const e=whC(S);whEq(e);const df=[];e.team.forEach((c,i)=>{const w=T[i].items.slice();c.items.forEach(x=>{const j=w.indexOf(x);if(j>=0)w.splice(j,1);else df.push([x,i])})});
+ if(df.length)o.push({g:'item',f:whEq,df:[...new Map(df.slice(0,3).map(d=>[d[0],d])).values()],x:S.inv.length>=2&&T.some(c=>c.items.length<3)?'Use the items in your bag':'Give the items to other critters',y:[...new Set(df.slice(0,3).map(([x,i])=>`${ITEM[x]?ITEM[x].name:COMP[x].name} on ${NM(T[i])}`))].join(', ')+'.'});
+ for(const R of['Healer','Tank','Damage'])T.forEach((c,i)=>{const d=whRole(c,R);if(!d)return;const has=ro.filter(x=>x===R).length;o.push({g:R,c:i,k2:d,f:r=>{r.team[i]=whC(d);if(R==='Tank'&&i)whMv(i,0)(r)},x:`${NM(c)} as a ${R==='Damage'?'Damage critter':R}: ${NM(d)}`,y:R==='Damage'?'More damage would have ended this fight before your team fell.':`${has?`One ${R} was not enough here.`:`This team had no ${R}.`} Pick the ${R} form when it evolves.`})});
+ return o}
+/*the plan: try each change WHQ.scr times, then play the best of each kind WHQ.n more times. Only those second numbers are shown, so a lucky first try does not count*/
+function*whPlan(S){const J=WHJ,C=whCands(S),base={n:0,w:0},Q={...WHQ};J.tot=C.length*Q.scr+Q.n*5;
+ const one=function*(f){J.done++;return yield*whFight(whC(S),f)};
+ /*slow phone: fewer replays, so the answer still comes in reasonable time*/
+ for(const c of C){if(c===C[1]&&J.w/J.done>80){Q.scr=2;Q.n=6;Q.min=2;J.tot=C.length*2+30}c.m=0;for(let i=0;i<Q.scr;i++){const o=yield*one(c.f);if(!o)return null;c.m+=o.m/Q.scr}}
+ for(let i=0;i<Q.n;i++){const o=yield*one(null);if(!o)return null;base.w+=o.w;base.n++}
+ const top=[];for(const g of['line','item','Healer','Tank','Damage']){const b=C.filter(c=>c.g===g).sort((a,b)=>b.m-a.m)[0];if(b)top.push(b)}J.tot=J.done+Q.n*top.length;
+ for(const c of top){c.w=0;for(let i=0;i<Q.n;i++){const o=yield*one(c.f);if(!o)return null;c.w+=o.w}}
+ const L=top.filter(c=>c.w>=base.w+Q.min).sort((a,b)=>b.w-a.w).slice(0,3).map(c=>({g:c.g,w:c.w,x:c.x,y:c.y,k:c.c!=null?artKey(S.team[c.c]):'',k2:c.k2?artKey(c.k2):'',it:c.df?c.df.map(d=>d[0]):0}));
+ /*nothing worked: how much stronger would it have had to be?*/let up=null;if(!L.length&&base.w*2<Q.n)for(const v of[2,4]){let w=0;J.tot=J.done+Q.n;for(let i=0;i<Q.n;i++){const o=yield*one(r=>r.team.forEach(c=>c.lv+=v));if(!o)return null;w+=o.w}up=[v,w];if(w>=Q.n*.6)break}
+ return{b:base.w,n:Q.n,l:L,up}}
+const whPt=k=>`<canvas class="pt" data-k="${k}" data-r="0"></canvas>`;
+const whBar=(l,w,n,c)=>`<div class="whb ${c}"><span>${l}</span><b>wins ${w} of ${n}</b><i><u style="width:${Math.max(3,w/n*100)}%"></u></i></div>`;
+/*who hurt the team most, from the fight recap*/
+function whHurt(){try{const x=RCX.get(run.lost.st),a=x&&x.by.l[0];return a?`Hit you hardest: <b>${rcWho(a.n,a.L)}</b>, ${a.pc}% of all damage you took.`:''}catch(e){return''}}
+const whPic=c=>c.it?`<div class="whp">${c.it.map(x=>iimg(x)).join('')}</div>`:`<div class="whp">${whPt(c.k)}${c.k2?`<em>▸</em>${whPt(c.k2)}`:''}</div>`;
+const whHead={line:'Wrong critter in front',item:'Items on the wrong critters',Healer:'Not enough healing',Tank:'Nobody to take the hits',Damage:'Not enough damage'};
+function whHTML(R,hurt){let h='';const n=R&&R.n;
+ if(!R)h=`<p class="whl">Replaying your last fight to see what would have won it.</p><div class="whg"><i></i></div>`;
+ else if(R.b*2>=n)h=`<p class="whl">Bad luck. This team wins this fight more often than not.</p>${whBar('Same team, same fight',R.b,n,'g')}<p class="whn">Nothing big to fix. Play it the same way next time.</p>`;
+ else if(!R.l.length)h=`<p class="whl">This fight was lost before it started.</p>${whBar('Your team',R.b,n,'r')}<p class="whn">We tried new lineups, other roles and moving items. None of them turned it around. ${R.up&&R.up[1]*2>=n?`The team was about ${R.up[0]} levels short.`:'The team was far too weak for this fight.'}</p>${R.up&&R.up[1]*2>=n?whBar(`Same team, ${R.up[0]} levels higher`,R.up[1],n,'g'):''}`;
+ else{const c=R.l[0];h=`<p class="whl">${c.w*2<n?'A long shot either way':c.g==='item'&&/bag/.test(c.x)?'Good items left in your bag':whHead[c.g]}</p><div class="whc">${whPic(c)}<div><b>${c.x}</b><p>${c.y}</p></div></div>${whBar('As you played it',R.b,n,'r')}${whBar('With this change',c.w,n,'g')}${R.l.length>1?`<div class="who"><h4>Also would have helped</h4>${R.l.slice(1).map(c=>`<div class="whr">${whPic(c)}<span>${c.x}</span><b>wins ${c.w} of ${n}</b></div>`).join('')}</div>`:''}`}
+ return`<h3>Why you lost</h3>${h}${hurt?`<p class="whn">${hurt}${R&&run&&run.berries>=20?` You also had ${run.berries} berries left to spend.`:''}</p>`:''}${R?`<p class="whf">We replayed your last fight ${n} times each way. Enemies, levels and health stayed the same.</p>`:''}`}
+{const s=document.createElement('style');s.textContent=`.why{background:var(--panel);border:3px solid var(--edge);border-radius:4px;padding:14px;margin:0 0 14px;text-align:left}
+.why h3{margin:0;font-size:17px;color:var(--dim)!important}.whl{font-size:23px;line-height:1.15;font-weight:700;margin:2px 0 12px;color:var(--gold);text-wrap:balance}
+.whc{display:flex;gap:12px;align-items:center;margin:0 0 12px}.whc b{font-size:18px;line-height:1.2}.whc p{margin:3px 0 0;font-size:15px;line-height:1.35}
+.whp{display:flex;align-items:center;gap:2px;flex:none}.whp canvas{width:60px;height:60px}.whp em{font-style:normal;color:var(--gold)}.whp img{width:30px;height:30px;image-rendering:pixelated}
+.whb{display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:15px;margin:8px 0}.whb i{grid-column:1/3;height:14px;background:var(--trk);border-radius:2px;overflow:hidden}.whb u{display:block;height:100%;background:#ff6a5a}.whb.g u{background:#7dff9a}.whb b{font-variant-numeric:tabular-nums}
+.who{margin:14px 0 0}.who h4{margin:0 0 4px;font-size:15px;color:var(--dim)}.whr{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px;line-height:1.25}.whr span{flex:1}.whr .whp canvas{width:38px;height:38px}.whr .whp img{width:22px;height:22px}.whr b{white-space:nowrap}
+.whn{margin:12px 0 0;font-size:15px;line-height:1.4}.whf{margin:8px 0 0;font-size:13px;color:var(--dim);line-height:1.35}
+.whk{display:flex;gap:8px;background:var(--panel2);border-left:4px solid var(--gold);border-radius:3px;padding:9px 12px;margin:8px 0;font-size:15px;line-height:1.35;text-align:left;color:var(--ink)}
+.whg{height:14px;background:var(--trk);border-radius:2px;overflow:hidden}.whg i{display:block;height:100%;width:2%;background:var(--gold)}
+@media(max-width:480px){.whc .whp canvas{width:46px;height:46px}.whc{gap:8px}.why{padding:12px}}`;document.head.appendChild(s)}
+/*a few replays per frame, so the page stays smooth. Stops when the page is left*/
+function whStart(){const S=WHS&&JSON.parse(WHS),el=()=>document.getElementById('why');if(!S||!S.fight||!el())return;const hurt=whHurt(),J=WHJ={done:0,tot:60,t0:performance.now()},it=whPlan(S);J.w=0;
+ const go=()=>{if(WHJ!==J||!el())return;const t=performance.now();let r;do{r=it.next()}while(!r.done&&performance.now()-t<WHQ.ms);J.w+=performance.now()-t;
+  if(!r.done){const b=document.querySelector('#why .whg i');if(b)b.style.width=Math.min(98,J.done/J.tot*100)+'%';setTimeout(go,6);return}
+  J.ms=performance.now()-J.t0;const e=el();if(!r.value){e.remove()}else{J.R=r.value;whKeep(r.value);e.innerHTML=whHTML(r.value,hurt);portraits()}try{govSave($('#ovb').innerHTML)}catch(x){}};
+ setTimeout(go,900)}
+{const g0=gameOver;gameOver=function(){const m0=modal;modal=h=>m0(WHS&&!run.prac?h.replace(/<p class="adv">[\s\S]*?<\/p>/g,'').replace(/(▼ Scroll down for your run details<\/p><\/div>)/,`$1<section class="why" id="why" aria-live="polite">${whHTML(null,whHurt())}</section>`):h);try{g0()}finally{modal=m0}whStart()}}
+/*a reload while it was still replaying: the saved page has only the loading bar, so drop that box*/
+{const t0=title;title=function(){const r=t0.apply(this,arguments);try{const e=document.getElementById('why');if(e&&e.querySelector('.whg')&&!(WHJ&&!WHJ.ms))e.remove()}catch(x){}return r}}
+/*the lesson comes back at the start of the next run (first stops of act 1), kept in localStorage cr_why. Hidden when the player skipped the tutorial*/
+const WHK='cr_why',WHT={line:'Not every critter can hold the front. Before a big fight, put your Tank first, or your toughest critter.',item:'Hand out your items before every fight. <b>Equip for me</b> does it in one tap.',Healer:'Evolve one critter into a <b>Healer</b> at level 3.',Tank:'Evolve one critter into a <b>Tank</b> at level 3, and put it in front.',Damage:'Evolve more critters into <b>Damage</b> forms. One Tank and one Healer are often enough.'};
+const whKeep=R=>{try{const c=R&&R.l[0];c&&c.w*2>=R.n&&R.b*2<R.n?localStorage.setItem(WHK,c.g):localStorage.removeItem(WHK)}catch(x){}};
+{const f=showMap;showMap=function(){f();try{if(TSEEN.off||!run||run.prac||run.endl||run.scr!=='map'||(run.act||1)>1||run.row>2)return;const g=localStorage.getItem(WHK),h=$('#view h2.sec');if(WHT[g]&&h)h.insertAdjacentHTML('afterend',`<p class="whk">💡 <span><b>From your last run:</b> ${WHT[g]}</span></p>`)}catch(x){}}}
+/*one hint above the lineup in a fight preview, only when something is clearly off*/
+function whHint(){if(TSEEN.off||!run||run.prac||run.team.length<2)return'';const T=run.team,ro=T.map(roleC),t=ro.indexOf('Tank'),k=ro.filter(Boolean).length;
+ if(t>0&&ro[0]!=='Tank')return`<b>${NM(T[t])}</b> is your Tank, but <b>${NM(T[0])}</b> stands in front and takes the hits first.`;
+ if(run.inv.length&&eqCan())return'You have items in your bag that a critter could use in this fight.';
+ if(T.length>2&&k>2&&!ro.includes('Healer'))return'No Healer on this team. Look for one at your next evolution or catch.';
+ if(T.length>2&&k>2&&t<0)return'No Tank on this team. Put your toughest critter in front.';return''}
+const fpLine0=fpLine;fpLine=()=>{const h=fpLine0();if(!h)return h;let x='';try{x=whHint()}catch(e){}return x?h.replace('<div class="fpl">',`<div class="fpl"><p class="whk">💡 <span>${x}</span></p>`):h};
+/*end WHYL1*/
 /*PC1 (desktop app and, since 0.19, the sideloaded Android app: ccPC.phone is true there; added by prepare.js, never in the web game): Full screen, Quit and patches in Settings, plus the "patch ready" bar.*/
 if(window.ccPC){
 const PCM={ready:'A new patch is ready.',none:'You have the newest version.',offline:'Could not reach the patch server. You can keep playing.',off:''};
