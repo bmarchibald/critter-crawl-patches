@@ -1,9 +1,9 @@
 {
- "version": "1798657015-1361",
+ "version": "1798661283-7d64",
  "files": {
   "index.html": {
-   "sha": "5bca4703bb3495b61e24485fd5a7080fd1b8d8c8808dad0da673f6d11b90e292",
-   "size": 1800226
+   "sha": "b3ce8ecba865be82c6e7748660a9a1547b7388e65dace995fd17a4b022f4598e",
+   "size": 1908467
   },
   "art/anim-0.js": {
    "sha": "1c6627e7583ed403ab72fd99e6ad9716c5a69be59d45de46cc375677dbc3087c",
@@ -150,8 +150,8 @@
    "size": 32411
   },
   "art/lang-es.js": {
-   "sha": "1743bd818ba78ffdff4d66476692b72fc9af905c7a651f630df42fb0e20471d8",
-   "size": 748133
+   "sha": "2e68aa96258c12dd67db32b48430d7a3645f8817d43809b9abe5693ef1522f0d",
+   "size": 780184
   },
   "art/mash-a0.js": {
    "sha": "b0f7e67ff615b3f0c9949d66013cc5b6e6d0d7e71ef7e524854af54d4e6e0a50",
