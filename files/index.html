@@ -10182,7 +10182,7 @@ sfMark=()=>bkSet({t:Date.now(),n:META.runs||0});
 /*texts of the Save code page*/
 sfTxt=()=>cldOk()?'✓ Your progress is saved to your Claude account.':!fr()?'Your progress is saved on this device. A code lets you move it to another device or keep a backup.':`<b>${why()}</b> Copy your code after you play and keep it somewhere safe, such as a note.`;
 /*main menu line*/
-sfNag=()=>{if(!fr()||cldOk())return'';const n=META.runs||0;if(!n&&!SAVED)return'<p class="mnag">Played before? <button class="mini" data-a="svc">Enter a save code</button></p>';
+sfNag=()=>{if(cldOk())return'';const n=META.runs||0;if(!n&&!SAVED)return'<p class="mnag">Played before? <button class="mini" data-a="svc">Enter a save code</button></p>';if(!fr())return'';
  const s=since(),B='<button class="mini" data-a="sfcp">Copy save code</button>';
  return`<p class="mnag">${s===null?`<span>${why()}</span>`:s?`<span>${s===1?'1 run':s+' runs'} since your last save code.</span>`:'<span>Save code copied. Copy a new one after you play.</span>'} ${B}</p>`};
 const bar=(x,c)=>`<div class="sfb${c||''}"><span><b>Keep your progress.</b> ${why()}</span><button data-a="sfcp">Copy save code</button>${x?'<button class="sfx" data-a="sfno" aria-label="Dismiss">✕</button>':''}</div>`;
