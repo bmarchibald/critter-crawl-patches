@@ -7014,14 +7014,15 @@ const HOWTO=`<h2>How to play</h2>
 let META={runs:0,wins:0,maxRank:0,selRank:0,m:{},ach:{},rad:{},st:{water:0},best:0};
 /*RANK10: The Last Crawl was Rank 8 until 12/28 and is Rank 10 now. Old saves (no r10) move their 8s to 10 once: open ranks, wins, history, Endless bests. o78 = Ranks 8 and 9 are open but were never won*/
 const metaR10=m=>{if(!m||typeof m!=='object'||m.r10)return m;m.r10=1;const f=r=>r===8?10:r;if(m.maxRank>=8){m.maxRank=10;m.o78=1}m.selRank=f(m.selRank||0);if(m.hc&&m.hc.rk)m.hc.rk=f(m.hc.rk);if(Array.isArray(m.hist))m.hist.forEach(h=>{if(h)h.r=f(h.r)});if(m.endl&&m.endl.r&&m.endl.r[8]!=null){m.endl.r[10]=m.endl.r[8];delete m.endl.r[8]}return m},metaE2=m=>{/*ENDL2: scores from before the 12/28 rescale move to endl.o / endl.or (shown as old bests), the board starts fresh once*/if(m&&typeof m==='object'&&m.endl&&!m.endl.v)m.endl={b:0,r:{},o:m.endl.b||0,or:m.endl.r||{},v:2};return m};
-try{const s=JSON.parse(localStorage.getItem('cr_meta')||'null');if(s)META=Object.assign(META,metaE2(metaR10(s)))}catch(x){}
+/*SAFE1: cr_bak is a copy of the progress made at each start. It is used only if cr_meta is missing or damaged*/
+{const rd=k=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&typeof s==='object'&&!Array.isArray(s)?s:null}catch(x){return null}};let s=rd('cr_meta');if(!s)s=rd('cr_bak');if(s)try{META=Object.assign(META,metaE2(metaR10(s)));if(META.runs>0)localStorage.setItem('cr_bak',JSON.stringify(META))}catch(x){}}
 let SHRON=0;/*SHARE1: 1 while a shared run is loaded; nothing is saved*/
 const saveMeta=()=>{if(SHRON||run&&run.prac)return;/*PRAC1*/META.t=Date.now();META.r10=1;const j=JSON.stringify(META);try{localStorage.setItem('cr_meta',j)}catch(x){}cloudPut('meta',j)};
 /* save slots: browser storage right away, plus the player's Claude account when available */
-let CLOUD=null;const LASTW={};let SAVED=null;
+let CLOUD=null;const LASTW={};let SAVED=null;const cldOk=()=>!!(CLOUD&&CLOUD.ok);/*SAFE1: signed-in people outside the owner's organization can read but never write, so being signed in is not enough*/let sfMark,sfTxt,sfNag;
 try{const r=JSON.parse(localStorage.getItem('cr_run')||'null');if(r&&r.v)SAVED=r}catch(x){}
-function cloudPut(key,str){if(!CLOUD||LASTW[key]===str)return;LASTW[key]=str;const ref=CLOUD.db.doc(CLOUD.base+key);
- CLOUD.q=CLOUD.q.then(()=>str==null?ref.delete():ref.set({v:str,t:Date.now()})).catch(()=>{})}
+function cloudPut(key,str){if(!CLOUD||LASTW[key]===str||CLOUD.hold>Date.now())return;LASTW[key]=str;const C=CLOUD,ref=C.db.doc(C.base+key);
+ C.q=C.q.then(()=>str==null?ref.delete():ref.set({v:str,t:Date.now()})).then(()=>{C.ok=1;C.f=0},()=>{if(LASTW[key]===str)delete LASTW[key];C.ok=0;if((C.f=(C.f||0)+1)>=3)C.hold=Date.now()+3e5})}
 function saveRun(loc){
  let v=null;if(run&&!run.ended&&run.map){try{const lq=[...(run._lv?run._lv.rows.map(r=>r.c):[]),...LQ].map(c=>run.team.indexOf(c)).filter(i=>i>=0);v=JSON.stringify({...run,n27:1,r10:1,_next:null,_lv:null,_swap:null,lq})}catch(x){}}
  SAVED=v?{v,t:Date.now()}:null;
@@ -7034,11 +7035,11 @@ function saveRun(loc){
  const id=await us.id();if(!id)return;
  const base='data/users/'+id+'/';const[m,r]=await Promise.all([db.doc(base+'meta').get(),db.doc(base+'run').get()]);
  CLOUD={db,base,q:Promise.resolve()};
- if(m.exists){const d=m.data();const cm=metaE2(metaR10(JSON.parse(d.v)));LASTW.meta=d.v;if((cm.t||0)>(META.t||0)){Object.assign(META,cm);try{localStorage.setItem('cr_meta',d.v)}catch(x){}}else if((META.t||0)>(cm.t||0))cloudPut('meta',JSON.stringify(META))}
+ if(m.exists){CLOUD.ok=1;const d=m.data();const cm=metaE2(metaR10(JSON.parse(d.v)));LASTW.meta=d.v;/*SAFE1: an emptied browser stamps a fresh save before the account answers, so the account also wins when it has more finished runs (unless progress was reset or loaded from a code here since)*/if((cm.t||0)>(META.t||0)||(cm.runs||0)>(META.runs||0)&&!((META.wt||0)>(cm.t||0))){Object.assign(META,cm);try{localStorage.setItem('cr_meta',d.v)}catch(x){}}else if((META.t||0)>(cm.t||0))cloudPut('meta',JSON.stringify(META))}
  else if(!m.metadata||!m.metadata.fromCache){if(META.runs||META.t)cloudPut('meta',JSON.stringify(META))}
  if(r.exists){const d=r.data();LASTW.run=d.v;if(!SAVED||(d.t||0)>(SAVED.t||0)){SAVED={v:d.v,t:d.t};try{localStorage.setItem('cr_run',JSON.stringify(SAVED))}catch(x){}}}
  else if(SAVED&&(!r.metadata||!r.metadata.fromCache))cloudPut('run',SAVED.v);
- if(!run&&document.querySelector('.menu'))title();
+ const mn=()=>{if(!run&&document.querySelector('.menu'))title()},k0=CLOUD.ok;mn();await CLOUD.q;if(CLOUD.ok!==k0)mn();
 }catch(e){}})();
 const MXL=[0,50,150,350,650,1000];
 const mOf=k=>{/*SWEEP1224: a save entry without role stars (damaged or hand-edited save, odd save code) used to crash the win screen*/if(!META.m||typeof META.m!=='object')META.m={};const m=META.m[k]||(META.m[k]={xp:0,runs:0,wins:0,roles:{}});if(!m.roles||typeof m.roles!=='object')m.roles={};if(!(m.xp>=0))m.xp=0;if(!(m.runs>=0))m.runs=0;if(!(m.wins>=0))m.wins=0;return m};
@@ -7222,7 +7223,7 @@ function title(){
  ${/*retired 12/24: old news, it came back whenever the patch-notes banner was dismissed*/true||TSEEN.nmash||pnNew()?'':`<button class="newsb" data-a="newmash"><span class="tag nw">NEW</span><span><b>Mashups are live!</b>Fuse two evolved critters at the Fusion Altar after each gym win. ${MASH.length} pairs to discover. Tap to see them.</span><i data-a="newx" role="button" aria-label="Dismiss">✕</i></button>`}
  <div class="meadow"><i class="cl" style="top:14px;animation-duration:38s;animation-delay:-9s"></i><i class="cl" style="top:40px;animation-duration:52s;animation-delay:-30s;scale:.7"></i><div class="walker"><canvas class="pt" data-k="${RO[NM7]}"></canvas></div>${mx}</div>
  <div class="mbtns">${SAVED?`<button class="go" data-a="cont">Continue run</button>`:''}${(dl=>SAVED?`<div class="mrow"><button data-a="play">New run</button>${dl}</div>`:`<button class="go" data-a="play">Play</button>${dl?`<div class="mrow">${dl}</div>`:''}`)(NP?'':`<button data-a="daily">Daily run${META.daily&&META.daily.d===DAYK()?(META.daily.w?' ✓':' · best '+META.daily.b+'/3'):''}</button>`)}<div class="mgrid"><button data-a="coll" aria-label="Collection and mastery"><em>📖</em>Collection${TSEEN.nmtab?'':'<span class="tag nw">NEW</span>'}</button>${NP&&!NPH?'':`<button data-a="achv" aria-label="Achievements and hats"><em>🎩</em>Hats${META.hnew?`<span class="tag nw">${META.hnew}</span>`:''}</button>`}${META.hist&&META.hist.length?'<button data-a="hist" aria-label="Run history"><em>📜</em>History</button>':''}${NP?'':'<button data-a="unl" aria-label="Unlocks"><em>🔓</em>Unlocks</button>'}${NP?'':`<button data-a="pnotes" aria-label="Patch notes"><em>📰</em>Patch notes${pnNew()?'<span class="tag nw pnn">NEW</span>':''}</button>`}<button data-a="howto" aria-label="How to play"><em>❓</em>How to play</button>${NP?'':'<button data-a="svc" aria-label="Save code"><em>💾</em>Save code</button>'}<button data-a="snd" aria-label="Settings"><em>⚙</em>Settings</button></div></div>
- <p class="mstat">Runs ${META.runs} · Wins ${META.wins} · Best ${META.best||0} badge${META.best===1?'':'s'}${META.maxRank?` · Top rank ${RKN(META.maxRank).replace('Rank ','')}`:''}${META.endl&&META.endl.b?` · Endless ${META.endl.b}`:''}</p>${!CLOUD&&!META.runs?'<p class="mnag">Played before? <button class="mini" data-a="svc">Enter a save code</button></p>':''}${LEG8()?'<p class="mstat" style="color:#ffd23f;font-weight:700;letter-spacing:.06em">\u2605 CRAWL LEGEND \u2605</p>':''}<p class="credit">Made by <b>TheCrazyPete</b></p></section>`);
+ <p class="mstat">Runs ${META.runs} · Wins ${META.wins} · Best ${META.best||0} badge${META.best===1?'':'s'}${META.maxRank?` · Top rank ${RKN(META.maxRank).replace('Rank ','')}`:''}${META.endl&&META.endl.b?` · Endless ${META.endl.b}`:''}</p>${sfNag()}${LEG8()?'<p class="mstat" style="color:#ffd23f;font-weight:700;letter-spacing:.06em">\u2605 CRAWL LEGEND \u2605</p>':''}<p class="credit">Made by <b>TheCrazyPete</b></p></section>`);
  const wk=$('.walker');if(wk){let wi=NM7;wk.addEventListener('animationiteration',e=>{if(e.target!==wk)return;wi=wi+1>=RO.length?NM7:wi+1;const c=wk.querySelector('canvas');c.dataset.k=RO[wi];const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);portraits()})}
 }
 function dailyView(){const d=DAYK(),k=seeded('daily|'+d+'|s',()=>rnd([...STARTERS.map(x=>x[0]),...WILDU])),D=META.daily&&META.daily.d===d?META.daily:null;
@@ -7361,7 +7362,7 @@ document.addEventListener('click',e=>{
  else if(a==='rank'){META.selRank=+b.dataset.k;saveMeta();playView()}
  else if(a==='radtog'){const k=b.dataset.k;META.rad[k]=!META.rad[k];saveMeta();playView()}
  else if(a==='wipe'){modal(`<h2>Reset all progress?</h2><p class="sub">This clears mastery, unlocks, ranks and stats. It can't be undone.</p><div class="row"><button data-a="close">Keep my progress</button><button class="go" data-a="wipeok">Reset</button></div>`)}
- else if(a==='wipeok'){try{localStorage.removeItem('cr_meta')}catch(x){}META={runs:0,wins:0,maxRank:0,selRank:0,m:{},ach:{},rad:{},st:{water:0},best:0};saveMeta();closeModal();unlView()}
+ else if(a==='wipeok'){try{localStorage.removeItem('cr_meta');localStorage.removeItem('cr_bak');localStorage.removeItem('cr_bkp')}catch(x){}META={runs:0,wins:0,maxRank:0,selRank:0,m:{},ach:{},rad:{},st:{water:0},best:0,wt:Date.now()};saveMeta();closeModal();unlView()}
  else if(a==='node')nodePrev(+b.dataset.j);
  else if(a==='nodego'){closeModal();enter(+b.dataset.j)}
  else if(a==='motion'){MOT=MOT?0:1;try{localStorage.setItem('cr_motion',MOT)}catch(x){}b.textContent=MOT?'Shake on':'Shake off'}
@@ -7443,6 +7444,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2027-01-01',[
+'Spanish: the item table, Daily twists, fight recaps and the PC app buttons are now translated too.',
+'Your progress is safer. When a run ends, one tap copies a save code that brings everything back, and the main menu shows how many runs you have played since your last code. The game also warns you on iPhone, iPad and Safari, which forget this page when the browser closes. The PC and Android apps keep your progress on your device.',
 'New Send feedback button on the main menu, in Settings, in the run Menu and after a run. Tell us about a bug, an idea, or how the game felt. You can add your run so we can look at it, and your name if you like.',
 'Picking a Lv 8 ability no longer lowers a critter\'s health or attack. Pinchgem, Stormtoad, Smitis, Tidalotter and Frostfang lost the most before. Some of these picks deal a little less damage in return. Zenstone and Pinchgem start with less health. Stone circle now takes off 2% damage for each Awake.',
 'Storm quill fires twice as often with smaller bolts: 3.3x attack every 2 seconds, instead of 7x every 4 seconds.',
@@ -7802,7 +7805,7 @@ async function svcView(msg){
  let r=null;try{r=SAVED&&SAVED.v?JSON.parse(SAVED.v):null}catch(x){}
  const ok=svcStore(),code=await svcPack({k:'cc',v:1,t:Date.now(),meta:META,run:SAVED&&SAVED.v?SAVED.v:null,tips:TSEEN});
  const TA='width:100%;box-sizing:border-box;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:2px solid var(--edge);border-radius:10px;padding:8px;resize:none;word-break:break-all';
- modal(`<h2>Save code</h2><p class="sub">${CLOUD?'✓ You are signed in to Claude, so your progress follows your account.':ok?'Your progress is saved on this '+(window.ccPC&&ccPC.phone?'phone':'PC')+'. A code lets you move it to another device or keep a backup.':'<b>This browser is not keeping saves</b> (private window or blocked storage). Copy your code before you close the game.'} Loading a code brings your progress back, on this device or any other.</p>
+ modal(`<h2>Save code</h2><p class="sub">${ok?sfTxt():'<b>This browser is not keeping saves</b> (private window or blocked storage). Copy your code before you close the game.'} Loading a code brings your progress back, on this device or any other.</p>
  <p class="sub" style="margin:12px 0 4px"><b>Your code</b> · ${svcSum(META,r)}</p><textarea id="svco" readonly rows="3" aria-label="Your save code" style="${TA}"></textarea>
  <div class="row" style="margin-top:8px"><button class="go" data-a="svccopy">Copy code</button></div>
  <p class="sub" style="margin:16px 0 4px"><b>Load a code</b> · paste one from another device</p><textarea id="svci" rows="3" aria-label="Paste a save code" placeholder="Paste a code here" autocomplete="off" autocapitalize="off" spellcheck="false" style="${TA};font-size:16px"></textarea>
@@ -7811,14 +7814,14 @@ async function svcView(msg){
  const t=$('#svco');if(t)t.value=code}
 async function svcCopy(b){const t=$('#svco');if(!t)return;let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){}
  if(!ok){try{t.focus();t.select();t.setSelectionRange(0,t.value.length);ok=document.execCommand('copy')}catch(x){}}
- const m=$('#svcm');if(ok){b.textContent='Copied ✓';if(m)m.textContent='Copied. Paste it into Load a code on your other device, or keep it somewhere safe as a backup.'}else if(m)m.textContent='Could not copy by itself. The code is selected: press and hold it, then choose Copy.'}
+ const m=$('#svcm');if(ok){sfMark();b.textContent='Copied ✓';if(m)m.textContent='Copied. Paste it into Load a code on your other device, or keep it somewhere safe as a backup.'}else if(m)m.textContent='Could not copy by itself. The code is selected: press and hold it, then choose Copy.'}
 async function svcLoad(){const i=$('#svci'),m=$('#svcm');let o=null;try{o=await svcUnpack(i&&i.value)}catch(x){}
  if(!o){if(m)m.textContent=i&&i.value.trim()?'That code did not work. Copy the whole code again, from CC to the very end.':'Paste a code in the box first.';return}
  SVC=o;let r=null;try{r=SAVED&&SAVED.v?JSON.parse(SAVED.v):null}catch(x){}
  modal(`<h2>Load this progress?</h2><p class="sub"><b>The code has:</b> ${svcSum(o.meta,o._r)}.</p><p class="sub"><b>This device has:</b> ${svcSum(META,r)}.</p><p class="sub">Loading <b>replaces</b> everything on this device with the code. It can't be undone.</p><div class="row"><button data-a="svc">Keep this device's progress</button><button class="go" data-a="svcok">Load it</button></div>`)}
 function svcApply(){const o=SVC;SVC=null;if(!o)return;
  if(run){try{if(B&&B.ro)B.ro.disconnect()}catch(x){}B={speed:(B&&B.speed)||SET.spd||1};run=null}
- for(const k in META)delete META[k];Object.assign(META,{runs:0,wins:0,maxRank:0,selRank:0,m:{},ach:{},rad:{},st:{water:0},best:0},metaE2(metaR10(o.meta)));saveMeta();
+ for(const k in META)delete META[k];Object.assign(META,{runs:0,wins:0,maxRank:0,selRank:0,m:{},ach:{},rad:{},st:{water:0},best:0},metaE2(metaR10(o.meta)),{wt:Date.now()});saveMeta();sfMark();
  SAVED=o.run?{v:o.run,t:Date.now()}:null;try{SAVED?localStorage.setItem('cr_run',JSON.stringify(SAVED)):localStorage.removeItem('cr_run');localStorage.removeItem('cr_alive')}catch(x){}cloudPut('run',SAVED?SAVED.v:null);
  if(o.tips&&typeof o.tips==='object'&&!Array.isArray(o.tips)){for(const k in TSEEN)delete TSEEN[k];Object.assign(TSEEN,o.tips);tipSave()}
  closeModal();title();
@@ -10085,7 +10088,7 @@ const ITC={
 /*strong effects per goal, best first; everything else falls back to the item's plain stats*/
 const ITM={
  dot:{sting:()=>`+${ITP(ITK.dot)} damage from all of its burns, poison and bleeds. Its hits also add poison.`,club:()=>`The bonus damage on its hits (${ITP(ITK.club)} of its health) makes them much stronger.`,wound:()=>`Wounded enemies take ${ITP(ITK.wound-1)} more damage from them.`,nectar:()=>`Heals it for ${ITP(ITK.nect)} of the damage they deal.`,alpha:()=>'Every 2nd attack strikes twice, and the extra strike adds one more.'},
- abil:{breeze:()=>`Abilities deal ${ITK.spell}x damage.`,hunter:()=>`Adds an ability: a bolt for ${ITK.bolt}x its attack at every enemy, every 4 seconds.`,wound:()=>`Wounded enemies take ${ITP(ITK.wound-1)} more damage from them.`,nectar:()=>`Heals it for ${ITP(ITK.nect)} of the damage they deal.`},
+ abil:{breeze:()=>`Abilities deal ${ITK.spell}x damage.`,hunter:()=>`Adds an ability: a bolt for ${ITK.bolt}x its attack at every enemy, every 2 seconds.`,wound:()=>`Wounded enemies take ${ITP(ITK.wound-1)} more damage from them.`,nectar:()=>`Heals it for ${ITP(ITK.nect)} of the damage they deal.`},
  atk:{gale:()=>`Each hit adds ${+(ITK.gale*100).toFixed(1)}% attack speed, up to ${ITK.galeN} times.`,alpha:()=>'Every 2nd attack strikes twice.',club:()=>`Hits deal bonus damage equal to ${ITP(ITK.club)} of its health.`,wound:()=>`Hits make the enemy take ${ITP(ITK.wound-1)} more damage.`,sting:()=>`Hits also poison for ${ITP(ITK.sting)} of their damage each second.`,nectar:()=>`Heals it for ${ITP(ITK.nect)} of the damage it deals.`},
  heal:{breeze:()=>`All healing it gives is ${ITP(ITK.breeze-1)} stronger.`,rain:()=>'Adds a team heal: 15% health every 4 seconds.'},
  tough:{tortoise:()=>'Pulls enemy attacks onto itself for the first 4 seconds.',boulder:()=>'Starts each fight with a shield.',bramble:()=>`Reflects ${ITP(ITK.bram)} of the attack damage it takes.`,cloak:()=>'Dodges 20% of attacks.',mantle:()=>`Regenerates ${+(ITK.mant*100).toFixed(1)}% health per second, ${ITP(ITK.mantLow)} while below half.`,clean:()=>`Every 4 seconds, clears harmful effects and heals ${ITP(ITK.clean)}.`,nectar:()=>`Heals it for ${ITP(ITK.nect)} of the damage it deals.`}};
@@ -10154,6 +10157,48 @@ function sgNew(){if(!META.runs)META.ns=1;return META.ns?'':'<i class="sgn">NEW</
 #pk .nd text.tn{font-size:9.5px;stroke-width:2.5px}
 @media(max-width:379px){body .mz.sm .tl .mzt{font-size:11.5px;letter-spacing:-.2px}}
 @media(max-height:430px){body.rnu #rbar,body .bagbar{position:static}}`;document.head.appendChild(s)}
+/*SAFE1 (1/1/27, beta: players must not lose progress). On claude.ai the game sits in a frame from another site. Safari and every iPhone/iPad browser keep such a frame's storage only until the browser closes; other browsers keep it until it is cleared. Nothing inside the page can change that (no outside calls, outsiders cannot write to the artifact's database), so this block: says so plainly, offers a one-tap Copy save code when a run ends, on the main menu, when leaving a run and on an iPhone's first map, and remembers when the last code was copied (cr_bkp). Top-level pages (PC app, Android app, a plain website) keep saves for good and see none of it. Source: Game Creation/save-safety/.*/
+{const BKP='cr_bkp';
+const fr=()=>{if(window.ccPC)return false;if(window.claude)return true;try{return window.top!==window.self}catch(x){return true}},ua=navigator.userAgent,
+ ios=/iP(hone|ad|od)/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,saf=!ios&&/Safari\//.test(ua)&&!/Chrom(e|ium)|Edg|Android/.test(ua),
+ eph=()=>fr()&&(ios||saf);
+const bk=()=>{try{const b=JSON.parse(localStorage.getItem(BKP)||'null');if(b&&b.n>=0)return b}catch(x){}return null},
+ bkSet=b=>{try{localStorage.setItem(BKP,JSON.stringify(b))}catch(x){}};
+const need=()=>fr()&&!cldOk()&&!SHRON&&!(run&&run.prac);
+/*runs finished since the last copied code; null = never copied*/
+const since=()=>{const b=bk();return!b||b.t==null?null:Math.max(0,(META.runs||0)-b.n)};
+const due=()=>{const b=bk(),n=META.runs||0,k=eph()?1:3;if(!need()||!n)return false;return b?n-Math.max(b.t==null?0:b.n,b.h||0)>=k:true};
+const why=()=>ios?'On iPhone and iPad this page forgets your progress when the browser closes.':saf?'Safari forgets this page\'s progress when it closes.':'This link can forget your progress.';
+/*the code is packed ahead of the tap: Safari only lets a tap copy text that is ready*/
+let PK='',PN=0;
+async function prep(){const n=++PN;PK='';const c=await svcPack({k:'cc',v:1,t:Date.now(),meta:META,run:SAVED&&SAVED.v?SAVED.v:null,tips:TSEEN});if(n!==PN)return;
+ PK=`Critter Crawl save code, ${new Date().toLocaleDateString()} (${META.runs||0} runs, ${META.wins||0} wins). To load it: main menu, Save code.\n${c}`}
+const OKT='<b>✓ Copied.</b> Paste it in a note now. To get your progress back: main menu, Save code.';
+async function copy(b){let ok=false;const t=PK;if(!t){svcView();return}
+ try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;font-size:16px';(b.parentElement||document.body).appendChild(a);try{a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(y){}a.remove()}
+ if(!ok){svcView();return}
+ sfMark();const w=b.closest('.sfb,.mnag');if(w){w.innerHTML=`<span role="status">${OKT}</span>`;w.classList.add('ok')}}
+sfMark=()=>bkSet({t:Date.now(),n:META.runs||0});
+/*texts of the Save code page*/
+sfTxt=()=>cldOk()?'✓ Your progress is saved to your Claude account.':!fr()?'Your progress is saved on this device. A code lets you move it to another device or keep a backup.':`<b>${why()}</b> Copy your code after you play and keep it somewhere safe, such as a note.`;
+/*main menu line*/
+sfNag=()=>{if(!fr()||cldOk())return'';const n=META.runs||0;if(!n&&!SAVED)return'<p class="mnag">Played before? <button class="mini" data-a="svc">Enter a save code</button></p>';
+ const s=since(),B='<button class="mini" data-a="sfcp">Copy save code</button>';
+ return`<p class="mnag">${s===null?`<span>${why()}</span>`:s?`<span>${s===1?'1 run':s+' runs'} since your last save code.</span>`:'<span>Save code copied. Copy a new one after you play.</span>'} ${B}</p>`};
+const bar=(x,c)=>`<div class="sfb${c||''}"><span><b>Keep your progress.</b> ${why()}</span><button data-a="sfcp">Copy save code</button>${x?'<button class="sfx" data-a="sfno" aria-label="Dismiss">✕</button>':''}</div>`;
+const endBar=()=>{try{if(!due())return;const r=document.querySelector('#ovb>.row:last-child');if(!r||document.querySelector('#ovb .sfb'))return;prep();const g=document.querySelector('#ov.gov');g?r.insertAdjacentHTML('afterbegin',bar(1)):r.insertAdjacentHTML('beforebegin',bar(1))}catch(e){}};
+{const f=gameOver;gameOver=function(){const r=f.apply(this,arguments);endBar();return r}}
+{const f=victory;victory=function(){const r=f.apply(this,arguments);endBar();return r}}
+{const f=endlOver;endlOver=function(){const r=f.apply(this,arguments);endBar();return r}}
+{const f=title;title=function(){const r=f.apply(this,arguments);if(document.querySelector('.title [data-a=sfcp]'))prep();return r}}
+{const f=menuAsk;menuAsk=function(){const o=document.getElementById('mnq');f();const d=document.getElementById('mnq');if(!d||o||!need())return;try{if(run.fight&&run.scr==='battle')fsnap();saveRun();prep();const r=d.querySelector('.row');r.insertAdjacentHTML('beforebegin',bar(0))}catch(e){}}}
+/*iPhone, iPad, Safari: said once, on the first map, before a whole run can be lost*/
+{const f=showMap;showMap=function(){const r=f.apply(this,arguments);try{const h=document.querySelector('#view .mchoice');if(eph()&&need()&&run&&!bk()&&!TSEEN.sfm&&h&&(run.act||1)===1&&run.row<2)h.insertAdjacentHTML('beforebegin',`<div class="sfb mp"><span>${why()} Before you close it, tap Menu, then Copy save code.</span><button class="sfx" data-a="sfmx" aria-label="Dismiss">✕</button></div>`)}catch(e){}return r}}
+/*before the game's own click handlers: these buttons never mean anything else*/
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a^=sf]');if(!b||!/^sf(cp|no|mx)$/.test(b.dataset.a))return;e.stopPropagation();e.preventDefault();try{sfx('blip')}catch(x){}
+ const a=b.dataset.a;if(a==='sfcp')copy(b);else if(a==='sfno'){const o=bk()||{n:0,t:null};o.h=(META.runs||0)+(eph()?2:0);bkSet(o);b.closest('.sfb').remove()}else{TSEEN.sfm=1;tipSave();b.closest('.sfb').remove()}},true);
+const s=document.createElement('style');s.textContent=`.sfb{display:flex;align-items:center;gap:8px;flex:1 1 100%;width:100%;box-sizing:border-box;margin:10px 0;padding:8px 10px;border:2px solid var(--gold);border-radius:10px;font-size:14px;line-height:1.3;text-align:left;color:var(--ink)}.sfb span{flex:1;min-width:0}.sfb button{flex:none!important;min-height:44px!important;font-size:15px!important;padding:0 10px}.sfb .sfx{min-width:44px;padding:0;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--dim)!important}.sfb.mp{background:#2b2118;color:#fff3c4}.sfb.mp .sfx{color:#fff3c4!important}#ov.gov .sfb{margin:0 0 4px;background:#1c0d1c}@media(max-width:420px){.sfb:not(.mp){flex-wrap:wrap}.sfb:not(.mp) span{flex:1 1 100%}.sfb:not(.mp) button[data-a=sfcp]{flex:1!important}#ov.gov .sfb{flex-wrap:nowrap;font-size:13px;padding:6px 8px;gap:4px}#ov.gov .sfb span{flex:1 1 0}#ov.gov .sfb button[data-a=sfcp]{flex:none!important;font-size:14px!important;min-width:0}}`;document.head.appendChild(s)}
+/*end SAFE1*/
 /*LANG1 (Brady 12/30: Spanish option). The game itself always works in English; this layer swaps the words just before they are seen, so saves, sims and code that reads text never notice. SET.lang/META.lang: 'es' or unset. All Spanish sits in art/lang-es.js (loaded only when picked): d={English:Spanish}, {} in a key = any text, {0} {1} reuse a part, {1?a:b} = a when part 1 is there. A line with no Spanish shows in English, so new text never breaks. Names of critters, Mashups and leaders stay as they are. Adding text: Game Creation/spanish/README.md*/
 let LNG=SET.lang==='es'?'es':'',LNP=null,lnKw=null;
 const LN={miss:null};let lnNow,lnT,lnLoad,lnSet,lnBoot;
@@ -10233,7 +10278,7 @@ lnT=s=>LNG&&D?trs(nrm(s)).t:s;
 const unkw=()=>document.querySelectorAll('u.kw,u.itn').forEach(u=>{const p=u.parentNode;u.replaceWith(...u.childNodes);p.normalize()});
 function back(){const E=[...document.querySelectorAll('*')];for(const e of E){if(e.__la){for(const a in e.__la)if(e.getAttribute(a)===e.__la[a].es)e.setAttribute(a,e.__la[a].en);e.__la=null}if(e.__ln){for(const r of e.__ln)if(r.n.length&&r.n.every(n=>n.parentNode===e))put(r.n,r.en);e.__ln=null}}}
 /* ---- arena text ---- */
-{const G=CanvasRenderingContext2D.prototype,w=f=>function(t){if(LNG&&D&&typeof t==='string'&&let1.test(t)&&!this.__raw){const s=t.trim(),r=trs(s);if(LN.miss&&!r.ok)LN.miss['~'+s]=1;if(r.t!==s)arguments[0]=t.replace(s,()=>r.t)}return f.apply(this,arguments)};for(const k of['fillText','strokeText','measureText'])G[k]=w(G[k])}
+{const G=CanvasRenderingContext2D.prototype,w=f=>function(t){if(LNG&&D&&typeof t==='string'&&let1.test(t)&&!this.__raw){const s=t.trim(),s1=nrm(s),r=trs(s1);if(LN.miss&&!r.ok)LN.miss['~'+s]=1;if(r.t!==s1)arguments[0]=t.replace(s,()=>r.t)}return f.apply(this,arguments)};for(const k of['fillText','strokeText','measureText'])G[k]=w(G[k])}
 /* ---- word bubbles: the English line decides which words get one, then the Spanish word is underlined ---- */
 const kwW0=kwWrap,kwT0=kwTxt;let IR=null,IN=null;
 const enOf=el=>{const o=[],g=e=>{for(const r of e.__ln||[])if(r.n[0]&&r.n[0].parentNode===e)o.push(r.en)};const t=INL.test(el.nodeName)?top1(el):el;if(t!==el){const s=nrm([...el.childNodes].map(ser).join(''));for(const r of t.__ln||[]){const i=[...t.querySelectorAll(el.nodeName)].indexOf(el);const m=[...r.en.matchAll(new RegExp(`<${el.nodeName.toLowerCase()}>([\\s\\S]*?)</`,'g'))][i];o.push(m?m[1]:r.en)}if(!o.length&&s)g(el)}g(el);el.querySelectorAll('*').forEach(g);return o};
@@ -10324,7 +10369,7 @@ window.addEventListener('keydown',e=>{const q=document.getElementById('fdbq');if
 if(window.ccPC){
 let PCD=null;/*display state, from the app*/
 const PCM={ready:'A new patch is ready.',none:'You have the newest version.',offline:'Could not reach the patch server. You can keep playing.',off:''};
-const pcDate=v=>{const d=new Date(parseInt(v,10)*1000);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const pcDate=v=>{const d=new Date(parseInt(v,10)*1000);return d.toLocaleDateString(LNG||'en-US',{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString(LNG||'en-US',{hour:'numeric',minute:'2-digit'})};
 const pcBar=()=>{if(document.getElementById('pcb'))return;const d=document.createElement('div');d.id='pcb';d.setAttribute('role','status');d.innerHTML='<span>A new patch is ready.</span><button class="go" data-pc="apply">Restart now</button><button data-pc="later">Later</button>';document.body.appendChild(d)};
 ccPC.onPatch(s=>{if(s==='ready')pcBar()});
 /*Ask as well as listen: a patch found while the page was still loading was announced to nobody. Also look again every 5 minutes and when the player comes back to the window.*/
