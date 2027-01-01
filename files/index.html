@@ -3427,24 +3427,23 @@ const LIMG=(k,m)=>LANI[k]?LEADC(k,m,LEADERS[k].name):`<img class="jimg" src="${S
 const CKEYS=['pebblit','grubbloom','quillip','voltoad','frostkit','glimmoth','shellsnap','cindermole'];
 const CK={/*BOSSEVEN1229 (Brady 12/29): the three final bosses evened out, same average. k was 1.46, hp 2.65*/k:1.58,hp:3.3,atk:2.12,p3:.4,pulse:.07};/*BOSSRAMP: k = strength of his first four critters; hp/atk/pulse = the giant*/
 const CSILM=m=>LEADC('collector',m,'The Collector'),CSIL=CSILM('idle');
-function collectorNode(){
- if(!run.finN){const m=rnd(MASH.filter(x=>CKEYS.includes(x.a)&&CKEYS.includes(x.b))),rest=shuffle(CKEYS.filter(k=>k!==m.a&&k!==m.b));
-  run.finN={t:'elite',fin:1,ks:[rest[0],m.b,rest[1],m.a],jar:rest.slice(2),m:m.id,role:rnd(['Damage','Tank']),lv:GYMLV[2]+1}}
- return run.finN;
-}
+const colNode=()=>{const m=rnd(MASH.filter(x=>CKEYS.includes(x.a)&&CKEYS.includes(x.b))),rest=shuffle(CKEYS.filter(k=>k!==m.a&&k!==m.b));
+  return{t:'elite',fin:1,ks:[rest[0],m.b,rest[1],m.a],jar:rest.slice(2),m:m.id,role:rnd(['Damage','Tank']),lv:GYMLV[2]+1}};
+function collectorNode(){if(!run.finN)run.finN=colNode();return run.finN}
 function collectorGate(n,rc){
  const g=n.g||'jeremy',L=LEADERS[g];run.fin=1;run.team.forEach(c=>c.hpf=1);
  modal(`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div><p class="sub">${bset(run.badges)}<b>${L.badge} earned. That is all three.</b> Your team fully heals. But the back door of the gym is open, and something down there is rattling glass.</p>${rc||''}<div class="row"><button class="go" data-a="finintro">Go down the stairs</button></div>`);
 }
 function collectorIntro(){
- const n=collectorNode(),m=MASH.find(x=>x.id===n.m);run.scr='map';FPV=()=>collectorIntro();
+ const n=collectorNode();run.scr='map';FPV=()=>collectorIntro();
  $('#view').innerHTML='<h2 class="sec">The Collector\'s vault</h2>';
- modal(`<div class="jer">${CSIL}<div><h2>The Collector</h2><p class="sub">"Three badges. Splendid. I have been watching your little team all the way up, and I simply must have it. One of every kind, sealed in glass, forever. Do hold still."</p></div></div>
- <p class="sub"><b>Final battle.</b> He sends out four critters and keeps four more in jars. When his team drops to half health he smashes the jars and fuses everything into one giant ${m.fam}. Hurt the giant enough and it turns unstable.</p>
- <div class="cpicks">${n.ks.map(k=>`<div class="ccard"><canvas class="pt" data-k="${k}" data-r="0"></canvas><div><b>${DEFS[k].name}</b> <span class="tag">Lv ${n.lv}</span><p>${TYT(DEFS[k].type)}</p></div></div>`).join('')}</div>
- <p class="sub">In the jars: ${n.jar.map(k=>DEFS[k].name).join(', ')}.</p>${fpLine()}
+ modal(`${colIntro(n)}${fpLine()}
  <div class="row"><button class="go" data-a="fingo">Battle</button></div>`);
 }
+function colIntro(n){const m=MASH.find(x=>x.id===n.m);return`<div class="jer">${CSIL}<div><h2>The Collector</h2><p class="sub">"Three badges. Splendid. I have been watching your little team all the way up, and I simply must have it. One of every kind, sealed in glass, forever. Do hold still."</p></div></div>
+ <p class="sub"><b>Final battle.</b> He sends out four critters and keeps four more in jars. When his team drops to half health he smashes the jars and fuses everything into one giant ${m.fam}. Hurt the giant enough and it turns unstable.</p>
+ <div class="cpicks">${n.ks.map(k=>`<div class="ccard"><canvas class="pt" data-k="${k}" data-r="0"></canvas><div><b>${DEFS[k].name}</b> <span class="tag">Lv ${n.lv}</span><p>${TYT(DEFS[k].type)}</p></div></div>`).join('')}</div>
+ <p class="sub">In the jars: ${n.jar.map(k=>DEFS[k].name).join(', ')}.</p>`}
 function collectorSplash(go){vsShow({name:'The Collector',sub:'final battle',port:CSILM('taunt'),q:'"Do hold still. Glass is so hard to clean."',foes:collectorNode().ks.map(k=>({k})),cls:'fin',t:1800},go)}
 function collectorStep(dt){
  const n=B.node,K=CK;
@@ -3456,7 +3455,7 @@ function collectorStep(dt){
   c.boss=1;c.rad=0;c.role=fa?fa.path:ER[m.a];c.aug=shuffle((RA[c.role]||[]).map(a=>a.id)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);c.items=[fullItem(),fullItem()];
   if(fa&&fb)c.fu={m:m.id,b:m.b,bf:fb.id,r2:fb.path,sa:[],id:m.n[role].toLowerCase(),nm:'Giant '+m.n[role],role};
   B.e.forEach(u=>{if(u.alive){sparks(u.x,u.y,'#c9a2ff',14,160);B.proj.push({x:u.x,y:u.y,tx:MX(490),ty:GROUND-90,t:0})}u.alive=false;u.dieT=9;u.hp=0});
-  const u=unitOf(c,'e',1,true);u.max=Math.round(B.cmax*K.hp);u.hp=u.tr=u.max;u.atk*=2.2*K.atk;u.s*=2.1;u.giant=1;u.cx=490;u.dy0=0;layU(u);u.y=GROUND-u.s*.85;u.sd=B.time;u.giant=1;u.coc=0;
+  const u=unitOf(c,'e',1,true);u.max=Math.round(B.cmax*K.hp);u.hp=u.tr=u.max;u.atk*=2.2*K.atk*endlUp(u);u.s*=2.1;u.giant=1;u.cx=490;u.dy0=0;layU(u);u.y=GROUND-u.s*.85;u.sd=B.time;u.giant=1;u.coc=0;
   B.e=[u];B.cph=2;B.cpt=0;B.jarx=1;if(B._gh!=null){u.hp=u.tr=Math.max(1,Math.round(u.max*B._gh));B._gh=null}
   B.banner={txt:'FUSION!',t:-.6,col:'#c9a2ff'};B.shake=Math.max(B.shake,.7);ring(u.x,u.y,'#c9a2ff',220,10);ring(u.x,u.y,'#ffffff',150,6);sfx('boom');playSong(SONGS.boss2?'boss2':SONGS.boss?'boss':'gym');
   B.txt.push({x:W/2,y:110,txt:'"All of you. Together. Now."',col:'#fff3c4',t:-1,big:0});
@@ -3500,7 +3499,7 @@ const PRID={Fire:'burns your whole team',Water:'heals itself',Grass:'poisons you
 const FINOK=k=>k==='collector'||!!(FINB[k]&&SPR[FINB[k].art]);
 const finOpen=()=>!!(run&&(run.daily||(META.wins||0)>0));
 function finBoss(){
- if(!run)return'collector';if(run.boss==='collector'||(FINB[run.boss]&&FINOK(run.boss)))return run.boss;/*FBSIM*/
+ if(!run)return'collector';{const en=endlFin();if(en)return en.fb||'collector'}if(run.boss==='collector'||(FINB[run.boss]&&FINOK(run.boss)))return run.boss;/*FBSIM*/
  if(run.finN)return run.boss=FINB[run.finN.fb]?run.finN.fb:'collector';
  if(!finOpen())return run.boss='collector';
  let pool=['collector',...Object.keys(FINB)].filter(FINOK);
@@ -3508,7 +3507,7 @@ function finBoss(){
  run.boss=run.daily?seeded('d2|'+run.daily+'|boss',()=>rnd(pool)):rnd(pool);
  if(!run.daily){META.fbl=run.boss;try{saveMeta()}catch(e){}}
  return run.boss}
-const FBNM=()=>{const b=run&&run.boss;return FINB[b]?FINB[b].name:'The Collector'};
+const FBNM=()=>{const en=endlFin(),b=en?en.fb:run&&run.boss;return FINB[b]?FINB[b].name:'The Collector'};
 const FBOVER=()=>{const b=run&&run.boss;return FINB[b]?FINB[b].over:'The Collector sealed your team in glass, one fight short of the end. All three badges, though.'};
 const FBTEASE=b=>b==='brood'?'Granny Nest and her giant egg. Fast damage cracks the egg before it hatches.':b==='prima'?'Prima, the first critter. It keeps changing type, so a team of mixed types does best.':'The Collector. He fuses his whole team into one giant Mashup.';
 const finTease=()=>{try{return finOpen()?` <b>After this gym, the final boss: ${FBTEASE(finBoss())}</b>`:''}catch(e){return''}};
@@ -3528,7 +3527,7 @@ function broodInit(){
 function broodHatch(str){
  const n=B.node,K=BRK,eg=B.egg,S=str!=null?str:eggStr();n.hs=+S.toFixed(3);if(str==null)n.ht=+B.time.toFixed(1);
  const c=wild('cradlewyrm',n.lv+1);c.rad=0;c.shiny=0;c.boss=1;c.role='tantrum';c.aug=[];c.items=[];
- const u=unitOf(c,'e',3,true);u.rad=0;u.shiny=0;u.nw=1;u.max=u.max0=Math.round(B.cmax*K.hp*S);u.hp=u.tr=u.max;u.atk*=K.atk*S;u.s*=1.9;u.giant=1;u.cx=505;u.dy0=0;layU(u);u.y=GROUND-u.s*.85;u.sd=B.time;u.rage=0;
+ const u=unitOf(c,'e',3,true);u.rad=0;u.shiny=0;u.nw=1;u.max=u.max0=Math.round(B.cmax*K.hp*S);u.hp=u.tr=u.max;u.atk*=K.atk*S*endlUp(u);u.s*=1.9;u.giant=1;u.cx=505;u.dy0=0;layU(u);u.y=GROUND-u.s*.85;u.sd=B.time;u.rage=0;
  const i=B.e.indexOf(eg);if(i>=0)B.e[i]=u;else B.e.push(u);B.wy=u;B.egg=null;B.cph=2;B.cpt=0;B.gk2=B.gds.filter(x=>!x.alive).length;
  if(str==null){const weak=S<.999;B.banner={txt:weak?'It hatched at '+Math.round(S*100)+'% strength!':'The egg hatched at full strength!',t:-.6,col:weak?'#9dff6a':'#ff5d5d'};B.shake=Math.max(B.shake,.6);
   ring(u.x,u.y,'#fff3c4',220,10);ring(u.x,u.y,'#7fd8c4',150,6);sparks(u.x,u.y-u.s*.5,'#fff3c4',26,220);sfx('boom');playSong(SONGS.boss_brood2?'boss_brood2':SONGS.boss2?'boss2':'boss');
@@ -3549,14 +3548,14 @@ function broodStep(dt){
   ring(u.x,u.y,'#9fe8d8',320,9);B.shake=Math.max(B.shake,.3);pop(u,'Tantrum!','#9fe8d8',1);u.hop=.3;cry(u.key,u.c);sfx('boom')}}
 function primaInit(){
  const n=B.node,K=PRK,c=wild('prima',n.lv+1);c.rad=0;c.shiny=0;c.role='primal';c.aug=[];c.items=[];
- const u=unitOf(c,'e',3,true);u.rad=0;u.shiny=0;u.boss=1;u.nw=1;u.max=u.max0=Math.round(u.max*K.hp);u.hp=u.tr=u.max;u.atk*=K.atk;u.s*=1.75;u.giant=1;u.cx=505;u.dy0=0;layU(u);u.y=GROUND-u.s*.85;
+ const u=unitOf(c,'e',3,true);u.rad=0;u.shiny=0;u.boss=1;u.nw=1;{const m=endlUp(u);u.max=u.max0=Math.round(u.max*K.hp*m);u.hp=u.tr=u.max;u.atk*=K.atk*m}u.s*=1.75;u.giant=1;u.cx=505;u.dy0=0;layU(u);u.y=GROUND-u.s*.85;
  n.ti=n.ti||0;const S=n.seq;u.pty=[S[n.ti%S.length]];B.e=[u];B.pr=u;B.cph=1;B.cpt=0;B.banner={txt:'Prima',t:-.5,col:PTC[u.pty[0]]}}
 function primaEcho(ty){
  const n=B.node,K=PRK,u=B.pr,live=B.e.filter(x=>x.echo&&x.alive),need=K.em-live.length;if(need<=0)return;
  const pool=PECHO(ty),fresh=[];
  for(let i=0;i<need;i++){const k=rnd(pool),c=wild(k,Math.max(1,n.lv-1));c.rad=0;c.shiny=0;buildFoe(c,false);c.items=[];
   const slot=[0,1].find(s=>!live.some(x=>x.ix===s)&&!fresh.some(x=>x.ix===s))??0,e=unitOf(c,'e',slot,false);
-  e.echo=1;e.rad=0;e.shiny=0;e.max=e.max0=Math.round(e.max*K.ek);e.hp=e.tr=e.max;e.atk*=K.ek;e.sd=B.time;e.cx=slot?432:372;e.dy0=slot?-14:8;layU(e);e.y=GROUND-e.s*.85+e.dy*.5;
+  e.echo=1;e.rad=0;e.shiny=0;{const m=endlUp(e);e.max=e.max0=Math.round(e.max*K.ek*m);e.hp=e.tr=e.max;e.atk*=K.ek*m}e.sd=B.time;e.cx=slot?432:372;e.dy0=slot?-14:8;layU(e);e.y=GROUND-e.s*.85+e.dy*.5;
   sparks(e.x,e.y-e.s*.4,PTC[ty],12,130);fresh.push(e)}
  B.e=[...live,...fresh,u]}
 function primaShift(){
@@ -4862,7 +4861,7 @@ function startBattle(node){run.team.forEach(c=>{delete c.evNew});fclSet();setAre
   if(has(u,'hands')){const o=(u.side==='p'?B.p:B.e).filter(x=>x!==u).sort((a,b)=>a.max-b.max)[0];u.link=o||null}
   if(has(u,'dvd'))B.dvd.push({x:UX(u),y:UY(u)-40,vx:175*u.face,vy:-115,src:u,cd:new Map(),tr:[]});if(MS(u,'dvd')||SB(u,'dvd'))B.dvd.push({x:UX(u),y:UY(u)-60,vx:150*u.face,vy:125,src:u,cd:new Map(),tr:[]});if(MS(u,'dvd')&&SB(u,'dvd'))B.dvd.push({x:UX(u)+30*u.face,y:UY(u)-20,vx:205*u.face,vy:-90,src:u,cd:new Map(),tr:[]});
  }
- if(L){aceHold();setTimeout(()=>songWarm(aceSong(node.g)),2500)}trkStart(node);if(node.rival)B.banner={txt:'Tanner is LIVE!',t:0,col:'#ffd23f'};else if(!B.banner)B.banner={txt:'Ready...',t:0,col:'#ffffff'};run.buff=run.buff>1?run.buff-1:0;run.scr='battle';playSong(node.endl&&SONGS.endless?'endless':node.fin&&SONGS.boss?(SONGS['boss_'+node.fb]?'boss_'+node.fb:'boss'):node.t==='gym'?arSong('gym','gym'):node.t==='elite'?arSong('el','elite'):batSong());
+ if(L){aceHold();setTimeout(()=>songWarm(aceSong(node.g)),2500)}trkStart(node);if(node.rival)B.banner={txt:'Tanner is LIVE!',t:0,col:'#ffd23f'};else if(!B.banner)B.banner={txt:'Ready...',t:0,col:'#ffffff'};run.buff=run.buff>1?run.buff-1:0;run.scr='battle';playSong(node.endl&&!node.fin&&SONGS.endless?'endless':node.fin&&SONGS.boss?(SONGS['boss_'+node.fb]?'boss_'+node.fb:'boss'):node.t==='gym'?arSong('gym','gym'):node.t==='elite'?arSong('el','elite'):batSong());
  view(`<div class="bcols"><div class="arena"><div id="mom"><div class="mrow"><b class="ml">YOU <i>100%</i></b><div class="mt"><i></i><u></u></div><b class="mr"><i>100%</i> FOE</b></div><div id="fzc"></div></div><div id="kof"></div><canvas id="cv"></canvas></div><div class="bside"><div class="bctl"><p>${L?`${L.name}'s gym. ${L.ruleTxt}`:B.wx?`${WX[B.wx].name}: ${WX[B.wx].desc}`:B.tk&&TRKS[B.tk.k]?`<b>${TRKS[B.tk.k].ic} ${TRKS[B.tk.k].n}:</b> ${TRKS[B.tk.k].d} The ${NM(B.tk.cap.c)} with the flag and the ring at its feet is the captain.`:'Auto-battle. Tap any critter, or its name below, to pause and inspect it.'}${B.buff?' Red berry: +30% attack this fight.':''}</p><button data-a="pause">Pause</button><button data-a="speed">Speed ${B.speed}x</button></div><div id="bstrip"></div>
  <div class="meter"><div class="mtabs">${MT.map(([k,l])=>`<button class="mini ${(run.mtab||'dd')===k?'on':''}" data-a="mtab" data-m="${k}" aria-label="${l}" title="${l}">${MIC[k]}</button>`).join('')}</div><div id="mrows"></div></div></div></div>`);
  const cv=$('#cv');stripUpd();
@@ -5991,7 +5990,7 @@ function gameOver(){
  modal(`${endHead(false)}<p class="sub" style="text-align:center">${run.fin?FBOVER():`Your team fainted in act ${run.act||1}, floor ${Math.min(run.row+1,run.map.floors.length)}.`} </p>${leadGloat()}${beatHTML()}${endRun(false)}${fullRecap()}<details class="rcd"><summary>Damage table</summary>${runRecap()}</details><div class="row"><button class="go" data-a="again">Try again</button><button data-a="title">Main menu</button></div>`);
 }
 function victory(){stopSong();playSong('champion');const g=(run.gyms||['jeremy'])[(run.act||1)-1]||'jeremy',L=LEADERS[g];
- modal(`${run.fin?collectorHead():`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div>`}${endHead(true)}<p class="sub" style="text-align:center">All three badges: ${(run.gyms||[]).map(k=>LEADERS[k].badge).join(', ')}.${run.rank?` Cleared at ${RKN(run.rank)}.${run.rank>=LASTC?' <b>You earned the title Crawl Legend, the Radiant crown and Hoardling as a starter.</b>':''}`:''}</p>${endRun(true)}${run.daily?'<p class="sub" style="text-align:center">Endless mode opens after a win on a normal run, not the Daily.</p>':`<button class="newsb endlo" data-a="endlgo"><span class="tag nw">NEW</span><span><b>Keep going: Endless mode</b>Your win is saved. Take this team into fight after fight, each one tougher, and see how far you get. You can only start it from here.${endlBest()?' Your best: '+endlBest()+'.':''}</span></button>`}${fullRecap()}<details class="rcd"><summary>Damage table</summary>${runRecap()}</details><div class="row"><button class="go" data-a="again">Play again</button><button data-a="title">Main menu</button></div>`);
+ modal(`${run.fin?collectorHead():`<div class="jer">${LIMG(g,'lose')}<div><h2>You beat ${L.name}</h2><p class="sub">${L.win}</p></div></div>`}${endHead(true)}<p class="sub" style="text-align:center">All three badges: ${(run.gyms||[]).map(k=>LEADERS[k].badge).join(', ')}.${run.rank?` Cleared at ${RKN(run.rank)}.${run.rank>=LASTC?' <b>You earned the title Crawl Legend, the Radiant crown and Hoardling as a starter.</b>':''}`:''}</p>${endRun(true)}${run.daily?'<p class="sub" style="text-align:center">Endless mode opens after a win on a normal run, not the Daily.</p>':`<button class="newsb endlo" data-a="endlgo"><span class="tag nw">NEW</span><span><b>Keep going: Endless mode</b>Your win is saved. Take this team into fight after fight, each one tougher, and see how far you get. You can also start it later from the main menu.${endlBest()?' Your best: '+endlBest()+'.':''}</span></button>`}${fullRecap()}<details class="rcd"><summary>Damage table</summary>${runRecap()}</details><div class="row"><button class="go" data-a="again">Play again</button><button data-a="title">Main menu</button></div>`);
 }
 const SHOP=[
  {id:'blue',name:'Blue berry',desc:'Fully heal your team.',cost:5},
@@ -6987,7 +6986,7 @@ function tipNext(){
  document.body.style.setProperty('--tiph',t.offsetHeight+22+'px');
  const e=TIPGO[TCUR]&&$(TIPGO[TCUR]);if(e){e.style.scrollMarginTop=t.offsetHeight+30+'px';e.scrollIntoView({block:'start'})}}
 /*TIPACT1 (12/24, Brady): a tip closes by itself when the player does what it asks (picks a starter, taps a stop, picks an augment...). Tips that only explain keep their button. Leaving a screen also closes its tip, so no stale tip follows the player or holds a fight paused. TIPDO = tip key -> actions that answer it (the rest of the queue still shows). TIPLV = actions that leave the screen (tip closes, queued tips wait for their next trigger). TIPBK = going back (the tip was not answered, so it shows again next time). New tips: add the answering data-a to TIPDO, or call tipDid(key) where the thing happens.*/
-const TIPDO={map:['node'],line:['mv'],event:['ev'],altar:['ev'],shop:['buy','sellok','reroll']},TIPLV=['start','relic','nodego','gymgo','evfgo','fingo','leave','next','actgo','catch','keep','rcb','rcr','ipick','post','rest','evdone','swpok','finintro','lvok','endlgo','endlf','endlc','ptstart'],TIPBK=['title','menu','again','srback','srmenu','gymback'];
+const TIPDO={map:['node'],line:['mv'],event:['ev'],altar:['ev'],shop:['buy','sellok','reroll']},TIPLV=['start','relic','nodego','gymgo','evfgo','fingo','leave','next','actgo','catch','keep','rcb','rcr','ipick','post','rest','evdone','swpok','finintro','lvok','endlgo','endlm','endlm2','endlf','endlc','ptstart'],TIPBK=['title','menu','again','srback','srmenu','gymback'];
 function tipDid(k){if(TCUR===k)tipNext()}
 function tipGone(back){if(!TCUR)return;if(back){delete TSEEN[TCUR];tipSave()}TQ=[];tipNext()}
 document.addEventListener('click',e=>{if(!TCUR)return;const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.disabled||b.closest('#tip'))return;const a=b.dataset.a;
@@ -7443,6 +7442,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*PATCHN1: patch notes page. TO ADD A NOTE: put a new line at the top of today's list in PNOTES, or add a new ['YYYY-MM-DD',[...]] entry at the very top for a new day (newest day first, Brady's local Mountain date). One short player-friendly line per change: no code names, no version numbers, no real brand names. The title banner and the NEW badge come back by themselves whenever this list changes. "Seen" is kept in localStorage cr_pn (this browser only). Source: Game Creation/patch-notes/.*/
 const PNOTES=[
 ['2027-01-01',[
+'Start Endless mode from the main menu. The game now keeps your last winning team, so you can take it into Endless whenever you like, as often as you like.',
+'Every 15th Endless fight is now a final boss: The Collector, Granny Nest or Prima. Beat one to fully heal, find a relic and gain a level on every critter.',
 'The lost fight on the Game over page has a damage meter. Swipe the health chart, or tap the tabs above it, to see who dealt damage, healed and took hits.',
 'Enemies now use the same abilities, Lv 8 picks and item effects as your critters, so a critter does the same thing on both sides. To keep runs about as hard as before, most enemies in acts 2 and 3 have less health and attack. Enemies no longer carry Storm quill. Signatures, the Healer catch and team bonuses are still yours alone. A run already in progress keeps the old enemies.',
 'Lost a run? The Game over page now also looks at your whole run. It shows how your Elites, relics, team and levels compared with winning runs, when you fell behind, and the path you took next to the one with the most Elites.',
@@ -7924,7 +7925,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const st=document.createElement('style');st.textContent='.d2p{text-align:left;margin-top:12px}.d2p .d2l{margin:4px 0 6px;font-size:16px;line-height:1.3}.d2h{display:block;color:var(--dim);font-size:13px;line-height:1.3}.d2p label{display:block;margin:10px 0 4px;font-size:14px;color:var(--dim)}#d2n{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:8px 12px;min-height:44px}a.d2a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:inherit;color:inherit;border-radius:14px;min-height:44px;padding:10px 14px;background:var(--panel);box-sizing:border-box;flex:1 1 130px;text-align:center}a.d2a.go{background:var(--acc);color:#1b1a12;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.28)}a.d2a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.d2p .row{margin-top:10px}.d2p .row button{flex:1 1 130px;background:var(--panel)}.d2p .d2h+.row{margin-top:10px}.d2t{width:100%;box-sizing:border-box;margin-top:8px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:2px solid var(--edge);border-radius:10px;padding:8px;resize:none}';document.head.appendChild(st)}
 /*end DAILY2*/
 /*FINB2: wrappers for the alternate final bosses (see FINB1). Kept last in the script so they sit outside the Daily wrappers of the same functions.*/
-{const f=collectorNode;collectorNode=function(){if(!run)return f();if(run.finN)return run.finN;const b=finBoss();if(b==='collector'||!FINB[b])return f();return run.finN=run.daily?seeded('d2|'+run.daily+'|coll',()=>FINB[b].node()):FINB[b].node()}}
+{const f=collectorNode;collectorNode=function(){if(!run)return f();const en=endlFin();if(en)return en;if(run.finN)return run.finN;const b=finBoss();if(b==='collector'||!FINB[b])return f();return run.finN=run.daily?seeded('d2|'+run.daily+'|coll',()=>FINB[b].node()):FINB[b].node()}}
 {const f=startBattle;startBattle=function(n){const r=f(n);if(n&&n.fin&&FINB[n.fb]&&B&&B.node===n&&!B.cph)FINB[n.fb].init();return r}}
 {const f=collectorStep;collectorStep=function(dt){const F=B&&B.node&&FINB[B.node.fb];return F?F.step(dt):f(dt)}}
 {const f=collectorGate;collectorGate=function(n,rc){const F=FINB[finBoss()];if(!F)return f(n,rc);const g=n.g||'jeremy',L=LEADERS[g];run.fin=1;run.team.forEach(c=>c.hpf=1);
@@ -7939,41 +7940,45 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*end FINB2*/
 /*ENDL1 (Brady 12/24, "Gauntlet"): Endless mode. After a normal run WIN the Champion screen offers "Keep going". The win is already counted (endRun ran); run.ended is cleared so the run saves again.
   run.endl={on:1,d:fights won,ht:id of this run's Run history row,n:next fight (kept, so a reload cannot reroll it),rw:{it:item} while a reward pick is open,lb:last boss}.
-  Each fight = an act 3 elite team of 4 (any catchable critter), every 5th = a random gym leader with their act 3 team. Enemy health and attack x ENDK.b*(1+ENDK.g)^(fight-1) (endlScale, called from startBattle only when node.endl is set).
+  Each fight = an act 3 elite team of 4 (any catchable critter), every 5th = a random gym leader with their act 3 team, every 15th a final boss (ENDL3). Enemy health and attack x ENDK.b*(1+ENDK.g)^(fight-1) (endlScale, called from startBattle only when node.endl is set).
   After a win: pick 1 of 3 (full heal / one finished item / +1 level for the ENDK.tr lowest-level critters; +1 level for everyone made the sim bot go 39 fights deep). After a boss: full heal + a relic on top. Score = fights won; best kept in META.endl={b,r:{rank:best}} and on the Run history row (h.e).
   Nothing here runs on a normal run: every hook checks node.endl or run.endl. Not offered on the Daily run. Sim-fitted numbers: see Game Creation/endless/README.md.*/
-const ENDK={b:1.25,g:.19,gr:.008,boss:5,tr:2}/*ENDL2 (Brady 12/28, "Let's fix endless"): each win adds g less gr per rank, so a winner lasts about the same number of fights on any rank (higher ranks already start far stronger). The growth is stored in run.endl.g; a run begun before ENDL2 has none and keeps the old 8%. Sim: Game Creation/endless/scale-1228/*/;
+const ENDK={b:1.25,g:.19,gr:.008,boss:5,tr:2,fin:15,fm:0.35}/*ENDL3: every fin-th fight is a final boss. They are far stronger than a gym team to begin with, so they get fm x the usual Endless bonus (sim-fitted). run.endl.lf = last one met*//*ENDL2 (Brady 12/28, "Let's fix endless"): each win adds g less gr per rank, so a winner lasts about the same number of fights on any rank (higher ranks already start far stronger). The growth is stored in run.endl.g; a run begun before ENDL2 has none and keeps the old 8%. Sim: Game Creation/endless/scale-1228/*/;
 const endlOn=()=>!!(run&&run.endl&&run.endl.on);
 const endlG=()=>ENDK.g-ENDK.gr*Math.min((run&&run.rank)||0,10),endlGr=()=>(run&&run.endl&&run.endl.g)||.08;
 const endlMult=d=>ENDK.b*Math.pow(1+endlGr(),Math.max(0,d-1));
-const endlPct=d=>{const m=endlMult(d);return m<10?`+${Math.round((m-1)*100)}%`:`x${Math.round(m)}`};
+const endlFin=()=>{const n=run&&run.endl&&run.endl.on&&run.endl.n;return n&&n.fin?n:null},endlMul=n=>endlMult(n.endl)*(n.fin?ENDK.fm:1),endlUp=u=>{const n=B&&B.node;if(!n||!n.endl)return 1;const m=endlMul(n);if(run.endl.g)u.em=m;return m};
+const endlPct=(d,f)=>{const m=endlMult(d)*(f?ENDK.fm:1);return m<10?`+${Math.round((m-1)*100)}%`:`x${Math.round(m)}`};
 const endlPool=()=>[...new Set([...WILD,...NXK,...SKK])].filter(k=>DEFS[k]&&IDS[k]&&ER[k]&&SPR[k]!==undefined);
 const endlBest=()=>(META.endl&&META.endl.b)||0;
 function endlNode(d){const E=run.endl;
+ if(d%ENDK.fin===0){const k=rnd(['collector',...Object.keys(FINB)].filter(k=>FINOK(k)&&k!==(E.lf||run.boss))),n=k==='collector'?colNode():FINB[k].node();E.lf=k;n.endl=d;return n}
  if(d%ENDK.boss===0){const g=rnd(GYMPOOL.filter(k=>k!==E.lb));E.lb=g;return{t:'gym',g,lv:GYMLV[2],endl:d}}
  let P=endlPool();if(P.length<4)P=WILD;return{t:'elite',ks:shuffle(P).slice(0,4),lv:GYMLV[2]+1,endl:d}}
-function endlScale(b,node){const m=endlMult(node.endl);b.e.forEach(u=>{if(run.endl.g)u.em=m;/*Judgment ignores the Endless bonus, or it would beat any wall*/u.max=Math.round(u.max*m);u.hp=u.tr=u.max;u.atk*=m})}
+function endlScale(b,node){const m=endlMul(node);b.e.forEach(u=>{if(run.endl.g)u.em=m;/*Judgment ignores the Endless bonus, or it would beat any wall*/u.max=Math.round(u.max*m);u.hp=u.tr=u.max;u.atk*=m})}
 function endlStart(){if(!run||!run.ended||run.fin!==2||run.daily||run.endl)return;
  run.ended=0;run.endl={on:1,d:0,g:endlG(),ht:(META.hist&&META.hist[0]&&META.hist[0].t)||0};run.team.forEach(c=>c.hpf=1);run.fight=null;run.pend=null;run.lost=null;run.scr='map';closeModal();stopSong();showMap();scrollTo(0,0);/*SWEEP1224: level-ups earned in the final boss fight are handed out before Endless fight 1, not after it*/if(LQ.length)levelFlow(()=>{closeModal();showMap();scrollTo(0,0)})}
 function endlHub(){const E=run.endl;run.scr='map';FPV=null;if(!E.n&&!E.rw){E.n=endlNode(E.d+1)}
  const n=E.n,d=E.d+1,best=endlBest();playSong(mapSong());let foes='';
- if(n){const p=endlPct(n.endl),tg=p?` <span class="tag risk">${p}</span>`:'';
-  if(n.t==='gym'){const L=LEADERS[n.g];foes=`<div class="jer">${LIMG(n.g)}<div><h3>Boss fight: ${L.name}, ${L.title}</h3><p class="sub">${L.intro}</p></div></div>${L.rule?`<p class="sub"><b>${L.ruleTxt}</b></p>`:''}<div class="cpicks">${gymTeam(n).map(t=>{const r=ROLEOF(t.role);return`<div class="ccard ${t.rad?'radc':''}"${kwCtx(gymNm(t),t.k,t.fu&&t.fu.b)}><canvas class="pt" data-k="${gymArt(t)}" data-r="${t.rad?1:0}"></canvas><div><b>${t.rad?'Radiant ':''}${gymNm(t)}</b> ${TYC({key:t.k,fu:t.fu})} <span class="tag">Lv ${n.lv+t.d}</span>${t.ace?' <span class="tag risk">Ace</span>':''}${tg}<p>${r?r.name+': '+XT({wild:1},'p',t.role,r.desc):TRAIT[t.k]||''}</p></div></div>`}).join('')}</div>`}
+ if(n){const p=endlPct(n.endl,n.fin),tg=p?` <span class="tag risk">${p}</span>`:'';
+  if(n.fin)foes=`<div class="endfin">${n.fb?FINB[n.fb].intro(n):colIntro(n)}</div>`;
+  else if(n.t==='gym'){const L=LEADERS[n.g];foes=`<div class="jer">${LIMG(n.g)}<div><h3>Boss fight: ${L.name}, ${L.title}</h3><p class="sub">${L.intro}</p></div></div>${L.rule?`<p class="sub"><b>${L.ruleTxt}</b></p>`:''}<div class="cpicks">${gymTeam(n).map(t=>{const r=ROLEOF(t.role);return`<div class="ccard ${t.rad?'radc':''}"${kwCtx(gymNm(t),t.k,t.fu&&t.fu.b)}><canvas class="pt" data-k="${gymArt(t)}" data-r="${t.rad?1:0}"></canvas><div><b>${t.rad?'Radiant ':''}${gymNm(t)}</b> ${TYC({key:t.k,fu:t.fu})} <span class="tag">Lv ${n.lv+t.d}</span>${t.ace?' <span class="tag risk">Ace</span>':''}${tg}<p>${r?r.name+': '+XT({wild:1},'p',t.role,r.desc):TRAIT[t.k]||''}</p></div></div>`}).join('')}</div>`}
   else foes=`<div class="cpicks">${n.ks.map(k=>`<div class="ccard"${kwB(k)}><canvas class="pt" data-k="${k}" data-r="0"></canvas><div><b>${DEFS[k].name}</b> ${TYT(DEFS[k].type)} <span class="tag">Lv ${n.lv}</span>${tg}<p>${BTK[k]?'':TRAIT[k]||''}</p></div></div>`).join('')}</div>`}
- view(`<h2 class="sec">Endless · Fight ${d}</h2><div class="mapcols"><div class="endlp"><div class="endstats"><div><b>${E.d}</b><small>fights won</small></div><div><b>${best}</b><small>your best</small></div><div><b>${endlPct(d)}</b><small>enemy power</small></div><div><b>${ENDK.boss-((d-1)%ENDK.boss)-1||'now'}</b><small>${ENDK.boss-((d-1)%ENDK.boss)-1?'fights to boss':'boss fight'}</small></div></div>
- <p class="sub">Enemies start with ${Math.round((ENDK.b-1)*100)}% more health and attack than act 3 elites and gain ${Math.round(endlGr()*100)}% more every fight, and a gym leader shows up every ${ENDK.boss}th. Win to pick a reward. It ends when your team faints. Your Champion win is already saved.</p>
+ view(`<h2 class="sec">Endless · Fight ${d}</h2><div class="mapcols"><div class="endlp"><div class="endstats"><div><b>${E.d}</b><small>fights won</small></div><div><b>${best}</b><small>your best</small></div><div><b>${endlPct(d,n&&n.fin)}</b><small>${n&&n.fin?'boss power':'enemy power'}</small></div><div><b>${ENDK.boss-((d-1)%ENDK.boss)-1||'now'}</b><small>${ENDK.boss-((d-1)%ENDK.boss)-1?'fights to boss':n&&n.fin?'final boss':'boss fight'}</small></div></div>
+ <p class="sub">Enemies start with ${Math.round((ENDK.b-1)*100)}% more health and attack than act 3 elites and gain ${Math.round(endlGr()*100)}% more every fight, and a gym leader shows up every ${ENDK.boss}th. Every ${ENDK.fin}th fight is a final boss instead${n&&n.fin?'':`, next at fight ${Math.ceil(d/ENDK.fin)*ENDK.fin}`}. Win to pick a reward. It ends when your team faints. Your Champion win is already saved.</p>
  <div class="row"><button class="go" data-a="endlf"${E.rw?' disabled':''}>Battle</button><button data-a="endlq">End run here</button></div>
- <h3 class="endlh">${n&&n.t==='gym'?'Next up':'Next up: you will face'}</h3>${foes}</div><div class="mc2">${teamBlock()}</div></div>${INVB}`);
+ <h3 class="endlh">${n&&n.fin?`Final boss ${n.endl/ENDK.fin}: ${FBNM()}`:n&&n.t==='gym'?'Next up':'Next up: you will face'}</h3>${foes}</div><div class="mc2">${teamBlock()}</div></div>${INVB}`);
  if(E.rw&&!$('#ov').classList.contains('on'))endlRw()}
 function endlRw(){const E=run.endl,it=ITEM[E.rw.it],hurt=run.team.some(c=>c.hpf<1);
  modal(`<h2>Pick one reward</h2><p class="sub">Fight ${E.d} won. Fight ${E.d+1}: enemies have ${Math.round(endlGr()*100)}% more health and attack.</p><div class="cpicks"><button class="ccard" data-a="endlr" data-i="0"><span class="rcbi">♥</span><div><b>Rest</b><small>${hurt?'Heal your whole team to full health.':'Heal your whole team to full health. (Everyone is already at full.)'}</small></div></button><button class="ccard" data-a="endlr" data-i="1"><span class="rcbi endli">${iimg(E.rw.it)}</span><div><b>Gear: ${it.name}</b><small>${it.desc} Goes to your bag.</small></div></button><button class="ccard" data-a="endlr" data-i="2"><span class="rcbi">▲</span><div><b>Train</b><small>${run.team.length>ENDK.tr?'Your '+ENDK.tr+' lowest-level critters gain a level: '+run.team.slice().sort((a,b)=>a.lv-b.lv).slice(0,ENDK.tr).map(NM).join(' and ')+'.':'Your team gains a level.'}</small></div></button></div>${tmRolesHTML()}`)}
 function endlPick(i){const E=run.endl;if(!E||!E.rw)return;const it=E.rw.it;E.rw=null;
  if(i===0)run.team.forEach(c=>c.hpf=1);else if(i===1)run.inv.push(it);else grantLv(1,run.team.slice().sort((a,b)=>a.lv-b.lv).slice(0,ENDK.tr));
  saveRun();const go=()=>{closeModal();showMap();scrollTo(0,0)};if(LQ.length)levelFlow(go);else go()}
-function endlFight(){const E=run.endl;if(!E||!E.n||E.rw)return;closeModal();const n=E.n;n.t==='gym'?vsSplash(n,()=>startBattle(n)):startBattle(n)}
+function endlFight(){const E=run.endl;if(!E||!E.n||E.rw)return;closeModal();const n=E.n;n.fin?collectorSplash(()=>startBattle(n)):n.t==='gym'?vsSplash(n,()=>startBattle(n)):startBattle(n)}
 function endlWin(n,rc,xg,ups,pz){const E=run.endl;E.d=n.endl;E.n=null;let bz='';
- if(n.t==='gym'){run.team.forEach(c=>c.hpf=1);const rr=randRelic();if(rr)run.relics.push(rr);bz=`Boss down! Your team fully heals${rr?' and you find a relic: '+RELICS[rr].name:''}. `}
- const M=META.endl||(META.endl={b:0,r:{},v:2}),nb=E.g?E.d>(M.b||0):E.d>(M.o||0),rk=run.rank||0;M.v=2;if(E.g){M.b=Math.max(M.b||0,E.d);M.r=M.r||{};M.r[rk]=Math.max(M.r[rk]||0,E.d)}else M.o=Math.max(M.o||0,E.d);const h=(META.hist||[]).find(x=>x.t===E.ht);if(h)h.e=E.d;saveMeta();
+ if(n.fin){run.team.forEach(c=>c.hpf=1);const rr=randRelic();if(rr)run.relics.push(rr);grantLv(1);bz=`${n.fb?FINB[n.fb].name:'The Collector'} is down! Your team fully heals, every critter gains a level${rr?' and you find a relic: '+RELICS[rr].name:''}. `}
+ else if(n.t==='gym'){run.team.forEach(c=>c.hpf=1);const rr=randRelic();if(rr)run.relics.push(rr);bz=`Boss down! Your team fully heals${rr?' and you find a relic: '+RELICS[rr].name:''}. `}
+ const M=META.endl||(META.endl={b:0,r:{},v:2}),nb=E.g?E.d>(M.b||0):E.d>(M.o||0),rk=run.rank||0;M.v=2;if(E.g){M.b=Math.max(M.b||0,E.d);M.r=M.r||{};M.r[rk]=Math.max(M.r[rk]||0,E.d)}else M.o=Math.max(M.o||0,E.d);const h=(META.hist||[]).find(x=>x.t===E.ht);if(h)h.e=Math.max(h.e||0,E.d);saveMeta();
  E.rw={it:fullItem()};run.scr='map';chips();stg();
  modal(`<h2>Endless: fight ${E.d} won${nb?' <span class="tag nw">NEW BEST</span>':''}</h2><p class="sub">+${xg} XP${ups.length?` · Level up: ${ups.join(', ')}`:''} · team recovers ${RK(4)?4:25}% health.</p>${bz||pz?`<p class="sub"><b>${bz}${pz||''}</b></p>`:''}${rc}<div class="row"><button class="go" data-a="endlc">Continue</button></div>`)}
 function endlOver(b){const E=run.endl,d=E.d,best=endlBest(),rk=run.rank||0;if(b){try{lostInfo(b);if(run.lost){run.lost.st=frStory(b);run.lost.rc=rcShare(RCX.get(run.lost.st))}}catch(x){}stopSong();playSong(arSong('lose','defeat'))}else run.lost=null;
@@ -7981,6 +7986,24 @@ function endlOver(b){const E=run.endl,d=E.d,best=endlBest(),rk=run.rank||0;if(b)
  modal(`<div class="endhd ${b?'lose':'win'}"><div class="endteam">${run.team.map((c,i)=>`<canvas class="pt" style="--i:${i}" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}"></canvas>`).join('')}</div><h2>Endless over</h2></div>
  <div class="endstats"><div><b>${d}</b><small>fights won</small></div><div><b>${best}</b><small>your best</small></div><div><b>Lv ${Math.max(...run.team.map(c=>c.lv))}</b><small>top level</small></div><div><b>${(run.relics||[]).length}</b><small>relics</small></div></div>
  <p class="sub" style="text-align:center">${b?`Your team fainted in Endless fight ${d+1}.`:`You ended the run after ${d} Endless fight${d===1?'':'s'}.`}${rk?` ${RKN(rk)}.`:''}${d&&d>=best?' <b>That is your best run yet.</b>':''} Your Champion win was already saved.</p>${b?beatHTML():''}${fullRecap()}<details class="rcd"><summary>Damage table</summary>${runRecap()}</details><div class="row"><button class="go" data-a="again">Play again</button><button data-a="title">Main menu</button></div>`)}
+/*ENDL3 (Brady 1/1: "1-3", start Endless from the main menu + a final boss every 15th Endless fight).
+  META.champ = the last winning team, as the run stood on the Champion screen: {t:run history id,run}. Saved by endRun on a real win (not the Daily, practice or a shared run), so the cloud save and save codes carry it. Starting from the menu plays a COPY: it can be started again and again, and each start is a new Endless run from fight 1.
+  The map is cut down to the stops the team visited, which is all the share text needs.*/
+const chOK=C=>!!(C&&C.run&&C.run.map&&Array.isArray(C.run.map.floors)&&Array.isArray(C.run.team)&&C.run.team.length&&C.run.team.every(c=>c&&DEFS[c.key]&&Array.isArray(c.aug)));
+function chSlim(r,t){r=JSON.parse(JSON.stringify(r));const V={};(r.path||[]).forEach(([f,i])=>V[f]=i);
+ r.map={floors:r.map.floors.map((F,f)=>V[f]==null?[{t:'x'}]:F.slice(0,V[f]+1).map((n,i)=>i===V[f]?{t:n.t,...(n.g?{g:n.g}:{}),...(n.ev?{ev:n.ev}:{}),...(n.rival?{rival:1}:{}),...(n.ks?{ks:n.ks}:{})}:{t:'x'}))};
+ for(const k of['fight','fs','ff','fb','pend','lost','endl','finN','shop','sel','last','rcr','evq','pj','shr','_next','_lv','_swap'])delete r[k];
+ r.ended=0;r.fin=2;r.scr='map';return{t:t||0,run:r}}
+{const f=endRun;endRun=function(won){const ok=won&&run&&!run.ended&&!run.daily&&!run.prac&&!run.shr&&!SHRON&&run.map&&run.map.floors;if(ok)try{META.champ=chSlim(shrSnap(),Date.now())}catch(x){}
+ const h=f(won);if(ok&&META.champ)try{META.champ.t=(META.hist&&META.hist[0]&&META.hist[0].t)||META.champ.t;saveMeta()}catch(x){}return h}}
+/*wins from before this update: the run code kept for History holds the team as it walked into the final boss. Never saves by itself, so it cannot beat a newer cloud save*/
+let CHF=null;const chFill=()=>{if(CHF||chOK(META.champ)||!(META.wins>0))return CHF||Promise.resolve();return CHF=(async()=>{for(const e of shrLs()){if(!/won the run!/.test(String(e.x).split('\n')[0]))continue;try{const o=await shrUnpack(e.c),r=o.last;if(!o.end||!o.end.w||!r||r.daily||r.endl||r.prac||r.shr||!r.fight||!r.fight.fin)continue;if(!chOK(META.champ))META.champ=chSlim(r,e.t);return}catch(x){}}})()};
+{const f=title;title=function(){const r=f.apply(this,arguments);if(META.champ&&!chOK(META.champ))delete META.champ;chFill();return r}}
+function champGo(){const C=META.champ;if(!chOK(C)||run&&!run.ended)return;const r=JSON.parse(JSON.stringify(C.run));
+ try{if(B&&B.ro)B.ro.disconnect()}catch(x){}B={speed:(B&&B.speed)||SET.spd||1};run=null;LQ=[];UQ=[];HATQ=[];closeModal();stopSong();
+ r.team.forEach(c=>c.hpf=1);r.endl={on:1,d:0,g:ENDK.g-ENDK.gr*Math.min(r.rank||0,10),ht:C.t||0,mn:1};restoreRun(r);saveRun();scrollTo(0,0)}
+const chRow=()=>{const r=META.champ.run;return`<div class="dly chmp"><b>Your last winning team</b><div class="endteam">${r.team.map((c,i)=>`<canvas class="pt" style="--i:${i}" data-k="${artKey(c)}"${HATA(c)} data-r="${c.rad?1:0}" data-s="${c.shiny?1:0}" role="img" aria-label="${NM(c)}"></canvas>`).join('')}</div><small>${r.team.map(c=>`${NM(c)} Lv ${c.lv}`).join(', ')}</small><small>Won on ${RKN(r.rank||0)}.</small></div>`};
+/*end ENDL3*/
 function restoreRun(r){if(!r||!r.map||!r.map.floors){title();return}unTrial(r);run=r;if(!r.r10){if(r.rank===8)r.rank=10;r.r10=1}/*RANK10: a Last Crawl run stays one*/if(!r.n27&&!r.prac&&(r.act||1)>1)r.o27=1;/*OLDRUN1227: saved before the retune and past act 1*//*LVR1 fix: the new Frenzy shared an id with Feeding frenzy*/(run.team||[]).forEach(c=>{if(c&&c.role!=='snap'&&c.aug&&c.aug.includes('frenzy')){c.aug=c.aug.map(a=>a==='frenzy'?'fury':a);if(c.mas)c.mas=c.mas.map(a=>a==='frenzy'?'fury':a)}});run.relics=(run.relics||[]).filter(k=>RELICS[k]);run.act||=1;run.gyms||=['jeremy','dan','emily'];run.badges||=[];run.map.floors.flat().forEach(n=>{if(n.t==='gym'&&!n.g)n.g=run.gyms[run.act-1]});{const S=run.shop,okS=run.scr==='shop'&&S&&Array.isArray(S.offers)&&S.offers.every(o=>o.kind==='comp'?COMP[o.k]:o.kind==='item'?ITEM[o.k]:o.kind==='mon'?DEFS[o.k]:RELICS[o.k]);if(!okS)run.shop=null}run.inv||=[];run.team.forEach(c=>{RDN(c);c.items||=[];c.aug=c.aug.filter(a=>AUGN[a])});LQ=(run.lq||[]).map(i=>run.team[i]).filter(Boolean);run.lq=null;run._swap=null;run._lv=null;{const q=run.evq;run.evq=null;if(q&&q.length&&!(run.scr==='battle'&&run.fight&&run.fight.t)/*HUNT1230: after a won fight scr is still 'battle', so the reveal was lost on a reload*/)setTimeout(()=>{try{if(run&&!EVA)evoShow(q.map(x=>({...x,c:run.team[x.c]})).filter(x=>x.c&&x.b&&!(x.kind===2&&x.c.fu)))}catch(x){}},60)}if(run.scr==='battle'){if(run.fight&&run.fight.t){chips();try{resumeFight();return}catch(x){run.fight=null}}run.scr='map'}chips();if(run.pend){$('#view').innerHTML='';document.body.classList.remove('ontitle');try{resumePend()}catch(x){run.pend=null;refresh()}}else{refresh();resumePend()}}
 /*GOVER1 (Brady 12/25: "We need a game over screen"): a lost run ends on a full-screen GAME OVER page (big title, fallen team, who beat you, stats, then the run details, Try again / Main menu pinned at the bottom) instead of the "Run over" sheet over the fight. The page is kept in localStorage cr_go, so a reload (or an update landing) shows it again until Try again or Main menu is tapped; it expires after 30 minutes. An Endless loss uses the same page. Display only: nothing about the run, saves or balance changes. Source: Game Creation/game-over/*/
 const GOK='cr_go';let GOVN=0,GOVB=0;
@@ -8400,7 +8423,7 @@ async function shrUnpack(t){const o=shrClean(await shrRaw(t)),ok=r=>r&&r.map&&Ar
  if(!o||o.k!=='run')throw new Error('fmt');if(!ok(o.run))o.run=null;if(!ok(o.last))o.last=null;if(!o.run&&!o.last)throw new Error('fmt');return o}
 /* ---- the readable part ---- */
 function shrNode(n){if(!n)return'?';if(n.t==='gym')return LEADERS[n.g]?LEADERS[n.g].name:'Gym';if(n.t==='catch')return'Catch';if(n.t==='elite')return'Elite';if(n.t==='fight')return n.rival?'Tanner':'Fight';if(n.t==='event'){const e=EVENTS[n.ev];return e&&typeof e.title==='string'?e.title:'Event'}return n.t==='shop'?'Shop':n.t==='rest'?'Rest':nodeShort(n)}
-function shrPath(){const p=(run.path||[]).map(([f,i])=>shrNode(run.map.floors[f]&&run.map.floors[f][i]));if(!run.endl&&run.cur!=null&&run.row<run.map.floors.length&&!(run.path||[]).some(x=>x[0]===run.row)){const n=run.map.floors[run.row][run.cur];if(n)p.push(shrNode(n))}if(run.fin)p.push(FBNM());return p}
+function shrPath(){const p=(run.path||[]).map(([f,i])=>shrNode(run.map.floors[f]&&run.map.floors[f][i]));if(!run.endl&&run.cur!=null&&run.row<run.map.floors.length&&!(run.path||[]).some(x=>x[0]===run.row)){const n=run.map.floors[run.row][run.cur];if(n)p.push(shrNode(n))}if(run.fin)p.push(FINB[run.boss]?FINB[run.boss].name:'The Collector');return p}
 function shrText(won){const F=run.map.floors.length,E=run.endl,L=run.lost,a=run.act||1,fl=Math.min(run.row+1,F),T=[];
  T.push('CRITTER CRAWL: '+(run.ended||won!=null?(E&&E.d!=null?`won the run, then ${E.d} Endless fight${E.d===1?'':'s'}`:won?'won the run!':`lost in act ${a}, floor ${fl} of ${F}${run.fin?' to '+FBNM():L&&L.w?' to '+L.w:''}`):E&&E.on?`in Endless, fight ${E.d+1}`:run.fin?`at the final boss, ${FBNM()}`:`in progress, act ${a}, floor ${fl} of ${F}${run.fight?', mid-fight':''}`));
  T.push(`${RKN(run.rank||0)}${run.daily?' · Daily '+run.daily:run.rs?' · Run #'+run.rs:''} · ${(run.badges||[]).length}/3 badges · ${run.berries} berries`);
@@ -8532,17 +8555,20 @@ hatRack=()=>'';/*the old rack of nameless icons, replaced by the Hat button*/
  else if(a==='hpx'){const o=HPK;HPK=null;o.back();return 1}
  else if((a==='play'||a==='cont')&&document.querySelector('#ov.on .endls'))closeModal();/*from the Endless card: close it, then the normal handler runs*/
  else if(a==='endli'){try{sfx('blip')}catch(e){}endlInfo();return 1}
+ else if(a==='endlm'){try{sfx('blip')}catch(e){}if(SAVED)modal(`<h2>Start Endless?</h2><p class="sub">You have a run in progress. Starting Endless replaces it.</p><div class="row"><button data-a="close">Keep my run</button><button class="go" data-a="endlm2">Start Endless</button></div>`);else champGo();return 1}
+ else if(a==='endlm2'){champGo();return 1}
  return f0(a,b)}}
 /* ---- Endless: where to find it ---- */
 const endlOpen=()=>META.wins>0||endlBest()>0,endlOld=()=>(META.endl&&META.endl.o)||0;
-function endlInfo(){const b=endlBest(),R=(META.endl&&META.endl.r)||{},rk=Object.keys(R).filter(r=>R[r]>0).sort((x,y)=>y-x),ok=endlOpen();
- modal(`<h2>Endless mode</h2><p class="sub">Take a winning team into fight after fight. Each one is tougher, with a gym leader every ${ENDK.boss} fights and a reward after every win. See how far you get.</p>
+function endlInfo(){const b=endlBest(),R=(META.endl&&META.endl.r)||{},rk=Object.keys(R).filter(r=>R[r]>0).sort((x,y)=>y-x),ok=endlOpen(),C=chOK(META.champ);if(ok&&!C)chFill().then(()=>{if(chOK(META.champ)&&document.querySelector('#ov.on .endls'))endlInfo()});
+ modal(`<h2>Endless mode</h2><p class="sub">Take a winning team into fight after fight. Each one is tougher, with a gym leader every ${ENDK.boss} fights, a final boss every ${ENDK.fin} and a reward after every win. See how far you get.</p>
+ ${C?chRow():''}
  ${b?`<div class="dly"><b>Your best: ${b} fight${b===1?'':'s'} won</b>${rk.length>1||+rk[0]?`<br>${rk.map(r=>`${+r?RKN(+r):'Normal'}: ${R[r]}`).join(' · ')}`:''}</div>`:''}
  ${endlOld()?`<p class="sub">Your best before Endless got harder on Dec 28: ${endlOld()} fight${endlOld()===1?'':'s'}.</p>`:''}
- <h3 class="ih">${ok?'How to start it':'🔒 How to unlock it'}</h3><ol class="endls"><li>Win a run at any rank. The Daily run does not count.</li><li>On the Champion screen, tap <b>Keep going: Endless mode</b>.</li></ol><p class="sub">Your win is saved first, so you have nothing to lose. It can only start from that screen, with the team that just won.</p>
- <div class="row"><button data-a="close">Back</button>${SAVED?'<button class="go" data-a="cont">Continue run</button>':'<button class="go" data-a="play">Start a run</button>'}</div>`)}
+ ${C?`<p class="sub endls">Every start is a fresh try with this team, at full health, from fight 1. Win another run and that team takes its place. The Daily run does not count.</p>`:`<h3 class="ih">${ok?'How to start it':'🔒 How to unlock it'}</h3><ol class="endls"><li>Win a run at any rank. The Daily run does not count.</li><li>Tap <b>Keep going: Endless mode</b> on the Champion screen, or start it here any time after.</li></ol><p class="sub">${ok?'Your next winning team is kept here. ':''}Your win is saved first, so you have nothing to lose.</p>`}
+ <div class="row"><button data-a="close">Back</button>${C?`<button class="go" data-a="endlm">Start Endless</button>`:SAVED?'<button class="go" data-a="cont">Continue run</button>':'<button class="go" data-a="play">Start a run</button>'}</div>`)}
 {const f0=title;title=function(){const r=f0.apply(this,arguments);try{if(!document.querySelector('.title.menu [data-a=endli]')){const d=document.querySelector('.title.menu [data-a=daily]');if(d)d.insertAdjacentHTML('afterend',`<button data-a="endli">${endlOpen()?'':'🔒 '}Endless</button>`);const w=d&&d.closest('.mrow');if(w&&w.children.length>2)w.classList.add('m3')}}catch(e){}return r}}
-{const f0=unlView;unlView=function(){const r=f0.apply(this,arguments);try{const ok=endlOpen(),h=document.querySelector('#view section.title h1');h.insertAdjacentHTML('afterend',`<div class="ulist"><button class="uitem ${ok?'got':''}" data-a="endli"><b>${ok?'✓':'🔒'} Endless mode</b><span>${ok?'Win a run, then tap Keep going on the Champion screen.':'Win a run to unlock it.'}</span><span class="sub">${endlBest()?`Best: ${endlBest()} fights won`:'Tap to see how it works'}</span></button></div>`)}catch(e){}return r}}
+{const f0=unlView;unlView=function(){const r=f0.apply(this,arguments);try{const ok=endlOpen(),h=document.querySelector('#view section.title h1');h.insertAdjacentHTML('afterend',`<div class="ulist"><button class="uitem ${ok?'got':''}" data-a="endli"><b>${ok?'✓':'🔒'} Endless mode</b><span>${ok?'Start it from the main menu with your last winning team.':'Win a run to unlock it.'}</span><span class="sub">${endlBest()?`Best: ${endlBest()} fights won`:'Tap to see how it works'}</span></button></div>`)}catch(e){}return r}}
 {const s=document.createElement('style');s.textContent=`.hrtop{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -4px;padding:6px 4px 8px;border-bottom:1.5px solid var(--edge)}
 .hrs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}.hrs button,.hpg button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 3px;min-height:0;background:var(--panel);border-radius:12px;font-weight:400}.hrs button{flex:none;width:72px}
 .hrs img,.hpg img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex:none}.hrs em{font-style:normal;font-size:24px;line-height:42px;height:42px}.hrs small,.hpg small{font-size:12px;line-height:1.15;color:var(--ink);overflow-wrap:break-word;max-width:100%}
@@ -8552,7 +8578,7 @@ function endlInfo(){const b=endlBest(),R=(META.endl&&META.endl.r)||{},rk=Object.
 .hrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}.hrc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 8px;background:var(--panel);border-radius:14px;min-width:0;font-weight:400}.hrc canvas{width:84px;height:84px;pointer-events:none}.hrc b{font-size:14px;line-height:1.15}.hrc small{font-size:12px;color:var(--teal);line-height:1.15}.hrc small.no{color:var(--dim)}.hrc.on{box-shadow:0 0 0 3px var(--gold) inset}
 .hpt{position:sticky;top:0;z-index:3;display:flex;gap:14px;align-items:center;background:var(--panel2);border-radius:16px;padding:8px 12px;margin-bottom:10px}.hpt canvas{width:120px;height:120px;flex:none}.hpt>div{min-width:0;flex:1}body #ovb .hpt h2{margin:0 0 2px;font-size:clamp(20px,5.2vw,30px);line-height:1.1;overflow-wrap:anywhere}.hpt p{margin:0 0 6px}.hpt .mini{background:var(--panel)}
 .hpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.hpg.lk img{filter:brightness(0);opacity:.45}.hpg.lk small{color:var(--dim)}.hpl{margin:14px 0 6px}.hpk{padding-bottom:10px}
-.mrow.m3 button{font-size:14px;line-height:1.2;padding:0 4px}.inspw{flex:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}.endls{margin:4px 0 10px;padding-left:22px;line-height:1.4}.endls li{margin:4px 0}`;document.head.appendChild(s)}
+.mrow.m3 button{font-size:14px;line-height:1.2;padding:0 4px}.inspw{flex:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}.endls{margin:4px 0 10px;padding-left:22px;line-height:1.4}.endls li{margin:4px 0}p.endls{padding-left:0}.chmp .endteam{margin:6px 0 4px}.chmp small{display:block;line-height:1.35}.endfin .cpicks{margin-bottom:8px}@media(max-width:600px){#view .endstats b{font-size:16px;line-height:1.35}}#ovb h2 .tag.nw{text-shadow:none;-webkit-text-stroke:0;line-height:1.5;display:inline-block;font-size:12px;vertical-align:middle}.endfin .jer{flex-wrap:nowrap;margin-bottom:8px}@media(max-width:600px){.endfin .jer .sub{display:none}}`;document.head.appendChild(s)}
 /*end HATUI1*/
 /*MENU3 (Brady 12/28: the menu looks stale on PC; he picked Sunny Trail + Campfire Night, the rest are unlocks). Looks only. title() still builds the buttons (keep adding new ones there as .mgrid tiles); this block moves them into a full-screen pixel scene drawn in code. Source: Game Creation/menu-revamp/.*/
 {const PX=(()=>{
@@ -9536,7 +9562,7 @@ TTL.push(
 {
 const SEL='button,[data-a],summary,input,select,textarea,a[href],[role=button],[role=slider],.nd.av,.nd.pkgo',WORDS='.kw,.tyt',
  BACK='[data-glo],[data-m=stay],[data-a=pkx],[data-a=shrx],[data-a=lvteamx],[data-a=resume],[data-a=close],[data-a=fpbk],[data-a=gymback],[data-a=swpno],[data-a=swx],[data-a=relno],[data-a=endlqn],[data-a=tutno],[data-a=hrdone],[data-a=srback],[data-a=lvback],[data-a=tipok],[data-pc=later],[data-a=menu],[data-a=title]',
- RISKY='[data-a=wipeok],[data-a=play2],[data-a=relok],[data-a=endlqy],[data-a=shrload],[data-a=svcok],[data-m=go]',
+ RISKY='[data-a=wipeok],[data-a=play2],[data-a=relok],[data-a=endlqy],[data-a=endlm2],[data-a=shrload],[data-a=svcok],[data-m=go]',
  FIRST=['.pick:not([disabled])','[data-a=relic],[data-a=ipick],[data-a=catch],[data-a=ev]','[data-a=nodego],[data-a=evfgo],[data-a=gymgo],[data-a=fingo]','.nd.av','.go:not([disabled])','[data-a=play],[data-a=cont]'];
 let on=false,seen=false,cur=null,curR=null,curK='',layK='',ring=null,strip=null,raf=0,prev=[],dirWas='',dirT=0,lock=0,chk=0,miss=0,hov=null,hovT=0,wi=-1,wk='',mx=null,my=null,stK='',rap=null;
 const mem=new Map(),now=()=>performance.now();
