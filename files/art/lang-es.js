@@ -7354,4 +7354,7 @@ d:{
 "Your build kept up with runs that win. The last fight decided it.":"Tu equipo iba a la par de las partidas que ganan. La última pelea lo decidió.",
 "Your path in act {}":"Tu camino en el acto {0}",
 "The path with the most Elites":"El camino con más Élites",
-"Winning runs = the average of 1,100 computer-played wins, at the same act and floor.":"Partidas ganadas = el promedio de 1100 victorias jugadas por la computadora, en el mismo acto y piso."}};
+"Winning runs = the average of 1,100 computer-played wins, at the same act and floor.":"Partidas ganadas = el promedio de 1100 victorias jugadas por la computadora, en el mismo acto y piso.",
+"Whole team: <b>{}</b>, {} a second":"Todo el equipo: <b>{0}</b>, {1} por segundo",
+"Whole team:":"Todo el equipo:",
+", {} a second":", {0} por segundo"}};
