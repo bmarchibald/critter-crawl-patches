@@ -2564,6 +2564,7 @@ d:{
 "Upgrades {}":"Mejora {0}",
 "Becomes":"Se convierte en",
 "<i>Already mastered:</i> {}":"<i>Ya dominado:</i> {0}",
+"‹ Back to the map":"‹ Volver al mapa",
 "‹ Back to {}":"‹ Volver a {0}",
 "Confirm all {}":"Confirmar las {0}",
 "{} of {} picked":"{0} de {1} elegidas",
