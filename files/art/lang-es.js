@@ -691,7 +691,7 @@ d:{
 "Come at me, rock":"Ven por mí, roca",
 "Enemies attack it first, and it wakes twice as fast.":"Los enemigos lo atacan primero y se despierta el doble de rápido.",
 "A calm stone that shares its friends' pain and heals instead of fighting.":"Una piedra tranquila que comparte el dolor de sus amigos y cura en vez de pelear.",
-"Your whole team takes 3.2% less damage for each Awake it has, and it wakes twice as fast.":"Todo tu equipo recibe un 3.2% menos de daño por cada Despierto que tenga, y se despierta el doble de rápido.",
+"Your whole team takes 2.6% less damage for each Awake it has, and it wakes twice as fast.":"Todo tu equipo recibe un 2.6% menos de daño por cada Despierto que tenga, y se despierta el doble de rápido.",
 "Gem-studded pincers that crit.":"Pinzas con gemas que dan críticos.",
 "Every 3rd attack throws junk at every enemy for 50% damage, plus 20% for each item it holds. +10% attack.":"Cada 3.er ataque lanza chatarra a todos los enemigos con el 50% del daño, más un 20% por cada objeto que lleva. +10% de ataque.",
 "Hides inside a fortress of scrap.":"Se esconde dentro de una fortaleza de chatarra.",
