@@ -891,7 +891,7 @@ d:{
 "Squirt":"Chorrito",
 "A spritz also squirts every enemy in the eyes: -35% attack for 4 seconds.":"Una rociada también salpica los ojos de todos los enemigos: -35% de ataque durante 4 segundos.",
 "Spit take":"Escupitajo",
-"Whenever anyone faints, friend or enemy, it spits an acid ball at the strongest enemy, for 60% of the fainted critter's health.":"Cada vez que alguien cae, amigo o enemigo, escupe una bola de ácido al enemigo más fuerte con el 60% de la vida de la criatura caída.",
+"Whenever anyone faints, friend or enemy, it spits an acid ball at the strongest enemy, for 20% of the fainted critter's health.":"Cada vez que alguien cae, amigo o enemigo, escupe una bola de ácido al enemigo más fuerte con el 20% de la vida de la criatura caída.",
 "Whenever anyone faints, friend or enemy, it naps for 4 seconds: it takes 60% less damage and heals 40%. The nap ends with a burp that hits every enemy for 20% of its health and delays their next attack.":"Cada vez que alguien cae, amigo o enemigo, duerme una siesta de 4 segundos: recibe un 60% menos de daño y se cura un 40%. La siesta termina con un eructo que golpea a todos los enemigos con el 20% de su vida y retrasa su próximo ataque.",
 "Chew toy":"Juguete para morder",
 "Every 5 seconds it clamps onto the enemy hitting it. For 4 seconds that enemy can only attack back at it, deals 60% less damage, and takes damage worth 10% of this critter's health every second.":"Cada 5 segundos atrapa con los dientes al enemigo que lo golpea. Durante 4 segundos ese enemigo solo puede atacarlo a él, hace un 60% menos de daño y recibe daño igual al 10% de la vida de esta criatura cada segundo.",
